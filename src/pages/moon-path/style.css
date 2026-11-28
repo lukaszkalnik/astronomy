@@ -8,38 +8,26 @@
  * LAYOUT: title, large sky, controls + values below, then the year figure and
  *   the 18.6-year figure
  */
+@import "../../styles/base.css";
+@import "../../styles/site.css";
+@import "../../styles/fonts/outfit.css";
+@import "../../styles/fonts/inter.css";
+
+/* Shared tokens (src/styles/tokens.css): this page uses their defaults
+   (night blue, moon silver, sun coral; Outfit + Inter). Only page extras here. */
 :root {
-  color-scheme: dark;
-  --bg: #0b1220;
-  --panel: #121b2e;
-  --line: #24314d;
-  --ink: #e8ecf4;
-  --mute: #9aa6bf;
-  --moon: #dfe6f2;
-  --sun: #ff8a5c;
-  --acc: #9cc7ff;
-}
-:root[data-theme="light"],
-:root[data-theme="dark"] {
-  color-scheme: dark;
+  --control-bg: #0d1526;
 }
 * {
-  box-sizing: border-box;
   min-width: 0;
 }
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font:
-    16px/1.55 Inter,
-    system-ui,
-    sans-serif;
+  line-height: 1.55;
   overflow-x: clip;
 }
 h1,
 h2 {
-  font-family: Outfit, Inter, sans-serif;
+  font-family: var(--font-display);
   font-weight: 600;
   line-height: 1.05;
   text-wrap: balance;
@@ -56,14 +44,14 @@ p {
   max-width: 68ch;
 }
 .band {
-  padding: clamp(24px, 4vw, 56px) max(5vw, 16px);
+  padding: clamp(24px, 4vw, 56px) var(--gutter);
 }
 .wrap {
-  max-width: 1240px;
+  max-width: var(--content-max);
   margin: 0 auto;
 }
 .lede {
-  color: var(--mute);
+  color: var(--text-muted);
   font-size: 17px;
 }
 .fig {
@@ -82,7 +70,7 @@ p {
 }
 .fig.small {
   min-height: 300px;
-  background: var(--panel);
+  background: var(--surface);
   cursor: crosshair;
 }
 .grid {
@@ -92,7 +80,7 @@ p {
   margin-top: 18px;
 }
 .card {
-  background: var(--panel);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 18px;
@@ -106,7 +94,7 @@ p {
 }
 label {
   font-size: 14px;
-  color: var(--mute);
+  color: var(--text-muted);
   display: block;
   margin-bottom: 4px;
 }
@@ -115,33 +103,28 @@ select,
 button {
   font: inherit;
   font-size: 16px;
-  color: var(--ink);
-  background: #0d1526;
+  color: var(--text);
+  background: var(--control-bg);
   border: 1px solid var(--line);
   border-radius: 10px;
   min-height: 44px;
   padding: 0 12px;
 }
 button {
-  cursor: pointer;
   font-weight: 500;
 }
 button:hover {
-  border-color: var(--acc);
+  border-color: var(--accent);
 }
 button.pri {
-  background: var(--acc);
-  color: #0b1220;
-  border-color: var(--acc);
-}
-:focus-visible {
-  outline: 2px solid var(--acc);
-  outline-offset: 2px;
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
 }
 input[type="range"] {
   width: 100%;
   padding: 0;
-  accent-color: var(--acc);
+  accent-color: var(--accent);
   background: none;
   border: 0;
 }
@@ -149,7 +132,7 @@ input[type="range"] {
   flex: 1 1 150px;
 }
 .big {
-  font-family: Outfit, sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(40px, 7vw, 56px);
   line-height: 1;
   font-weight: 600;
@@ -167,7 +150,7 @@ dl {
   margin: 14px 0 0;
 }
 dt {
-  color: var(--mute);
+  color: var(--text-muted);
   font-size: 14px;
 }
 dd {
@@ -188,7 +171,7 @@ dd.can-wrap {
 .tips {
   margin: 12px 0 0;
   padding-left: 1.2em;
-  color: var(--mute);
+  color: var(--text-muted);
 }
 .tips li {
   margin: 4px 0;
@@ -198,7 +181,7 @@ dd.can-wrap {
   flex-wrap: wrap;
   gap: 16px;
   font-size: 14px;
-  color: var(--mute);
+  color: var(--text-muted);
   margin: 10px 0;
 }
 .leg i {
@@ -211,7 +194,7 @@ dd.can-wrap {
 }
 .note {
   font-size: 13px;
-  color: var(--mute);
+  color: var(--text-muted);
   margin-top: 12px;
 }
 .sec {
@@ -233,9 +216,6 @@ dd.can-wrap {
 .band-first {
   padding-top: 8px;
 }
-.link {
-  color: var(--acc);
-}
 .note-tight {
   margin-top: 8px;
 }
@@ -246,11 +226,11 @@ dd.can-wrap {
   margin-top: 8px;
 }
 .stat-caption {
-  color: var(--mute);
+  color: var(--text-muted);
   font-size: 14px;
 }
 .mute {
-  color: var(--mute);
+  color: var(--text-muted);
 }
 .leg .dot-moon {
   background: var(--moon);

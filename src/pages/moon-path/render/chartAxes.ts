@@ -61,7 +61,7 @@ export function cursorLine(X: number, f: ChartFrame): SVGElement {
     x2: X,
     y1: f.t,
     y2: f.H - f.b,
-    stroke: "var(--acc)",
+    stroke: "var(--accent)",
     "stroke-width": 1.5,
   });
 }

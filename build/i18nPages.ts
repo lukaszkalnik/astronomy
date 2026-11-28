@@ -15,24 +15,28 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import type { Plugin } from "vite";
+import { EXPLAINERS, type Explainer } from "../src/content/explainers.ts";
 import { lookupMessage } from "../src/i18n/catalogs.ts";
 import { FALLBACK_LANG, LANGS, OG_LOCALE, type Lang } from "../src/i18n/locales.ts";
 import { escapeHtml, renderTemplate, type TemplateLang } from "../src/i18n/template.ts";
+import { insertSiteChrome } from "./siteChrome.ts";
 
 /** Public URL of the deployed site (canonical, og:url, hreflang). */
 export const SITE_URL = "https://lukaszkalnik.github.io/astronomy/";
 
 interface LocalizedPage {
+  slug: Explainer["slug"];
   template: string;
   /** Path below the language folder ("" for its index.html). */
   path: string;
 }
 
-/** Pages generated once per language. */
-export const LOCALIZED_PAGES: readonly LocalizedPage[] = [
-  { template: "src/pages/moon-path/page.html", path: "" },
-  { template: "src/pages/sunset/page.html", path: "sunset.html" },
-];
+/** Pages generated once per language: one per explainer of the registry. */
+export const LOCALIZED_PAGES: readonly LocalizedPage[] = EXPLAINERS.map((e) => ({
+  slug: e.slug,
+  template: `src/pages/${e.slug}/page.html`,
+  path: e.path,
+}));
 
 /** Pages generated once, in the fallback language (with each-lang blocks). */
 export const ROOT_PAGES = [
@@ -89,7 +93,7 @@ export function renderPages(root: string): Map<string, string> {
       `<!-- Generated from ${template} by build/i18nPages.ts – do not edit. -->`,
     );
   for (const page of LOCALIZED_PAGES) {
-    const html = read(page.template);
+    const html = insertSiteChrome(read(page.template), page.slug);
     const all = LANGS.map((l) => templateLang(l, page.path));
     for (const [i, lang] of LANGS.entries()) {
       const self = all[i];

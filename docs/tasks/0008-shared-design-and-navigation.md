@@ -1,6 +1,6 @@
 # 0008 – Shared design tokens, base styles and site navigation
 
-- **Status:** todo
+- **Status:** done (owner screenshot review open)
 - **Phase:** 1
 - **Depends on:** 0002, 0003
 - **Estimate:** M
@@ -50,13 +50,69 @@ header, a "back" link on the sunset page).
 Rewriting page content.
 
 ## Acceptance criteria
-- [ ] Both pages use base + tokens; no duplicated reset/control CSS
-- [ ] Navigation works on mobile and with keyboard
-- [ ] No third-party requests (Playwright request log); no CSP violations
-- [ ] Pages look unchanged apart from the new header/footer and the visible
+- [x] Both pages use base + tokens; no duplicated reset/control CSS
+- [x] Navigation works on mobile and with keyboard
+- [x] No third-party requests (Playwright request log); no CSP violations
+- [x] Pages look unchanged apart from the new header/footer and the visible
       em dash in the sunset H1
-- [ ] Screenshots reviewed and approved by the owner
+- [ ] Screenshots reviewed and approved by the owner (full-page baselines in
+      `tests/e2e/__screenshots__/*/visual/*/page.png`)
 
 ## Open questions
 - None. Decided: keep the two distinct styles for now; revisit unification
   later as a separate task if wanted.
+
+## Notes / log
+- **Styles:** `src/styles/tokens.css` (token names + neutral night-sky
+  defaults, spacing scale, `--gutter`, `--content-max`, `--tap`, breakpoint
+  values as a comment – custom properties cannot be used in `@media`),
+  `base.css` (imports tokens; reset, `:focus-visible`, control font, reduced
+  motion), `site.css` (header/nav/footer, tokens only). Each page's
+  `style.css` `@import`s them and its fonts, then maps the tokens in `:root`.
+  The moon path uses the defaults; sunset maps ink→`--bg`, ink-2→`--surface`,
+  ivory→`--text`, ivory-dim→`--text-muted`, brass→`--accent`,
+  brass-dim→`--accent-dim` (theme.ts reads the new names; its TS keys stayed).
+  The 404/root page uses base + defaults too.
+- **Fonts:** `src/styles/fonts.css` split into one file per family in
+  `src/styles/fonts/` (rules unchanged, incl. greek subsets of Inter and IBM
+  Plex Sans). Moon path imports Outfit + Inter, sunset Bodoni + Plex Sans/Mono,
+  404 links Outfit + Inter. The language root page loads no fonts (it
+  redirects at once; font downloads were aborted and failed the E2E).
+- **Header/nav/footer:** static markup generated at build time
+  (`build/siteChrome.ts`, placeholders `<!-- site-header -->` /
+  `<!-- site-footer -->` in the templates) from the new registry
+  `src/content/explainers.ts`, which also drives `LOCALIZED_PAGES` – 0013 adds
+  topic/thumbnail/description to it. No JS, no `innerHTML`; text via
+  data-i18n markers (new `common.nav*`, `common.footer*` keys in de/en/fr/pl).
+  The current page has `aria-current="page"` (accent underline, not colour
+  alone); links are ≥ 44 px tall. The site name links to `./` (today the moon
+  path; the landing page after 0013). Repo link: same tab, so no
+  `target`/`rel` needed.
+- **Removed ad-hoc cross-links** (moon path "Warum dauern Sonnenuntergänge …→",
+  sunset "← Mondbahn am Himmel"; keys `moonPath.linkSunset`, `sunset.back`):
+  the nav replaces them. The sunset page's own accuracy note (former
+  `<footer>`) is now `<p class="fineprint">` inside `<main>`, so each page has
+  one banner and one contentinfo landmark; the page intros moved into `<main>`.
+- **Em dash (req. 6):** solved without markup or catalog changes: a
+  `@font-face` alias "Heading Dash" with `unicode-range: U+2014` maps the em
+  dash to IBM Plex Sans (already loaded for the body). `--font-display` on the
+  sunset page starts with it, so every Bodoni text (H1, prose h3, factor)
+  gets a visible dash. Other Bodoni headings currently contain no dash.
+- **Bug found by the change:** `render/chartAxes.ts` used `var(--acc)`;
+  renamed to `var(--accent)`. A script compared every `var()` in CSS/TS with
+  the defined properties – none missing.
+- **Visual baselines:** regenerated. Element screenshots of the figures
+  changed only by sub-pixel position (header added above them): comparing the
+  old and new build showed the sunset canvases pixel-identical
+  (`toDataURL`) and the moon path SVG markup identical except the live-clock
+  positions (differences of 1e-4 px). Full-page shots show only the header,
+  footer, removed cross-links and the visible dash.
+- **Tests:** `tests/e2e/site.spec.ts` (nav lists + marks current page, one
+  banner/contentinfo, repo link, keyboard navigation, 44 px links at 360 px,
+  only same-origin requests, `securitypolicyviolation` listener);
+  `build/i18nPages.test.ts` checks header/footer on every generated page.
+- **Leftover for 0009:** the sunset chips are ~25 px tall (below 44 px touch
+  target) – unchanged here because the look must not change.
+- **Content gap noticed (owner question):** the sunset prose uses `A` in
+  `sin γ = cos φ · sin A / cos δ` without defining it (sunset azimuth from
+  north, cos A = sin δ / cos φ). Small content follow-up, not in this task.

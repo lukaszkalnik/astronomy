@@ -95,8 +95,8 @@ test.describe("English formats and spelling follow the browser locale", () => {
       await expect(page.locator(".tips li").first()).toContainText("“Full moon ›”");
 
       await page.goto("en/sunset.html");
-      await expect(page.locator("footer")).toContainText("center of the solar disk");
-      await expect(page.locator("footer")).not.toContainText("centre");
+      await expect(page.locator(".fineprint")).toContainText("center of the solar disk");
+      await expect(page.locator(".fineprint")).not.toContainText("centre");
     });
   });
 
@@ -109,7 +109,7 @@ test.describe("English formats and spelling follow the browser locale", () => {
       await expect(page.locator(".tips li").first()).toContainText("‘Full moon ›’");
 
       await page.goto("en/sunset.html");
-      await expect(page.locator("footer")).toContainText("centre of the solar disc");
+      await expect(page.locator(".fineprint")).toContainText("centre of the solar disc");
     });
   });
 });

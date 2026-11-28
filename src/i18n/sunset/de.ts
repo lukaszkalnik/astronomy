@@ -11,7 +11,6 @@ export default {
     "Warum der Sonnenuntergang je nach Jahreszeit und Breitengrad schneller oder langsamer geht – interaktiv erklärt mit Erdbahn, Himmelskugel und Horizontblick.",
 
   // Header
-  back: "← Mondbahn am Himmel",
   eyebrow: "Orbitalmechanik · Tagesbahn · Horizontschnitt",
   heading: "Nicht die Sonne wird langsamer — <em>die Bahn wird flacher</em>",
   standfirst:

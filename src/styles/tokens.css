@@ -1,0 +1,50 @@
+/*
+ * Shared design tokens (task 0008).
+ *
+ * Every page uses the same token NAMES; each page maps them to its own look
+ * in its style.css (`:root { --bg: …; }` after importing this file):
+ *   moon path – night blue / moon silver / sun coral, Outfit + Inter
+ *   sunset    – ink / brass / ivory, Bodoni Moda + IBM Plex
+ * Shared components (header, nav, footer in site.css) use only these tokens,
+ * so they take on each page's style. The defaults below are the neutral
+ * night-sky look of the language and 404 pages.
+ */
+:root {
+  /* Colour */
+  --bg: #0b1220; /* page background */
+  --surface: #121b2e; /* cards, panels */
+  --line: #24314d; /* borders, rules */
+  --text: #e8ecf4; /* body text */
+  --text-muted: #9aa6bf; /* secondary text (AA on --bg and --surface) */
+  --accent: #9cc7ff; /* links, focus ring, active state */
+  --sun: #ff8a5c;
+  --moon: #dfe6f2;
+
+  /* Type */
+  --font-display: Outfit, Inter, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+  /* Small technical labels (nav, footer); pages without a mono face use the body face. */
+  --font-label: var(--font-body);
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  /* Side gutter of the page: at least 16 px (360 px phones), 5 vw on wide screens. */
+  --gutter: max(5vw, 16px);
+  --content-max: 1240px;
+
+  /* Touch targets (CLAUDE.md: ≥ 44 px) */
+  --tap: 44px;
+
+  /*
+   * Breakpoints (custom properties cannot be used in @media, so these are
+   * the values to write there):
+   *   narrow ≤ 760px  – one column (moon path grid, site header)
+   *   medium ≤ 860px  – one column (sunset stage)
+   */
+}

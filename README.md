@@ -57,8 +57,8 @@ Every push to `main` publishes the site to GitHub Pages
 `BASE_PATH=/astronomy/ npm run preview` and open
 http://localhost:4173/astronomy/.
 
-Fonts are self-hosted (`src/styles/fonts.css`, files and SIL OFL licences in
-`src/styles/fonts/`), so the pages make no requests to third-party servers.
+Fonts are self-hosted (`src/styles/fonts/<family>.css`, files and SIL OFL
+licences in `src/styles/fonts/`), so the pages make no requests to third-party servers.
 
 The full command list, project rules and target architecture are in
 [CLAUDE.md](CLAUDE.md); planned work is in [docs/Roadmap.md](docs/Roadmap.md).

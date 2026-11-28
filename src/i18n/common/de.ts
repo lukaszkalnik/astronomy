@@ -18,4 +18,11 @@ export default {
   notFoundTitle: "Seite nicht gefunden",
   notFoundText: "Diese Adresse gibt es hier nicht – vielleicht ein Tippfehler oder ein alter Link.",
   notFoundHome: "Zur Startseite",
+  /** Shared site header and footer (task 0008). */
+  navLabel: "Erklärstücke",
+  navMoonPath: "Mondbahn",
+  navSunset: "Sonnenuntergang",
+  footerAbout:
+    "Vereinfachte Modelle zum Verstehen, nicht zum Navigieren. Alles wird in deinem Browser berechnet, ohne Tracking.",
+  footerSource: "Quelltext auf GitHub",
 };

@@ -1,7 +1,9 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { LANGS } from "../src/i18n/locales";
-import { pageInputs, renderPages, SITE_URL } from "./i18nPages";
+import { EXPLAINERS } from "../src/content/explainers";
+import { LOCALIZED_PAGES, pageInputs, renderPages, SITE_URL } from "./i18nPages";
+import { REPO_URL } from "./siteChrome";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const pages = renderPages(ROOT);
@@ -65,5 +67,24 @@ describe("generated pages", () => {
     expect(notFound.match(/<section lang="/g)).toHaveLength(LANGS.length);
     expect(notFound).toContain("Nie znaleziono strony");
     expect(notFound).toContain('href="%BASE_URL%fr/"');
+  });
+
+  it("every explainer page has the shared header and footer, marking itself (task 0008)", () => {
+    expect(LOCALIZED_PAGES.map((p) => p.slug)).toEqual(EXPLAINERS.map((e) => e.slug));
+    for (const lang of LANGS) {
+      for (const e of EXPLAINERS) {
+        const html = page(`${lang}/${e.path || "index.html"}`);
+        expect(html).not.toContain("<!-- site-");
+        expect(html.match(/<header class="site-header">/g)).toHaveLength(1);
+        expect(html.match(/<footer class="site-footer">/g)).toHaveLength(1);
+        expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+        expect(html).toMatch(new RegExp(`aria-current="page" data-i18n="${e.navKey}"`));
+        expect(html).toContain(`href="${REPO_URL}"`);
+      }
+    }
+    expect(page("pl/sunset.html")).toContain(
+      '<a href="sunset.html" aria-current="page" data-i18n="common.navSunset">Zachód słońca</a>',
+    );
+    expect(page("fr/index.html")).toContain('aria-label="Explications"');
   });
 });

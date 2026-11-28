@@ -7,7 +7,6 @@ export default {
   description:
     "Dlaczego Słońce zachodzi szybciej lub wolniej w zależności od pory roku i szerokości geograficznej – wyjaśnione interaktywnie na orbicie Ziemi, sferze niebieskiej i widoku horyzontu.",
 
-  back: "← Droga Księżyca na niebie",
   eyebrow: "Mechanika orbitalna · Droga dzienna · Przecięcie z horyzontem",
   heading: "To nie Słońce zwalnia — <em>to jego droga się spłaszcza</em>",
   standfirst:

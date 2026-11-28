@@ -16,4 +16,10 @@ export default {
   notFoundTitle: "Page introuvable",
   notFoundText: "Cette adresse n’existe pas ici – peut-être une faute de frappe ou un ancien lien.",
   notFoundHome: "Aller à l’accueil",
+  navLabel: "Explications",
+  navMoonPath: "Course de la Lune",
+  navSunset: "Coucher de soleil",
+  footerAbout:
+    "Des modèles simplifiés pour comprendre, pas pour naviguer. Tout est calculé dans votre navigateur, sans pistage.",
+  footerSource: "Code source sur GitHub",
 } satisfies CommonCatalog;

@@ -1,0 +1,83 @@
+/*
+ * Shared site header (navigation of all explainers) and footer (task 0008).
+ * Markup: build/siteChrome.ts. Uses only the shared tokens (tokens.css), so it
+ * takes on the look of each page.
+ */
+.site-bar {
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+.site-header,
+.site-footer {
+  padding-inline: var(--gutter);
+  line-height: 1.4;
+}
+
+/* ---------- header ---------- */
+.site-header {
+  font-family: var(--font-label);
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.site-header .site-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-5);
+}
+.site-name {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+}
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--text-muted);
+  text-decoration: none;
+  /* Current page: underline + colour, not colour alone. */
+  border-bottom: 2px solid transparent;
+}
+.site-name:hover,
+.site-nav a:hover {
+  color: var(--accent);
+}
+.site-nav a[aria-current="page"] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+/* ---------- footer ---------- */
+.site-footer {
+  margin-top: var(--space-6);
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--line);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+.site-footer p {
+  margin: 0 0 var(--space-2);
+  max-width: 70ch;
+}
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--accent);
+}

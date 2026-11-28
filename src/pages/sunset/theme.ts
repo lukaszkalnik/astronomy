@@ -1,18 +1,19 @@
 /**
- * Canvas colours. The CSS custom properties in style.css are the single source
+ * Canvas colours. The CSS custom properties in style.css (shared token
+ * names from src/styles/tokens.css plus page colours) are the single source
  * of truth; this reads them once at start-up.
  */
 
 import { hexToRgba } from "../../lib/color";
 
 const TOKENS = {
-  ink: "--ink",
-  ink2: "--ink-2",
+  ink: "--bg",
+  ink2: "--surface",
   line: "--line",
-  brass: "--brass",
-  brassDim: "--brass-dim",
-  ivory: "--ivory",
-  dim: "--ivory-dim",
+  brass: "--accent",
+  brassDim: "--accent-dim",
+  ivory: "--text",
+  dim: "--text-muted",
   cyan: "--cyan",
   rose: "--rose",
   sun: "--sun",

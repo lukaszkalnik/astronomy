@@ -7,7 +7,6 @@ export default {
   description:
     "Why the Sun sets faster or slower depending on the season and the latitude – explained interactively with the Earth’s orbit, the celestial sphere and a view of the horizon.",
 
-  back: "← The Moon’s path across the sky",
   eyebrow: "Orbital mechanics · Daily path · Horizon crossing",
   heading: "The Sun does not slow down — <em>its path gets flatter</em>",
   standfirst:

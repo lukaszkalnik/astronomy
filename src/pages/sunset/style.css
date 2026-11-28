@@ -1,38 +1,53 @@
-/* Sunset page ("Sonnenuntergang", sunset.html). Custom properties are the
-   single source of truth for colours; the canvases read them via theme.ts. */
+/* Sunset page ("Sonnenuntergang", sunset.html): ink / brass / ivory,
+   Bodoni Moda + IBM Plex. Maps the shared tokens (src/styles/tokens.css) to
+   this look; custom properties are the single source of truth for colours,
+   the canvases read them via theme.ts. */
+@import "../../styles/base.css";
+@import "../../styles/site.css";
+@import "../../styles/fonts/bodoni-moda.css";
+@import "../../styles/fonts/ibm-plex-sans.css";
+@import "../../styles/fonts/ibm-plex-mono.css";
+
+/* Bodoni Moda draws the em dash as a hairline that vanishes at heading sizes
+   on the dark background (task 0008). Headings set in Bodoni take U+2014 from
+   IBM Plex Sans instead (same file as the body text, so no extra download). */
+@font-face {
+  font-family: "Heading Dash";
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url("../../styles/fonts/ibm-plex-sans-var-latin.woff2") format("woff2");
+  unicode-range: U+2014;
+}
+
 :root {
-  --ink: #0c1626;
-  --ink-2: #131f33;
-  --ink-3: #1b2a42;
+  /* Shared tokens */
+  --bg: #0c1626; /* ink */
+  --surface: #131f33;
   --line: #2a3b57;
-  --brass: #c9a24b;
-  --brass-dim: #7c6531;
-  --ivory: #e9e3d5;
-  --ivory-dim: #93a0b4;
+  --text: #e9e3d5; /* ivory */
+  --text-muted: #93a0b4;
+  --accent: #c9a24b; /* brass */
+  --sun: #ffd79a;
+  --moon: var(--text);
+  --font-display: "Heading Dash", "Bodoni Moda", Didot, Georgia, serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --font-label: "IBM Plex Mono", monospace;
+  --pad: clamp(18px, 4vw, 44px);
+  --gutter: var(--pad);
+  --content-max: calc(1180px - 2 * var(--pad));
+  /* Page colours */
+  --accent-dim: #7c6531; /* brass, dimmed */
   --cyan: #6ba8b8;
   --rose: #c4708f;
-  --sun: #ffd79a;
   /* Canvas-only colours (read by theme.ts) */
   --earth: #5b7fa6;
   --dusk-top: #14243d;
   --dusk-mid: #25344a;
   --dusk-low: #3e3a42;
-  --pad: clamp(18px, 4vw, 44px);
-}
-* {
-  box-sizing: border-box;
-}
-html,
-body {
-  margin: 0;
-  padding: 0;
 }
 body {
-  background: var(--ink);
-  color: var(--ivory);
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
   font-weight: 300;
-  font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -42,34 +57,21 @@ body {
   padding: var(--pad);
 }
 
-/* ---------- header ---------- */
-header {
+/* ---------- page intro ---------- */
+.intro {
   padding-bottom: clamp(20px, 4vw, 38px);
   border-bottom: 1px solid var(--line);
 }
-.back {
-  display: inline-block;
-  margin: 0 0 18px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ivory-dim);
-  text-decoration: none;
-}
-.back:hover {
-  color: var(--brass);
-}
 .eyebrow {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   font-size: 11px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--brass);
+  color: var(--accent);
   margin: 0 0 18px;
 }
 h1 {
-  font-family: "Bodoni Moda", Didot, Georgia, serif;
+  font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(30px, 5.6vw, 60px);
   line-height: 1.06;
@@ -79,11 +81,11 @@ h1 {
 }
 h1 em {
   font-style: italic;
-  color: var(--brass);
+  color: var(--accent);
 }
 .standfirst {
   max-width: 62ch;
-  color: var(--ivory-dim);
+  color: var(--text-muted);
   font-size: clamp(15px, 1.6vw, 18px);
   margin: 0;
 }
@@ -103,7 +105,7 @@ h1 em {
 }
 
 .panel {
-  background: var(--ink-2);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 2px;
   position: relative;
@@ -117,18 +119,18 @@ h1 em {
   border-bottom: 1px solid var(--line);
 }
 .panel-hd h2 {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--ivory);
+  color: var(--text);
   margin: 0;
 }
 .panel-hd .hint {
   font-size: 11px;
-  color: var(--ivory-dim);
-  font-family: "IBM Plex Mono", monospace;
+  color: var(--text-muted);
+  font-family: var(--font-label);
   letter-spacing: 0.04em;
 }
 .panel-bd {
@@ -165,15 +167,15 @@ canvas {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ivory-dim);
+  color: var(--text-muted);
   margin-bottom: 10px;
 }
 .ctl-val {
-  color: var(--brass);
+  color: var(--accent);
   font-size: 13px;
   letter-spacing: 0.02em;
 }
@@ -199,18 +201,18 @@ input[type="range"]::-webkit-slider-thumb {
   height: 13px;
   margin-top: -6px;
   border-radius: 50%;
-  background: var(--brass);
+  background: var(--accent);
   border: none;
 }
 input[type="range"]::-moz-range-thumb {
   width: 13px;
   height: 13px;
   border-radius: 50%;
-  background: var(--brass);
+  background: var(--accent);
   border: none;
 }
 input[type="range"]:focus-visible {
-  outline: 2px solid var(--brass);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 
@@ -221,28 +223,23 @@ input[type="range"]:focus-visible {
   margin-top: 10px;
 }
 .chip {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   font-size: 10.5px;
   letter-spacing: 0.08em;
   background: transparent;
-  color: var(--ivory-dim);
+  color: var(--text-muted);
   border: 1px solid var(--line);
   border-radius: 2px;
   padding: 5px 9px;
-  cursor: pointer;
   transition: 0.15s;
 }
 .chip:hover {
-  border-color: var(--brass-dim);
-  color: var(--ivory);
-}
-.chip:focus-visible {
-  outline: 2px solid var(--brass);
-  outline-offset: 2px;
+  border-color: var(--accent-dim);
+  color: var(--text);
 }
 .chip[aria-pressed="true"] {
-  border-color: var(--brass);
-  color: var(--brass);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 /* ---------- readout ---------- */
@@ -263,7 +260,7 @@ input[type="range"]:focus-visible {
 }
 .rkey {
   font-size: 13px;
-  color: var(--ivory-dim);
+  color: var(--text-muted);
   display: flex;
   align-items: center;
   gap: 9px;
@@ -281,40 +278,40 @@ input[type="range"]:focus-visible {
   background: var(--rose);
 }
 .rval {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   font-size: 15px;
-  color: var(--ivory);
+  color: var(--text);
   white-space: nowrap;
 }
 .rval small {
   font-size: 11px;
-  color: var(--ivory-dim);
+  color: var(--text-muted);
   margin-left: 3px;
 }
 .rhead {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   font-size: 10.5px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--brass);
+  color: var(--accent);
   margin: 0 0 6px;
 }
 .factor {
   margin-top: 16px;
   padding: 14px 16px;
-  border: 1px solid var(--brass-dim);
+  border: 1px solid var(--accent-dim);
   border-radius: 2px;
   background: rgba(201, 162, 75, 0.05);
 }
 .factor .big {
-  font-family: "Bodoni Moda", serif;
+  font-family: var(--font-display);
   font-size: 34px;
   line-height: 1;
-  color: var(--brass);
+  color: var(--accent);
 }
 .factor .cap {
   font-size: 12.5px;
-  color: var(--ivory-dim);
+  color: var(--text-muted);
   margin-top: 6px;
 }
 .warn {
@@ -339,7 +336,7 @@ input[type="range"]:focus-visible {
   align-items: center;
   gap: 8px;
   font-size: 12.5px;
-  color: var(--ivory-dim);
+  color: var(--text-muted);
 }
 .lg .swatch {
   width: 10px;
@@ -364,7 +361,7 @@ input[type="range"]:focus-visible {
   gap: clamp(20px, 3vw, 38px);
 }
 .prose h3 {
-  font-family: "Bodoni Moda", serif;
+  font-family: var(--font-display);
   font-weight: 400;
   font-size: 22px;
   margin: 0 0 10px;
@@ -373,36 +370,31 @@ input[type="range"]:focus-visible {
 .prose p {
   margin: 0 0 12px;
   font-size: 14.5px;
-  color: var(--ivory-dim);
+  color: var(--text-muted);
   max-width: 46ch;
 }
 .prose p strong {
-  color: var(--ivory);
+  color: var(--text);
   font-weight: 500;
 }
 .eq {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   font-size: 14px;
-  color: var(--brass);
-  background: var(--ink-2);
-  border-left: 2px solid var(--brass);
+  color: var(--accent);
+  background: var(--surface);
+  border-left: 2px solid var(--accent);
   padding: 12px 14px;
   margin: 14px 0;
   overflow-x: auto;
   white-space: nowrap;
 }
-footer {
+.fineprint {
   margin-top: clamp(30px, 5vw, 54px);
   padding-top: 20px;
   border-top: 1px solid var(--line);
   font-size: 12.5px;
-  color: var(--ivory-dim);
+  color: var(--text-muted);
   max-width: 70ch;
-}
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-  }
 }
 
 /* ---------- former inline styles (the CSP blocks style attributes) ---------- */

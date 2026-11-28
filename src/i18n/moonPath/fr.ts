@@ -8,7 +8,6 @@ export default {
 
   heading: "À quelle hauteur est la Lune aujourd’hui ?",
   lede: "La Lune suit presque le même chemin que le Soleil dans le ciel, mais en un mois au lieu d’un an. C’est pourquoi la pleine lune monte haut en hiver et reste basse en été. Choisissez une date et une heure, et voyez par vous-même.",
-  linkSunset: "Pourquoi certains couchers de soleil durent-ils plus longtemps que d’autres ? →",
 
   skyAria: "Le ciel du nord au nord en passant par le sud, avec la course du Soleil et de la Lune",
   skyNote:

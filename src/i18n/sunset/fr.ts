@@ -8,7 +8,6 @@ export default {
   description:
     "Pourquoi le Soleil se couche plus vite ou plus lentement selon la saison et la latitude – expliqué de façon interactive avec l’orbite terrestre, la sphère céleste et une vue de l’horizon.",
 
-  back: "← La course de la Lune dans le ciel",
   eyebrow: "Mécanique orbitale · Course diurne · Rencontre avec l’horizon",
   heading: "Ce n’est pas le Soleil qui ralentit — <em>c’est sa course qui s’aplatit</em>",
   standfirst:
