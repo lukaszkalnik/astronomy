@@ -1,7 +1,7 @@
 # 0029 – 3D model: observer on the Earth's surface
 
 - **Status:** todo
-- **Phase:** 3
+- **Phase:** 4
 - **Depends on:** 0028
 - **Estimate:** L
 
@@ -23,23 +23,23 @@ moving as time runs – the same sky the moon path page plots.
 3. **Scene on the surface:** ground (opaque below the horizon), horizon line
    with compass letters N/E/S/W (localized, azimuth convention N = 0°
    clockwise), optional altitude grid; sky colour from the Sun's altitude
-   (day, twilight, night – simple gradient; refraction not modelled, as on the
-   moon path page, stated on the page); Sun and Moon at true angular size
+   (day, twilight, night – simple gradient); atmospheric refraction as on the
+   moon path page after 0011 (same core function); Sun and Moon at true angular size
    (with an optional "enlarge" switch, shown in the badge), the Moon lit from
    the Sun so its phase and tilt of the lit side are right (mirrored on the
    southern hemisphere automatically).
-4. **Place:** the same place list as the moon path page
-   (`src/pages/moon-path/places.ts` → move to a shared module if needed) and
-   the same storage key / parsing rules, or its own validated key; free
-   location comes with 0012. Any new storage updates `privacy.html`.
+4. **Place:** the same location choice as the moon path page after 0012
+   (place list, geolocation, coordinates; move it to a shared module if
+   needed) with the same storage and validation rules. Any new storage
+   updates `privacy.html`.
 5. **Readout:** altitude and azimuth of Sun and Moon as numbers (`tx.fmt`),
    defined in the text where they first appear (owner rule 0022).
 6. **Accuracy:** Sun and Moon in the view match `sunMoonPosition()` within
-   0.1° (test projects the rendered direction / uses the scene math from
+   0.1° (with the same refraction setting; test projects the rendered direction / uses the scene math from
    0026's consistency test).
 
 ## Out of scope
-Stars and planets (possible later idea), refraction (0011), eclipses.
+Stars and planets (possible later idea), eclipses.
 
 ## Acceptance criteria
 - [ ] Continuous zoom from space to the surface and back (E2E: zoom steps,

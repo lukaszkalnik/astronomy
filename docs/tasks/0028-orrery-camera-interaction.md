@@ -1,7 +1,7 @@
 # 0028 – 3D model: grab to tilt / pan, continuous zoom
 
 - **Status:** todo
-- **Phase:** 3
+- **Phase:** 4
 - **Depends on:** 0027
 - **Estimate:** M
 
@@ -36,7 +36,8 @@ zooms smoothly from outside the Earth's orbit down to just above the Earth.
    focused (visible focus style); preset buttons "Whole system" and "Earth"
    (labels in the catalog) that animate the camera there (instant with reduced
    motion).
-5. Camera state is part of the page state (ready for URL state, 0010).
+5. Camera state is part of the page state and, with the time state, goes
+   into the URL parameters from 0010 (validated like the other pages').
 
 ## Out of scope
 Landing on the surface and the observer's view (0029).

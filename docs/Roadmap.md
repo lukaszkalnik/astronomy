@@ -93,37 +93,9 @@ Why this order:
 
 ## Phase 3 – More content
 
-### Epic: 3D Sun–Earth–Moon model (orrery)
-
-A new explainer page (`/{lang}/orrery.html`): a 3D simulation of the
-Sun–Earth–Moon system. The visitor zooms continuously from outside the
-Earth's orbit (whole system visible) down to an observer on the Earth's
-surface (Sun and Moon moving across that place's sky), and tilts / pans the
-camera by grabbing. Shared design (frames, scale blend, camera modes):
-[task 0025](tasks/0025-orrery-tech-spike-and-scaffold.md).
-
-| Step | # | Task | Depends on | Status |
-|------|---|------|------------|--------|
-| E1 | 0025 | [three.js setup and spike, shared design, page scaffold](tasks/0025-orrery-tech-spike-and-scaffold.md) | – | ⬜ |
-| E2 | 0026 | [Heliocentric positions and Earth orientation in `src/lib/astro`](tasks/0026-orrery-astro-state-vectors.md) | 0004 | ⬜ |
-| E3 | 0027 | [Space view and time controls](tasks/0027-orrery-space-view.md) | 0025, 0026 | ⬜ |
-| E4 | 0028 | [Grab to tilt / pan, continuous zoom](tasks/0028-orrery-camera-interaction.md) | 0027 | ⬜ |
-| E5 | 0029 | [Observer on the Earth's surface](tasks/0029-orrery-surface-view.md) | 0028 | ⬜ |
-| E6 | 0030 | [Explanations, labels, accessibility, performance](tasks/0030-orrery-content-and-polish.md) | 0029 | ⬜ |
-
-Why this order:
-- **0025 first:** the rendering library (three.js – the site's first runtime
-  dependency, decided by the owner) shapes every later task; its spike
-  confirms size, speed and headless rendering before building on it.
-- **0026** is pure math and can run in parallel with 0025; its consistency
-  test guarantees the surface view shows the same sky as the moon path page.
-- **0027 → 0028 → 0029:** see the scene, then move around it, then land on
-  it; each step is a usable, deployable page.
-- **0030 last:** texts and labels are written once the views are final.
-- Independent of Phase 1/2; 0013 (landing page) and 0012 (free location)
-  are picked up by 0030 / 0029 if they are done by then.
-
-### Ideas, not yet specified
+Ideas, not yet specified (no task files yet). The 3D model epic is planned
+separately as [Phase 4](#phase-4--epic-3d-sunearthmoon-model-orrery), after
+all current tasks.
 
 - Moon phases explained (why the terminator is curved, earthshine)
 - Analemma / equation of time
@@ -141,6 +113,46 @@ tasks.
 |---|------|------------|--------|
 | 0021 | [Upgrade Node 22 → 26 LTS (with @types/node 26, Dependabot #1)](tasks/0021-node-26-lts.md) | – | ⬜ |
 | 0020 | [Upgrade to TypeScript 7 (Dependabot #2)](tasks/0020-typescript-7.md) | typescript-eslint TS 7 support | ⏸ blocked upstream |
+
+## Phase 4 – Epic: 3D Sun–Earth–Moon model (orrery)
+
+A new explainer page (`/{lang}/orrery.html`): a 3D simulation of the
+Sun–Earth–Moon system. The visitor zooms continuously from outside the
+Earth's orbit (whole system visible) down to an observer on the Earth's
+surface (Sun and Moon moving across that place's sky), and tilts / pans the
+camera by grabbing. Shared design (frames, scale blend, camera modes):
+[task 0025](tasks/0025-orrery-tech-spike-and-scaffold.md).
+
+**Starts after all other current tasks** (owner decision, 2026-11-28): the
+open tasks of Phases 1 and 2 (0024, 0013, 0015, 0010, 0009, 0011, 0012) and
+Maintenance 0021. Not waited for: 0020 (blocked upstream) and the privacy
+policy part of 0017 (waits for owner data) – but if 0017 is still open when
+the epic starts, 0029's storage change goes into it.
+
+| Step | # | Task | Depends on | Status |
+|------|---|------|------------|--------|
+| E1 | 0025 | [three.js setup and spike, shared design, page scaffold](tasks/0025-orrery-tech-spike-and-scaffold.md) | all open tasks of Phases 1–2, 0021 | ⬜ |
+| E2 | 0026 | [Heliocentric positions and Earth orientation in `src/lib/astro`](tasks/0026-orrery-astro-state-vectors.md) | 0025 | ⬜ |
+| E3 | 0027 | [Space view and time controls](tasks/0027-orrery-space-view.md) | 0025, 0026 | ⬜ |
+| E4 | 0028 | [Grab to tilt / pan, continuous zoom](tasks/0028-orrery-camera-interaction.md) | 0027 | ⬜ |
+| E5 | 0029 | [Observer on the Earth's surface](tasks/0029-orrery-surface-view.md) | 0028 | ⬜ |
+| E6 | 0030 | [Explanations, labels, accessibility, performance](tasks/0030-orrery-content-and-polish.md) | 0029 | ⬜ |
+
+Why this order:
+- **0025 first:** the rendering library (three.js – the site's first runtime
+  dependency, decided by the owner) shapes every later task; its spike
+  confirms size, speed and headless rendering before building on it.
+- **0026** is pure math (could run in parallel with 0025, but follows it to
+  keep one task per session); its consistency test guarantees the surface
+  view shows the same sky as the moon path page.
+- **0027 → 0028 → 0029:** see the scene, then move around it, then land on
+  it; each step is a usable, deployable page.
+- **0030 last:** texts and labels are written once the views are final.
+- **Last on the Roadmap** (owner decision): it builds on what the earlier
+  tasks deliver – URL state (0010) for time and camera, refraction (0011)
+  and free location (0012) in the surface view, the landing page (0013)
+  and language menu (0015) for site integration, the accessibility audit
+  (0009) as the standard to meet.
 
 ## Principles
 

@@ -1,7 +1,7 @@
 # 0027 – 3D model: space view and time controls
 
 - **Status:** todo
-- **Phase:** 3
+- **Phase:** 4
 - **Depends on:** 0025, 0026
 - **Estimate:** L
 

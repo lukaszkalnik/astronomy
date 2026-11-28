@@ -1,8 +1,8 @@
 # 0026 – 3D model: heliocentric positions and Earth orientation in `src/lib/astro`
 
 - **Status:** todo
-- **Phase:** 3
-- **Depends on:** 0004 (can run in parallel with 0025)
+- **Phase:** 4
+- **Depends on:** 0025
 - **Estimate:** M
 
 Part of the epic **3D Sun–Earth–Moon model** (shared design: task 0025).

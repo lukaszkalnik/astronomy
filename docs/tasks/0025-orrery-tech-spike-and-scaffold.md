@@ -1,8 +1,8 @@
 # 0025 – 3D model: rendering decision, shared design and page scaffold
 
 - **Status:** todo
-- **Phase:** 3
-- **Depends on:** – (0013 not required: the registry entry adds the nav link)
+- **Phase:** 4
+- **Depends on:** all other open tasks (Phases 1–2: 0024, 0013, 0015, 0010, 0009, 0011, 0012; Maintenance 0021) – the epic is scheduled last (owner decision)
 - **Estimate:** M
 
 Part of the epic **3D Sun–Earth–Moon model** (Roadmap, Phase 3): tasks

@@ -1,7 +1,7 @@
 # 0030 – 3D model: explanations, labels, accessibility and performance
 
 - **Status:** todo
-- **Phase:** 3
+- **Phase:** 4
 - **Depends on:** 0029
 - **Estimate:** M
 
@@ -29,8 +29,8 @@ visitor what they see and what to try; it is accessible and fast.
    alone; WCAG AA contrast of labels; reduced motion respected everywhere.
 4. **Performance:** budget recorded (JS + texture size, first render time,
    fps on Pixel 7 emulation with CPU throttling); lazy-load the texture.
-5. **Site integration:** landing page card + thumbnail if 0013 is done
-   (otherwise add the requirement to 0013); README lists the new explainer;
+5. **Site integration:** landing page card + thumbnail (0013's registry and
+   `npm run thumbnails`); README lists the new explainer;
    Roadmap epic marked done.
 
 ## Acceptance criteria
