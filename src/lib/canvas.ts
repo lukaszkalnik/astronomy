@@ -57,3 +57,47 @@ export function fitMonoText(
 
 /** Full circle for `ctx.arc`. */
 export const FULL_CIRCLE = Math.PI * 2;
+
+/**
+ * Like {@link fitMonoText}, but a text that does not fit on one line even at
+ * `minPx` is broken into two lines (at " · " if present, else at the space
+ * nearest the middle), both drawn at the same size. Lines that still do not
+ * fit are cut with "…". Leaves the context font set to the chosen size.
+ */
+export function fitMonoLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  px: number,
+  weight = 400,
+  minPx = px * 0.8,
+): string[] {
+  const fits = (lines: string[]): boolean =>
+    lines.every((l) => ctx.measureText(l).width <= maxWidth);
+  for (let size = px; size >= minPx; size -= 0.5) {
+    setMonoFont(ctx, size, weight);
+    if (fits([text])) return [text];
+  }
+  const lines = splitInTwo(text);
+  if (lines.length === 1) return [fitMonoText(ctx, text, maxWidth, px, weight, minPx)];
+  for (let size = px; size >= minPx; size -= 0.5) {
+    setMonoFont(ctx, size, weight);
+    if (fits(lines)) return lines;
+  }
+  const cut = lines.map((l) => fitMonoText(ctx, l, maxWidth, minPx, weight, minPx));
+  setMonoFont(ctx, minPx, weight);
+  return cut;
+}
+
+const LINE_SEPARATOR = " · ";
+
+function splitInTwo(text: string): string[] {
+  const sep = text.indexOf(LINE_SEPARATOR);
+  if (sep >= 0) return [text.slice(0, sep), text.slice(sep + LINE_SEPARATOR.length)];
+  const mid = text.length / 2;
+  let best = -1;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === " " && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
+  }
+  return best < 0 ? [text] : [text.slice(0, best), text.slice(best + 1)];
+}

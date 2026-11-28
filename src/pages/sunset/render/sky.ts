@@ -1,7 +1,6 @@
 /** Figure 1: the celestial sphere with both daily paths, seen from a draggable camera. */
 
 import {
-  cross,
   dot,
   normalize,
   RAD_PER_DEG,
@@ -11,38 +10,36 @@ import {
   type SunsetGeometry,
   type Vec3,
 } from "../../../lib/astro";
-import { FULL_CIRCLE, fitCanvas, fitMonoText, setMonoFont } from "../../../lib/canvas";
+import { FULL_CIRCLE, fitCanvas, setMonoFont } from "../../../lib/canvas";
 import type { Text } from "../i18n";
 import type { Scene } from "../scene";
 import type { SunsetState } from "../state";
 import type { Theme } from "../theme";
-import { drawAngleInset } from "./skyInset";
-
-/** Orthographic camera looking at the origin: forward, right and up unit vectors. */
-interface Camera {
-  f: Vec3;
-  r: Vec3;
-  u: Vec3;
-}
-
-function camera(azDeg: number, elDeg: number): Camera {
-  const az = azDeg * RAD_PER_DEG;
-  const el = elDeg * RAD_PER_DEG;
-  const pos: Vec3 = [Math.cos(el) * Math.sin(az), Math.cos(el) * Math.cos(az), Math.sin(el)];
-  const f = scale(pos, -1);
-  const r = normalize(cross(f, [0, 0, 1]));
-  const u = cross(r, f);
-  return { f, r, u };
-}
+import { samplePolyline, type Obstacles, type Rect } from "../../../lib/labelLayout";
+import { angleInsetLayout, drawAngleInset } from "./skyInset";
+import {
+  baseline,
+  middleTextRect,
+  placeAxisLabel,
+  placeHorizonLabel,
+  placePathLabel,
+  type PlacedLabel,
+} from "./skyLabels";
+import { camera, eachSegment, visibleRuns } from "./skyGeometry";
 
 type Pt = readonly [number, number];
 
+/** Spacing of the points that stand for a drawn line when placing labels. */
+const LABEL_SAMPLE_PX = 2;
+const COMPASS_PX = 10.5;
+const CAPTION_PX = 10;
+
 /** Below this |declination| the selected path is not labelled (it lies on the equator). */
 const LABEL_MIN_DECL_DEG = 4;
-/** Horizon label: fraction of the disc radius from the centre towards the viewer. */
-const HORIZON_LABEL_RADIUS = 0.78;
+/** Horizon label: fractions of the disc radius from the centre towards the viewer. */
+const HORIZON_LABEL_RADII = [0.78, 0.6, 0.45] as const;
 /** Candidate spots for the horizon label: steps round the disc from its front point. */
-const HORIZON_LABEL_STEPS = [0, -1, 1, -2, 2] as const;
+const HORIZON_LABEL_STEPS = [0, -1, 1, -2, 2, -3, 3] as const;
 const HORIZON_LABEL_STEP_RAD = 0.35;
 
 /** Step of the hour angle when sampling a daily path, degrees. */
@@ -131,9 +128,28 @@ export function drawSky(
   ctx.lineWidth = 1;
   line(a1, a2);
   ctx.setLineDash([]);
-  ctx.fillStyle = c.brass;
-  const axisX = a2[0] + 7;
-  ctx.fillText(fitMonoText(ctx, tx.t("skyAxis"), w - axisX - 4, 9.5, 500), axisX, a2[1] + 3);
+
+  // Everything the labels must keep clear of (task 0024).
+  const inset = angleInsetLayout(ctx, w, h, tx);
+  const caption = `φ = ${tx.fmt.decimal(st.latDeg, 1)}°   δ = ${tx.fmt.decimal(d, 1)}°`;
+  setMonoFont(ctx, CAPTION_PX, 400);
+  const captionRect: Rect = {
+    x: 14,
+    y: h - 14 - CAPTION_PX,
+    w: ctx.measureText(caption).width,
+    h: CAPTION_PX * 1.2,
+  };
+  const lines = [
+    ...visibleRuns(ptsEq).map((r) => r.map(P)),
+    ...visibleRuns(ptsSel).map((r) => r.map(P)),
+    hp,
+  ].flatMap((run) => samplePolyline(run, LABEL_SAMPLE_PX));
+  const taken: Rect[] = [inset.box, captionRect];
+  const obstacles = (): Obstacles => ({
+    rects: taken,
+    lines,
+    bounds: { x: 2, y: 2, w: w - 4, h: h - 4 },
+  });
 
   // Cardinal directions; West (where the Sun sets) is highlighted.
   const dirs: ["compassN" | "compassE" | "compassS" | "compassW", Vec3][] = [
@@ -142,16 +158,26 @@ export function drawSky(
     ["compassS", [0, -1, 0]],
     ["compassW", [-1, 0, 0]],
   ];
-  setMonoFont(ctx, 10.5, 500);
+  setMonoFont(ctx, COMPASS_PX, 500);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   for (const [key, v] of dirs) {
     const p = P([v[0] * 1.1, v[1] * 1.1, 0]);
+    const text = tx.t(key);
+    taken.push(middleTextRect(p[0], p[1], ctx.measureText(text).width, COMPASS_PX));
     ctx.fillStyle = key === "compassW" ? c.brass : c.dim;
-    ctx.fillText(tx.t(key), p[0], p[1]);
+    ctx.fillText(text, p[0], p[1]);
   }
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
+
+  const drawLabel = (l: PlacedLabel | undefined, col: string): void => {
+    if (!l) return;
+    taken.push(l.rect);
+    ctx.fillStyle = col;
+    ctx.fillText(l.text, l.rect.x, baseline(l));
+  };
+  drawLabel(placeAxisLabel(ctx, tx.t("skyAxis"), [a2, a1], w * 0.45, obstacles()), c.brass);
 
   /** The part of a path above the horizon; the far side of the sphere is faded. */
   function upper(pts: Vec3[], col: string): void {
@@ -168,48 +194,27 @@ export function drawSky(
   upper(ptsEq, c.cyan);
   upper(ptsSel, c.rose);
 
-  /**
-   * Name a daily path (task 0023) above its top-most visible point on screen,
-   * so the text clears the line; the equinox path lies on the celestial equator.
-   */
-  function pathLabel(pts: Vec3[], text: string, col: string): void {
-    let top: Pt | null = null;
-    for (const v of pts) {
-      if (v[2] < 0) continue;
-      const q = P(v);
-      if (!top || q[1] < top[1]) top = q;
-    }
-    if (!top) return;
-    setMonoFont(ctx, 9.5, 500);
-    const label = fitMonoText(ctx, text, w - 8, 9.5, 500);
-    const half = ctx.measureText(label).width / 2;
-    const x = Math.min(Math.max(top[0], half + 4), w - half - 4);
-    ctx.fillStyle = col;
-    ctx.textAlign = "center";
-    ctx.fillText(label, x, top[1] - 8);
-    ctx.textAlign = "left";
-  }
-  pathLabel(ptsEq, tx.t("skyEquator"), c.cyan);
-  // Same path at the equinox; a second label would overlap.
-  if (Math.abs(d) >= LABEL_MIN_DECL_DEG) pathLabel(ptsSel, tx.t("skySelectedDay"), c.rose);
-
-  // Horizon label inside the disc near its front edge: of a few candidate spots,
-  // the one farthest from the drawn paths (they move with season and latitude).
+  // Horizon label inside the disc, near its front edge if that is clear of the
+  // paths (they move with season and latitude), else further round or inwards.
   const front = Math.atan2(-cam.f[0], -cam.f[1]);
-  const drawn = [...ptsEq, ...ptsSel].filter((v) => v[2] >= 0).map(P);
-  let hl: Pt = P([0, 0, 0]);
-  let best = -1;
-  for (const k of HORIZON_LABEL_STEPS) {
-    const az = front + k * HORIZON_LABEL_STEP_RAD;
-    const q = P([Math.sin(az) * HORIZON_LABEL_RADIUS, Math.cos(az) * HORIZON_LABEL_RADIUS, 0]);
-    const clear = Math.min(...drawn.map((v) => Math.hypot(v[0] - q[0], (v[1] - q[1]) * 2)));
-    if (clear > best) [best, hl] = [clear, q];
+  const spots = HORIZON_LABEL_RADII.flatMap((rr) =>
+    HORIZON_LABEL_STEPS.map((k) => {
+      const az = front + k * HORIZON_LABEL_STEP_RAD;
+      return P([Math.sin(az) * rr, Math.cos(az) * rr, 0]);
+    }),
+  );
+  drawLabel(placeHorizonLabel(ctx, tx.t("skyHorizon"), spots, w, obstacles()), c.dim);
+
+  // Path names (task 0023); the equinox path lies on the celestial equator.
+  const upperScreen = (pts: Vec3[]): Pt[] => visibleRuns(pts).flat().map(P);
+  drawLabel(placePathLabel(ctx, tx.t("skyEquator"), upperScreen(ptsEq), w, obstacles()), c.cyan);
+  // Same path at the equinox; a second label would overlap.
+  if (Math.abs(d) >= LABEL_MIN_DECL_DEG) {
+    drawLabel(
+      placePathLabel(ctx, tx.t("skySelectedDay"), upperScreen(ptsSel), w, obstacles()),
+      c.rose,
+    );
   }
-  setMonoFont(ctx, 9.5, 500);
-  ctx.fillStyle = c.dim;
-  ctx.textAlign = "center";
-  ctx.fillText(fitMonoText(ctx, tx.t("skyHorizon"), w / 2, 9.5, 500), hl[0], hl[1]);
-  ctx.textAlign = "left";
 
   /** Mark the setting point and the (projected) angle between path and horizon. */
   function angleArc(dd: number, g: SunsetGeometry, col: string): void {
@@ -276,20 +281,12 @@ export function drawSky(
   sunDot(0, c.cyan);
   sunDot(d, c.rose);
 
-  drawAngleInset(ctx, w, h, scene, c, tx);
+  drawAngleInset(ctx, inset, scene, c, tx);
 
   // Caption inside the figure
-  setMonoFont(ctx, 10, 400);
+  setMonoFont(ctx, CAPTION_PX, 400);
   ctx.fillStyle = c.dim;
-  ctx.fillText(`φ = ${tx.fmt.decimal(st.latDeg, 1)}°   δ = ${tx.fmt.decimal(d, 1)}°`, 14, h - 14);
-}
-
-function eachSegment(pts: Vec3[], fn: (a: Vec3, b: Vec3) => void): void {
-  for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i];
-    const b = pts[i + 1];
-    if (a && b) fn(a, b);
-  }
+  ctx.fillText(caption, 14, h - 14);
 }
 
 /** Camera drag: degrees of azimuth / elevation per CSS pixel. */

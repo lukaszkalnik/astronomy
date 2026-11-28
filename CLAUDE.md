@@ -69,7 +69,8 @@ src/
       reference.test.ts     # checks against JPL Horizons
       *.test.ts             # unit tests next to the code
     format.ts               # locale-aware formatting helpers (Intl)
-    canvas.ts  color.ts     # Canvas 2D helpers (fitCanvas, setMonoFont, fitMonoText), hex → rgba
+    canvas.ts  color.ts     # Canvas 2D helpers (fitCanvas, setMonoFont, fitMonoText, fitMonoLines), hex → rgba
+    labelLayout.ts          # label placement: candidate spots clear of labels and lines
   i18n/
     common/ moonPath/ sunset/   # catalogs per namespace: de.ts (source), en.ts, fr.ts, pl.ts,
                             #   optional en-US.ts (partial, US spelling), index.ts (type + lazy loaders)
@@ -367,8 +368,10 @@ visitor privacy. Background and review findings: task 0016.
     (`src/pages/*/i18n.ts`); numbers, dates, times via `tx.fmt.*`
     (`src/lib/format.ts`), never by hand. Years go in as strings (no
     grouping). Plurals: a `{ one, few, many, other }` message plus `count`.
-  - Canvas text has unknown length: draw it through `fitMonoText()`; SVG labels
-    must not assume German length.
+  - Canvas text has unknown length: draw it through `fitMonoText()` (or
+    `fitMonoLines()` for a title that may wrap); SVG labels must not assume
+    German length. Labels that move with the figure (sunset sky) pick a spot
+    with `src/lib/labelLayout.ts` so they never overlap each other or lines.
 - **Add a language:** add it to `LANGS`, `DEFAULT_LOCALE` and `OG_LOCALE` in
   `src/i18n/locales.ts`; add `xx.ts` to every namespace folder, its loader in
   each `index.ts` and its catalogs in `catalogs.ts`; add it to the glossary and

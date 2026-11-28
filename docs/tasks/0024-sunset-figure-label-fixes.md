@@ -1,6 +1,6 @@
 # 0024 – Sunset figure label fixes (leftovers from 0023)
 
-- **Status:** todo
+- **Status:** done
 - **Phase:** 1
 - **Depends on:** 0023
 - **Estimate:** S
@@ -27,10 +27,35 @@ existed before or are edge cases, so they were left for this task.
    compass letters and of each other.
 
 ## Acceptance criteria
-- [ ] No overlapping or truncated label in the sky figure and its close-up:
+- [x] No overlapping or truncated label in the sky figure and its close-up:
       Claude's screenshot review in de/en/fr/pl, desktop + 360 px, at the four
       season chips and at φ = 0°, 51°, 70°
-- [ ] Visual baselines regenerated and reviewed
-- [ ] `npm run check` and E2E green
+- [x] Visual baselines regenerated and reviewed
+- [x] `npm run check` and E2E green
 
 ## Notes / log
+- 2026-11-28 – Done.
+  - New pure helper `src/lib/labelLayout.ts` (text boxes, polyline sampling,
+    cost of a label spot, best candidate) with unit tests, and
+    `fitMonoLines()` in `src/lib/canvas.ts` (one line if it fits down to the
+    minimum size, else two lines split at " · ").
+  - Sky figure (`render/skyLabels.ts`): the axis, horizon and path labels each
+    try candidate spots in order of preference (default = the old spot) and
+    take the first one clear of the compass letters, the close-up box, the
+    caption, the other labels (with a word space between them) and the paths;
+    the horizon outline is a soft obstacle. At φ = 0° the axis label moves
+    to the south end of the axis; at φ = 70° the equator label sits above
+    the path inside the disc instead of on the "E"/"O" letter.
+  - γ close-up (`render/skyInset.ts`): the title wraps to two lines when it
+    does not fit (pl at 360 px, de at 360 px), the box grows to match; rays
+    end at the box edge / below the title (before, the 90° ray at φ = 0°
+    stuck out of the box and crossed the title – found in the review); the
+    two values are placed clear of each other, the rays and arcs.
+  - Camera and path helpers moved to `render/skyGeometry.ts` (sky.ts < 300 lines).
+  - Review: screenshots of the sky figure in de/en/fr/pl, 1280 px and 360 px,
+    φ = 0°/51°/70° × the four season chips (96 images), before and after; no
+    overlapping or cut-off label left. Redraw costs no frames (60 fps kept).
+    Regenerated baselines (sky default + midnight sun, desktop and mobile;
+    mobile full page) reviewed.
+  - Not a leftover: the moving Sun dots can pass under a label during the
+    animation; they move, so the labels are not placed around them.

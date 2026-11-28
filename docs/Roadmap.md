@@ -64,7 +64,7 @@ Goal: confidence that changes don't break pages; accessible and consistent.
 | 13 | 0008 | [Shared design tokens, base styles and site navigation](tasks/0008-shared-design-and-navigation.md) | 0002, 0003 | ✅ |
 | 13a | 0022 | [Define every angle and variable where it first appears](tasks/0022-define-angles-and-variables.md) | 0014 | ✅ |
 | 13b | 0023 | [Explain astronomy terms in text and figures; season chip fix](tasks/0023-explain-astronomy-terms.md) | 0022 | ✅ |
-| 13c | 0024 | [Sunset figure label fixes (leftovers from 0023)](tasks/0024-sunset-figure-label-fixes.md) | 0023 | ⬜ |
+| 13c | 0024 | [Sunset figure label fixes (leftovers from 0023)](tasks/0024-sunset-figure-label-fixes.md) | 0023 | ✅ |
 | 14 | 0013 | [Landing page with contents index](tasks/0013-landing-page.md) | 0002, 0003 (with/after 0008) | ⬜ |
 | 15 | 0015 | [Language menu](tasks/0015-language-menu.md) | 0014, 0008 | ⬜ |
 | 16 | 0010 | [Shareable state via URL parameters](tasks/0010-url-state.md) | 0004 | ⬜ |
@@ -124,7 +124,7 @@ camera by grabbing. Shared design (frames, scale blend, camera modes):
 [task 0025](tasks/0025-orrery-tech-spike-and-scaffold.md).
 
 **Starts after all other current tasks** (owner decision, 2026-11-28): the
-open tasks of Phases 1 and 2 (0024, 0013, 0015, 0010, 0009, 0011, 0012) and
+open tasks of Phases 1 and 2 (0013, 0015, 0010, 0009, 0011, 0012) and
 Maintenance 0021. Not waited for: 0020 (blocked upstream) and the privacy
 policy part of 0017 (waits for owner data) – but if 0017 is still open when
 the epic starts, 0029's storage change goes into it.
