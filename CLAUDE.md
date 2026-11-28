@@ -145,7 +145,22 @@ npm audit --audit-level=high  # dependency audit (also runs in CI)
    stopping: task file `Status`, ticked criteria, decisions and leftovers in
    "Notes / log", Roadmap status, and CLAUDE.md if rules or commands changed.
    A new session starts by reading CLAUDE.md, `docs/Roadmap.md` and the task file.
-7. **Merge to `main` without a PR.** When the owner asks to merge, and CI is
+7. **Always review texts and screenshots yourself after a change** (owner
+   rule). Do not hand the review to the owner. After every change to UI text
+   or anything visible:
+   - **Texts:** read every changed message in all four languages (de, en +
+     en-US, fr, pl) as a lay reader: correct physics, terms as in
+     `src/i18n/GLOSSARY.md`, every symbol and term defined (see "UI, content
+     and accessibility"), natural wording, consistent with the rest of the page.
+   - **Screenshots:** take Playwright screenshots of the affected pages and
+     figures at desktop and 360 px – in the languages with the longest
+     strings (usually fr, pl) and in the states the change touches (e.g.
+     each season, polar day) – and look at them: overlaps, cut-off or
+     wrapping text, labels on lines, wrong highlighted controls, contrast.
+     Also look at every regenerated visual baseline before committing.
+   - Fix what you find, or record it as a leftover in the task's
+     "Notes / log"; mention the review and its findings in the summary.
+8. **Merge to `main` without a PR.** When the owner asks to merge, and CI is
    green on the branch head, merge or fast-forward locally and push `main`
    directly; do not open a pull request. (Dependabot PRs are still reviewed and
    merged as PRs.)
@@ -375,8 +390,8 @@ visitor privacy. Background and review findings: task 0016.
 - `npm run check` and `npm run build` green; E2E green if UI changed.
 - No new violations of the Security & privacy rules; `npm audit` shows no
   high/critical issues (in particular in dependencies added by the task).
-- Checked visually in the browser at desktop and 360 px width (screenshot via
-  Playwright if no browser at hand).
+- Texts and screenshots reviewed by Claude (Workflow 7): all four languages,
+  desktop and 360 px, affected states; findings fixed or logged as leftovers.
 - Docs updated: README (user-facing), CLAUDE.md (if rules/commands changed),
   Roadmap + task status.
 - Committed and pushed; then **stop and wait** for the owner (see Workflow 5).
