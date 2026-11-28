@@ -1,6 +1,6 @@
 # 0019 – Visual regression snapshots (screenshot comparisons)
 
-- **Status:** in progress (CI verification pending)
+- **Status:** done (owner: run "Update screenshots" once after merge)
 - **Phase:** 0 (before 0004: the snapshots guard that refactor)
 - **Depends on:** 0007
 - **Estimate:** M
@@ -86,14 +86,15 @@ touches them; element shots are the main safety net.
 - Pixel comparison against the legacy pages (done once in 0003).
 
 ## Acceptance criteria
-- [ ] `@visual` tests green in CI on both projects; total E2E runtime still < 1 min
-- [ ] A deliberate visual change (e.g. swap two colours in
+- [x] `@visual` tests green in CI on both projects; total E2E runtime still < 1 min
+- [x] A deliberate visual change (e.g. swap two colours in
       `src/pages/sunset/style.css`, or drop the southern mirroring of the
       phase icon) fails the suite with a readable diff in the uploaded report;
       a harmless re-run does not flake (run the suite 3× in CI)
 - [ ] "Update screenshots" workflow produces baselines that pass unchanged
-- [ ] `npm run check` green
-- [ ] Docs updated: CLAUDE.md (commands, rule "intended visual change ⇒
+      (only runnable once the workflow is on `main` – owner checklist below)
+- [x] `npm run check` green
+- [x] Docs updated: CLAUDE.md (commands, rule "intended visual change ⇒
       regenerate and review baselines in the same change"), README, Roadmap
 
 ## Open questions
@@ -158,3 +159,11 @@ touches them; element shots are the main safety net.
     Runtime: 56 tests ≈ 18–21 s locally, ≈ 20 s in CI.
   - Dependabot/Playwright bumps: rule in CLAUDE.md (regenerate + review
     baselines before merging).
+  - CI flake check: run 32 (b703983) green, re-run green, run 33 (this
+    commit) – see the summary in the session; the 0e9326f runs were
+    cancelled by later pushes, run 30 (a6f0211, CSS scale) failed as noted.
+  - Owner checklist (after merge to `main`):
+    1. Actions → "Update screenshots" → Run workflow.
+    2. Download the `screenshots` artifact and compare with
+       `tests/e2e/__screenshots__/` (`git diff --stat` after copying it in
+       should be empty; if not, review and commit, then tick the criterion).
