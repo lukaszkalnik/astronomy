@@ -1,6 +1,6 @@
 # 0019 – Visual regression snapshots (screenshot comparisons)
 
-- **Status:** todo
+- **Status:** in progress (CI verification pending)
 - **Phase:** 0 (before 0004: the snapshots guard that refactor)
 - **Depends on:** 0007
 - **Estimate:** M
@@ -105,3 +105,56 @@ touches them; element shots are the main safety net.
   the 3× flake check.
 
 ## Notes / log
+- 2026-11-28 – Implemented.
+  - Specs: `tests/e2e/visual/moon-path.spec.ts` (sky Köln + Sydney, year,
+    cycle, phase icon new / waxing half / full / waning crescent + waxing half
+    in Sydney, full page) and `tests/e2e/visual/sunset.spec.ts` (sky default +
+    70° midnight sun, orbit per season chip, horizon at start and after 4 s of
+    animation, full page); setup in `visual.ts`. 16 tests per project, all
+    in one `@visual` describe; each phase test also asserts the phase name so
+    a drifting date shows up as a text failure, not a mystery diff.
+    Desktop full page at 1280 px, mobile full page at 360 px.
+  - Waiting: moon path uses `setFixedTime` (real rAF) → `document.fonts.ready`
+    + two frames; sunset uses the paused clock (`install` + `pauseAt`), so it
+    waits for fonts and advances frames with `page.clock.runFor(100)` instead.
+  - Config: `snapshotPathTemplate` →
+    `tests/e2e/__screenshots__/{project}/{spec path}/{name}.png`;
+    `animations: "disabled"`, `caret: "hide"`, no masks (nothing
+    nondeterministic found).
+  - **Scale:** first tried `scale: "css"` for SVG shots. CI then differed on the
+    *mobile* moon-path sky (83 px above threshold, colour fringes on text
+    labels): Chromium's downscaling from DPR 2.625 to CSS pixels is not
+    bit-identical between the container and the GitHub runner, while
+    device-scale shots (sunset canvases) matched exactly. Now `scale:
+    "device"` is the default; only the two full-page shots use `"css"` (they
+    matched, and stay small). Total baselines 2.3 MB (38 PNGs).
+  - **Tolerance:** `threshold: 0.2`, `maxDiffPixelRatio: 0.0005` (not 0.002).
+    With 0.002 a cyan/rose swap in `src/pages/sunset/style.css` passed the
+    desktop horizon shot (0.14 % of pixels differ) and the full pages. With
+    0.0005 it fails every sunset shot except the desktop full page (few
+    cyan/rose pixels on a 1280 × ~2600 page) – element shots are the net.
+    Repeated local runs are pixel-identical, so the margin is for runner noise.
+  - Deliberate-change checks (local): dropping the southern mirroring in
+    `phaseIcon.ts` fails exactly "phase icon is mirrored in the south" on both
+    projects (≈ 50 % of the icon differs); the colour swap fails 7 of 8
+    sunset shots. Diffs (expected / actual / diff PNG) are in the HTML report
+    CI uploads on failure.
+  - Non-Linux: `playwright.config.ts` sets `grepInvert: /@visual/` when
+    `process.platform !== "linux"` (the tests tsconfig has no Node types, so
+    the config decides, not the spec).
+  - Open question answered: **yes, baselines can be generated in the cloud
+    container.** `/opt/pw-browsers` holds the 1.63 Chromium, but
+    `PLAYWRIGHT_BROWSERS_PATH=<scratch>/pw npx playwright install chromium`
+    downloads the 1.65 build (cdn.playwright.dev is reachable); with that
+    browser the baselines matched CI (after the scale change). Documented in
+    CLAUDE.md. The official Playwright Docker image was not tried (no Docker
+    in the container).
+  - "Update screenshots" workflow (`.github/workflows/update-screenshots.yml`,
+    `workflow_dispatch`, `contents: read`, uploads the `screenshots`
+    artifact, never pushes). GitHub only dispatches workflows that exist on
+    the default branch (dispatch on this branch returned 404), so it can be
+    run only after merge – see owner checklist.
+  - Scripts `test:visual`, `test:visual:update`; `test:e2e` runs everything.
+    Runtime: 56 tests ≈ 18–21 s locally, ≈ 20 s in CI.
+  - Dependabot/Playwright bumps: rule in CLAUDE.md (regenerate + review
+    baselines before merging).
