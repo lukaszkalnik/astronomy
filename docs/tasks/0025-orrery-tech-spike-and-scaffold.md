@@ -76,21 +76,31 @@ phases emerge from the geometry.
    is pure and unit-tested; the GPU code is covered by E2E and visual tests.
 
 ## Requirements
-1. **Rendering decision** – spike (throw-away branch code is fine) comparing,
-   and record the result with reasons in "Notes / log":
-   - **raw WebGL 2** with small in-house helpers (shader compile, buffers,
-     sphere mesh, line strips, one texture) – *recommended*: follows "prefer
-     the platform", no runtime dependency, small bundle; cost: ~500–800 lines
-     of own GPU code;
-   - **three.js** – mature, fast to build with; cost: first runtime
-     dependency (~150 KB min), needs a reason in this file per CLAUDE.md,
-     maintenance / audit check;
-   - **Canvas 2D with own projection** – no texture-mapped Earth, painter's
-     sorting; only if WebGL turns out unusable.
-   Criteria: bundle size, 60 fps on a mid-range phone (Pixel 7 emulation +
-   CPU throttling as proxy), works in headless Chromium for E2E / `@visual`
-   (SwiftShader; note any launch flags needed), CSP `'self'` without
-   `'unsafe-eval'`, effort for textured lit spheres + lines + text labels.
+1. **Rendering: three.js (recommended, owner agrees).** Confirm with a short
+   spike, then record measurements in "Notes / log":
+   - **Why three.js:** its orbit-camera control gives drag to tilt / pan,
+     wheel and pinch zoom, damping and limits (most of 0028); a logarithmic
+     depth buffer handles the distance range from beyond the Earth's orbit
+     (~1.5 × 10⁸ km) down to the observer's eye without flicker; spheres,
+     textures, lighting (the Sun as point light) and labels attached to 3D
+     objects (CSS2D) are built in. Hand-written WebGL 2 would mean
+     ~500–800 lines of own GPU code plus our own depth-range solution.
+   - **Costs accepted:** first runtime dependency of the site; ~450–600 KB
+     minified / ~120–150 KB gzip, loaded only by this page; monthly releases
+     (r170, r171 …) may break the API, so every Dependabot bump is checked
+     against the visual baselines.
+   - **Dependency check (CLAUDE.md):** the `three` package has no
+     dependencies and no install script (`hasInstallScript` in the
+     lockfile), MIT licence, actively maintained – verify and record the
+     version. Pin the exact version; `@types/three` as dev dependency. Import
+     only what is used (`three` core + `three/addons/...` modules needed),
+     no CDN (bundled from `'self'`).
+   - **Spike checks:** bundle size of the page (record), 60 fps on Pixel 7
+     emulation with CPU throttling, works in headless Chromium for E2E and
+     `@visual` (SwiftShader; note launch flags if needed), CSP `'self'`
+     without `'unsafe-eval'`.
+   - **Fallback:** if the spike fails one of these checks, fall back to hand-
+     written WebGL 2 and record why. Canvas 2D only if WebGL is unusable.
 2. **Page scaffold:** `src/pages/orrery/page.html` (from an existing
    template, CSP, site header / footer placeholders), `main.ts`, `i18n.ts`,
    `state.ts` (typed state: `tMs`, speed, playing, camera), `style.css`
@@ -98,7 +108,7 @@ phases emerge from the geometry.
    `src/content/explainers.ts`, nav title `common.navOrrery` and a page title /
    intro in de, en, fr, pl.
 3. A full-width canvas (`role="img"`, `aria-label` from the catalog) that
-   draws one lit, rotating test sphere with the chosen technique; device pixel
+   draws one lit, rotating test sphere with three.js; device pixel
    ratio capped (e.g. 2) for performance.
 4. **No WebGL:** if the context cannot be created, the page shows a short
    localized message instead of the canvas, and no console error.
@@ -109,9 +119,11 @@ Real positions (0026), the scene (0027), camera interaction (0028), surface
 view (0029), explanatory content (0030).
 
 ## Acceptance criteria
-- [ ] Rendering decision with measurements recorded in "Notes / log"; if a
-      dependency is chosen: reason, licence, maintenance and
-      `hasInstallScript` check written here; `npm audit` clean
+- [ ] three.js spike measurements recorded in "Notes / log" (bundle size,
+      fps, headless rendering); dependency check (version, licence,
+      maintenance, `hasInstallScript`) written here; `npm audit` clean
+- [ ] Rendering code wraps three.js behind the page's own modules (scene,
+      camera, bodies), so math stays pure and testable without the GPU
 - [ ] `/{lang}/orrery.html` builds in all four languages, appears in the nav
 - [ ] E2E smoke: page loads without console errors, canvas non-empty, no
       horizontal scroll at 360 px; WebGL-unavailable fallback tested
@@ -122,7 +134,9 @@ view (0029), explanatory content (0030).
 - [ ] CLAUDE.md layout updated (`src/pages/orrery/`, any new rule for GPU code)
 
 ## Open questions
-- Owner: WebGL 2 by hand (recommended) or three.js? Decide after the spike.
 - Final page name in the four languages (can wait until 0030).
 
 ## Notes / log
+- 2026-11-28: Owner chose three.js over hand-written WebGL 2 (reasons in
+  requirement 1). Earlier draft said "~150 KB min" – corrected: ~150 KB is
+  gzip, ~450–600 KB minified.

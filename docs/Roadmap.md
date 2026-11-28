@@ -104,7 +104,7 @@ camera by grabbing. Shared design (frames, scale blend, camera modes):
 
 | Step | # | Task | Depends on | Status |
 |------|---|------|------------|--------|
-| E1 | 0025 | [Rendering decision (WebGL 2 / three.js spike), shared design, page scaffold](tasks/0025-orrery-tech-spike-and-scaffold.md) | – | ⬜ |
+| E1 | 0025 | [three.js setup and spike, shared design, page scaffold](tasks/0025-orrery-tech-spike-and-scaffold.md) | – | ⬜ |
 | E2 | 0026 | [Heliocentric positions and Earth orientation in `src/lib/astro`](tasks/0026-orrery-astro-state-vectors.md) | 0004 | ⬜ |
 | E3 | 0027 | [Space view and time controls](tasks/0027-orrery-space-view.md) | 0025, 0026 | ⬜ |
 | E4 | 0028 | [Grab to tilt / pan, continuous zoom](tasks/0028-orrery-camera-interaction.md) | 0027 | ⬜ |
@@ -112,8 +112,9 @@ camera by grabbing. Shared design (frames, scale blend, camera modes):
 | E6 | 0030 | [Explanations, labels, accessibility, performance](tasks/0030-orrery-content-and-polish.md) | 0029 | ⬜ |
 
 Why this order:
-- **0025 first:** the rendering technique (and whether the site gets its first
-  runtime dependency) shapes every later task – owner decides after the spike.
+- **0025 first:** the rendering library (three.js – the site's first runtime
+  dependency, decided by the owner) shapes every later task; its spike
+  confirms size, speed and headless rendering before building on it.
 - **0026** is pure math and can run in parallel with 0025; its consistency
   test guarantees the surface view shows the same sky as the moon path page.
 - **0027 → 0028 → 0029:** see the scene, then move around it, then land on

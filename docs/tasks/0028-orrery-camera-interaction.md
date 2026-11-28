@@ -14,8 +14,13 @@ zooms smoothly from outside the Earth's orbit down to just above the Earth.
 ## Requirements
 1. **Orbit camera** around a target, state = target, distance, azimuth,
    elevation (pure `camera.ts`, unit-tested: matrices, clamping, hand-over).
-   Elevation clamped (no flipping over the pole).
-2. **Input** (pointer events, one code path for mouse, pen, touch):
+   Elevation clamped (no flipping over the pole). Use three.js
+   `OrbitControls` (`three/addons/controls/OrbitControls.js`, task 0025) for
+   input handling, damping and limits; configure it from this state and read
+   the state back from it, so the target hand-over and zoom range stay in our
+   own tested code.
+2. **Input** (pointer events, one code path for mouse, pen, touch – as far as
+   `OrbitControls` provides it):
    - drag (1 finger / left button) = tilt and pan around the target,
    - wheel / pinch = zoom (logarithmic in distance), zooming towards the
      target,
