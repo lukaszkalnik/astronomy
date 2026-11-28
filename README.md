@@ -7,14 +7,14 @@ Live: **https://lukaszkalnik.github.io/astronomy/**
 
 Interaktive Seite, die zeigt, wie hoch Mond und Sonne im Lauf eines Tages, eines Jahres und des 18,6-Jahre-Zyklus stehen.
 
-- Alles in `index.html` (HTML, CSS, JavaScript), kein Build-Schritt. Zum Anschauen einfach im Browser öffnen.
-- `eph()` berechnet Sonnen- und Mondposition (vereinfachte Bahnformeln, Genauigkeit etwa 0,5°).
-- `findPhase()` sucht Voll- und Neumondzeitpunkte.
-- Uhrzeiten in der Zeitzone des Geräts, Orte in `PLACES`.
+- `index.html` enthält nur das Markup; Code in TypeScript unter `src/pages/moon-path/` (Seite) und `src/lib/astro/` (Rechnung). Zum Anschauen `npm run dev` (siehe Development).
+- `sunEcliptic()` / `moonEcliptic()` berechnen Sonnen- und Mondposition (vereinfachte Bahnformeln nach Schlyter; gegen JPL Horizons geprüft: Sonne ≤ 0,03°, Mond ≤ 0,04°, Phasenzeiten ≤ 7 min), `sunMoonPosition()` daraus Höhe und Richtung am Ort. Modelle, Quellen und Genauigkeit: [`src/lib/astro/README.md`](src/lib/astro/README.md).
+- `findLunarPhase()` sucht Voll- und Neumondzeitpunkte.
+- Uhrzeiten in der Zeitzone des Geräts, Orte in `src/pages/moon-path/places.ts`. Der gewählte Ort bleibt im Browser gespeichert (`localStorage`, verlässt das Gerät nicht).
 
 ## Sonnenuntergang
 
-`sonnenuntergang.html` zeigt, warum der Sonnenuntergang je nach Jahreszeit und Breitengrad unterschiedlich lange dauert: Erdbahn (ziehbar), drehbare Himmelskugel mit Winkellupe für den Schnittwinkel γ und ein Horizontblick, in dem zwei Sonnen gleichzeitig untergehen. Ebenfalls eine einzelne Datei ohne Build-Schritt.
+`sunset.html` zeigt, warum der Sonnenuntergang je nach Jahreszeit und Breitengrad unterschiedlich lange dauert: Erdbahn (ziehbar), drehbare Himmelskugel mit Winkellupe für den Schnittwinkel γ und ein Horizontblick, in dem zwei Sonnen gleichzeitig untergehen. `sunset.html` enthält nur das Markup; Code unter `src/pages/sunset/` (Canvas-Zeichnungen, Animation, Bedienung) und `src/lib/astro/` (`solarDeclinationDeg()`, `sunsetGeometry()`: Schnittwinkel, Höhenrate und Dauer des Untergangs, rein geometrisch ohne Refraktion).
 
 ## Development
 
@@ -26,12 +26,21 @@ npm run dev       # dev server with both pages
 npm run check     # lint + typecheck + unit tests – run before every commit
 npm run build     # production build into dist/
 npm run preview   # serve dist/
+npm run test:e2e  # Playwright smoke + screenshot tests (builds first; once: npx playwright install chromium)
+npm run test:visual:update  # regenerate screenshot baselines after an intended visual change
+npm run bench     # performance benchmarks (e.g. the year figure's data)
 ```
+
+Screenshot baselines (`tests/e2e/__screenshots__/`) exist for Linux/Chromium
+only; on macOS and Windows the screenshot tests are left out. To regenerate them
+exactly as CI renders, run the "Update screenshots" workflow (Actions → Run
+workflow) and commit the PNGs from its artifact after reviewing them.
 
 Every push and pull request runs the same checks in GitHub Actions
 (`.github/workflows/ci.yml`: dependency audit, format check, lint, typecheck,
-unit tests with coverage, build); coverage and `dist/` are uploaded as
-artifacts. Dependabot proposes weekly updates for npm packages and Actions.
+unit tests with coverage, build, Playwright E2E smoke tests on the built
+`dist/`); coverage and `dist/` are uploaded as artifacts, the Playwright
+report when E2E fails. Dependabot proposes weekly updates for npm packages and Actions.
 Security & privacy rules for contributors are in CLAUDE.md.
 
 ## Deployment
