@@ -61,17 +61,17 @@ export default {
 
   tiltHeading: "Where the tilt comes from",
   tiltText1:
-    "The Earth’s axis is tilted by <strong>ε = 23.44°</strong> to the plane of its orbit and keeps its direction in space as the Earth goes round the Sun. As a result, the point where the Sun stands directly overhead moves between the tropics over the year: <strong>sin δ = sin ε · sin λ</strong>, where λ is the orbital longitude measured from the March equinox.",
+    "The Earth’s axis is tilted by <strong>ε = 23.44°</strong> to the plane of its orbit – ε is called the axial tilt – and keeps its direction in space as the Earth goes round the Sun. As a result, the point where the Sun stands directly overhead at noon moves between the tropics over the year. In the sky this is measured by the Sun’s <strong>declination δ</strong>: its angle north (positive) or south of the celestial equator, the Earth’s equator projected onto the sky. It follows that <strong>sin δ = sin ε · sin λ</strong>, where λ is the orbital longitude: the angle the Earth has travelled along its orbit since the March equinox (drag it in the orbit figure above, where it is shown as λ).",
   tiltText2:
     "In the sky, δ shifts the daily path north or south, parallel to itself. The path remains a circle around the celestial axis — but it meets the horizon at a different place, and therefore at a different angle.",
   angleHeading: "The crossing angle",
   angleText1:
-    "At the equinox the path is at its steepest: exactly <strong>90° − φ</strong>. Towards the solstices the sunset point slides to the north-west or south-west, and the angle becomes flatter:",
+    "The <strong>crossing angle γ</strong> is the angle between the daily path and the horizon at the sunset point; the close-up in the celestial sphere shows it enlarged. At the equinox the path is at its steepest: exactly <strong>90° − φ</strong>, where φ is the latitude (slider above). Towards the solstices the sunset point slides to the north-west or south-west, and the angle becomes flatter. Where the sunset point lies is given by <strong>A</strong>: the angle along the horizon from the north point, through west, to the sunset point – exactly 90° at the equinox. (The sunset azimuth above is counted from north through east and equals 360° − A.) So:",
   angleText2:
     "Only the vertical part of the motion along the path takes the Sun below the horizon. The rest pushes it sideways along the horizon — time spent without losing height.",
   minutesHeading: "From angle to minutes",
   minutesText1:
-    "The Sun’s disc measures about <strong>32′ = 0.533°</strong>. A sunset lasts as long as the Sun needs to lose exactly this much height:",
+    "The Sun’s disc measures about <strong>32′ = 0.533°</strong> (32 minutes of arc). A sunset lasts as long as the Sun needs to lose exactly this much height. Here h is the Sun’s height, its angle above the horizon, and t is time; dh/dt says by how many degrees per hour the height falls (the row ‘Rate of descent dh/dt’ above). The Earth turns by 15° per hour, written 15°/h:",
   minutesText2:
     "At the equator (φ = 0), cos φ = 1 drops out — the path there is always nearly vertical, and sunsets are short all year round. Beyond the polar circle, sin γ approaches zero: the Sun skims along the horizon instead of cutting through it.",
   footer:

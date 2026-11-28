@@ -15,7 +15,7 @@ export default {
   // Sky figure
   skyAria: "Himmel von Nord über Süd bis Nord mit Tagesbahn von Sonne und Mond",
   skyNote:
-    "Die Punkte auf der Mondlinie zeigen, wo der Mond zur jeweiligen vollen Stunde steht, 12 Stunden zurück und 12 Stunden voraus. Bei Mitternacht steht der Wochentag dabei. Die gestrichelte senkrechte Linie markiert, wo Anfang und Ende dieses Zeitfensters aufeinandertreffen: Dort ist die Linie unterbrochen, weil der Mond inzwischen höher oder tiefer gewandert ist. Die orange gestrichelte Kurve ist die Sonne an diesem Tag.",
+    "Die Höhe ist der Winkel zwischen Mond oder Sonne und dem Horizont: 0° liegt auf dem Horizont, 90° genau über dir. Die Hilfslinien bei 30° und 60° helfen beim Ablesen. Die Punkte auf der Mondlinie zeigen, wo der Mond zur jeweiligen vollen Stunde steht, 12 Stunden zurück und 12 Stunden voraus. Bei Mitternacht steht der Wochentag dabei. Die gestrichelte senkrechte Linie markiert, wo Anfang und Ende dieses Zeitfensters aufeinandertreffen: Dort ist die Linie unterbrochen, weil der Mond inzwischen höher oder tiefer gewandert ist. Die orange gestrichelte Kurve ist die Sonne an diesem Tag.",
   /** Label at the highest point of the moon path. */
   skyMoonAlt: "Mond {deg}",
   skyMoonBelow: "Mond unter dem Horizont",

@@ -11,7 +11,7 @@ export default {
 
   skyAria: "Le ciel du nord au nord en passant par le sud, avec la course du Soleil et de la Lune",
   skyNote:
-    "Les points sur la ligne de la Lune indiquent sa position à chaque heure pile, de 12 heures en arrière à 12 heures en avant. À minuit, le jour de la semaine est indiqué. La ligne verticale en pointillés marque l’endroit où le début et la fin de cette fenêtre de temps se rejoignent : la ligne y est interrompue, car entre-temps la Lune est montée ou descendue. La courbe orange en pointillés est le Soleil de ce jour.",
+    "La hauteur est l’angle entre la Lune ou le Soleil et l’horizon : 0° sur l’horizon, 90° juste au-dessus de vous. Les lignes de repère à 30° et 60° aident à la lecture. Les points sur la ligne de la Lune indiquent sa position à chaque heure pile, de 12 heures en arrière à 12 heures en avant. À minuit, le jour de la semaine est indiqué. La ligne verticale en pointillés marque l’endroit où le début et la fin de cette fenêtre de temps se rejoignent : la ligne y est interrompue, car entre-temps la Lune est montée ou descendue. La courbe orange en pointillés est le Soleil de ce jour.",
   skyMoonAlt: "Lune {deg}",
   skyMoonBelow: "Lune sous l’horizon",
   skyWindowFrom: "depuis {when}",

@@ -212,6 +212,13 @@ npm audit --audit-level=high  # dependency audit (also runs in CI)
   the German names appear only as UI text. The site has no users yet, so URLs and
   storage keys can still be renamed freely (no redirects or migrations).
 - UI copy is written for lay people: calm, clear, no jargon without explanation.
+- **Every angle and variable is defined where it first appears** (owner rule,
+  task 0022): in the text (what it measures, where it is counted from, sign or
+  direction), or by pointing to the figure/control that shows it – ideally
+  both. Applies to symbols in prose and formulas (φ, δ, γ, A …) and to plain
+  angles shown as numbers (e.g. the Moon's height in degrees). A symbol used
+  only in a figure label is defined in the page text. Reuse the names from
+  `src/i18n/GLOSSARY.md`.
   German is the source language; every user-visible string comes from the
   i18n catalogs (`src/i18n/`), never hard-coded in HTML or TS
   (`build/hardcodedStrings.test.ts` flags prose literals in `src/pages` and

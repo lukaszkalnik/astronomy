@@ -12,7 +12,7 @@ export default {
   skyAria:
     "Niebo od północy przez południe z powrotem do północy, z dzienną drogą Słońca i Księżyca",
   skyNote:
-    "Kropki na linii Księżyca pokazują, gdzie jest Księżyc o każdej pełnej godzinie, od 12 godzin wstecz do 12 godzin naprzód. O północy dopisany jest dzień tygodnia. Przerywana pionowa linia oznacza miejsce, w którym spotykają się początek i koniec tego okna czasowego: linia jest tam przerwana, bo Księżyc w międzyczasie przesunął się wyżej lub niżej. Pomarańczowa przerywana krzywa to Słońce tego dnia.",
+    "Wysokość to kąt między Księżycem lub Słońcem a horyzontem: 0° to horyzont, 90° – punkt dokładnie nad tobą. Linie pomocnicze na 30° i 60° ułatwiają odczyt. Kropki na linii Księżyca pokazują, gdzie jest Księżyc o każdej pełnej godzinie, od 12 godzin wstecz do 12 godzin naprzód. O północy dopisany jest dzień tygodnia. Przerywana pionowa linia oznacza miejsce, w którym spotykają się początek i koniec tego okna czasowego: linia jest tam przerwana, bo Księżyc w międzyczasie przesunął się wyżej lub niżej. Pomarańczowa przerywana krzywa to Słońce tego dnia.",
   skyMoonAlt: "Księżyc {deg}",
   skyMoonBelow: "Księżyc pod horyzontem",
   skyWindowFrom: "od {when}",

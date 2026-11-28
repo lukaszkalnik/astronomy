@@ -12,7 +12,7 @@ export default {
   skyAria:
     "Sky from north through south and back to north, with the daily paths of the Sun and the Moon",
   skyNote:
-    "The dots on the Moon’s line show where the Moon stands at each full hour, from 12 hours ago to 12 hours ahead. At midnight the day of the week is added. The dashed vertical line marks where the start and the end of this time window meet: the line breaks there because the Moon has moved higher or lower in the meantime. The dashed orange curve is the Sun on this day.",
+    "Height is the angle between the Moon or the Sun and the horizon: 0° is on the horizon, 90° straight overhead. The guide lines at 30° and 60° help you read it off. The dots on the Moon’s line show where the Moon stands at each full hour, from 12 hours ago to 12 hours ahead. At midnight the day of the week is added. The dashed vertical line marks where the start and the end of this time window meet: the line breaks there because the Moon has moved higher or lower in the meantime. The dashed orange curve is the Sun on this day.",
   skyMoonAlt: "Moon {deg}",
   skyMoonBelow: "Moon below the horizon",
   skyWindowFrom: "from {when}",
