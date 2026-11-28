@@ -1,6 +1,6 @@
 # 0014 – Localization: English, French, Polish
 
-- **Status:** todo
+- **Status:** done
 - **Phase:** 1
 - **Depends on:** 0002, 0003 (best done before 0013 content is finalised)
 - **Estimate:** L
@@ -93,13 +93,80 @@ polar-night / midnight-sun warnings and the factor captions (`update.ts`,
 Right-to-left languages; translating code comments or docs (those are English).
 
 ## Acceptance criteria
-- [ ] No user-visible hard-coded string left in HTML/TS (ESLint rule or test
+- [x] No user-visible hard-coded string left in HTML/TS (ESLint rule or test
       that flags string literals in render code, with allowlist for symbols)
-- [ ] All four languages complete; en/fr/pl review pass done and noted
-- [ ] Locale-specific URLs and `hreflang` working; unknown browser language → English
-- [ ] en-US vs en-GB browser shows the respective date format and spelling
-- [ ] CLAUDE.md documents how to add a string and a new language
+- [x] All four languages complete; en/fr/pl review pass done and noted
+- [x] Locale-specific URLs and `hreflang` working; unknown browser language → English
+- [x] en-US vs en-GB browser shows the respective date format and spelling
+- [x] CLAUDE.md documents how to add a string and a new language
 
 ## Open questions
 - None (decided: name "Everyday Astronomy Page", locale-dependent formatting and
   spelling, English fallback, Polish compass Pn/W/Pd/Z, review by Claude).
+
+## Notes / log
+
+**Implementation (2026-11-28)**
+- No i18n library. `src/i18n/`: catalogs per namespace (`common`, `moonPath`,
+  `sunset`; `landing` comes with 0013), each with `de.ts` (source), `en.ts`,
+  `fr.ts`, `pl.ts` typed `satisfies CatalogOf<typeof de>`, optional partial
+  `en-US.ts`, and lazy loaders in `index.ts` (one chunk per language). `t()` in
+  `translate.ts` (`{name}` placeholders, plurals via `Intl.PluralRules`; no
+  current message needs a plural, the mechanism is unit-tested with Polish
+  1/2/5/22/25). Messages may contain only `<strong>`/`<em>` (`rich.ts`).
+- **Static HTML per locale:** Vite plugin `build/i18nPages.ts` fills the
+  templates `src/pages/*/page.html` (`data-i18n` / `data-i18n-ATTR` markers,
+  `{{var}}`, `<!-- each-lang -->` blocks) and writes `/{lang}/index.html`,
+  `/{lang}/sunset.html`, the root `/index.html` (client-side redirect via
+  `navigator.languages`, `<noscript>` language list) and a four-language
+  `/404.html`. Generated files are gitignored. `<html lang>`, `og:locale`,
+  `og:locale:alternate`, canonical and `hreflang` (x-default → en) per page.
+  URLs: moon path stays the language's `index.html` until 0013 moves it.
+- **Formatting:** `src/lib/format.ts` is now `createFormatter(locale)`; the
+  locale is the browser's regional variant of the page language
+  (`formatLocale` in `locales.ts`), default de-DE/en-GB/fr-FR/pl-PL. 12-hour
+  locales get numeric hours ("9:05 PM"), 24-hour ones keep "03:05". Month
+  arrays replaced by `Intl` (`month: "short" | "narrow"`); percent via Intl
+  ("100 %" with a no-break space in de/fr). `decimal()` now uses the locale's
+  digit grouping (decision for req. 4: "1.234,56"; pl groups from five digits).
+- **US spelling:** `en-US.ts` overrides (disk, center, toward, northwest,
+  around, “double quotes”). The build writes British English; on en-US the
+  runtime swaps the marked elements (`applyMessages` in `dom.ts`).
+- **Layout:** canvas labels use `fitMonoText()` (shrink, then "…");
+  checked all eight pages at 360 px and 1280 px (Playwright screenshots):
+  no overflow. In Polish the sky inset title and the horizon scale note are
+  shortened with "…" at 360 px – acceptable, the figure stays readable.
+- **No hard-coded strings:** `build/hardcodedStrings.test.ts` parses
+  `src/pages/**/*.ts` with the TypeScript API and flags prose literals (and
+  any literal equal to a catalog message); templates may only contain
+  markers, symbols and `translate="no"` content (formulas). Error messages
+  and technical tokens are allowed.
+- German output unchanged: all 32 `@visual` baselines pass without update.
+- Vite warned that the config's imports are unsupported by the future native
+  config loader; files imported by `vite.config.ts` now use `.ts` extensions
+  (`allowImportingTsExtensions`).
+- Site name decided as proposed (en "Everyday Astronomy Page", de "Astronomie
+  im Alltag", fr "L’astronomie au quotidien", pl "Astronomia na co dzień").
+
+**Translation review (Claude, separate pass after drafting)**
+- en: checked lay readability and British spelling; US overrides limited to
+  real differences. Moon-phase names use the standard terms (waxing crescent,
+  first quarter, waxing gibbous …); "lunar standstill" for Mondwende.
+- fr: *vous* form; « » and U+202F before `: ; ? !` (unit-tested); terms
+  écliptique, course diurne, axe du monde, lunistice, gibbeuse. Changed
+  "choisi" → "choix" for the selected row (it labels the choice, not a noun).
+- pl: informal imperative; compass Pn/W/Pd/Z; terms górowanie, lunistycjum,
+  oś świata, sfera niebieska, równonoc/przesilenie; decimal genitive "18,6
+  roku". Fixed two awkward phrasings ("z wysoka nisko" → "od wysokiego do
+  niskiego położenia"; heading "robi się płaska" → "się spłaszcza", since
+  the path gets *flatter*, not flat).
+- Glossary: `src/i18n/GLOSSARY.md`.
+
+**Leftovers / for later tasks**
+- 0013: the landing page becomes `/{lang}/index.html`; moving the moon path to
+  `/{lang}/moon-path/` means changing `LOCALIZED_PAGES` in
+  `build/i18nPages.ts` and the links in the templates. Add a `landing`
+  namespace.
+- 0015: the remembered language must be read in
+  `src/pages/language-select/main.ts` before `pickLanguage`.
+- The `<input type="date">` shows the browser's own date format (not ours).

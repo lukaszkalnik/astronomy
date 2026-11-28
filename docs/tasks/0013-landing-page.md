@@ -14,7 +14,9 @@ Today `index.html` *is* the Mondbahn page, and the two pages link to each other
 ad hoc. There is no site-level entry point, title or branding.
 
 ## Requirements
-1. **URLs:** the landing page becomes `index.html` (site root). Mondbahn moves to
+1. **URLs** (since 0014 every page lives below `/{lang}/`; the site root only
+   redirects to a language – see `build/i18nPages.ts`): the landing page becomes
+   `/{lang}/index.html`. Originally planned as: the landing page becomes `index.html` (site root). Mondbahn moves to
    `moon-path/index.html` (→ `/moon-path/`), Sonnenuntergang to
    `sunset/index.html` (→ `/sunset/`). No redirects needed: the site has no
    users yet, so old URLs (`sunset.html`) may simply go away.

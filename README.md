@@ -7,14 +7,16 @@ Live: **https://lukaszkalnik.github.io/astronomy/**
 
 Interaktive Seite, die zeigt, wie hoch Mond und Sonne im Lauf eines Tages, eines Jahres und des 18,6-Jahre-Zyklus stehen.
 
-- `index.html` enthält nur das Markup; Code in TypeScript unter `src/pages/moon-path/` (Seite) und `src/lib/astro/` (Rechnung). Zum Anschauen `npm run dev` (siehe Development).
+Sprachen: Deutsch, Englisch, Französisch, Polnisch – unter `/de/`, `/en/`, `/fr/`, `/pl/`. Die Startadresse leitet in die Sprache des Browsers weiter (sonst Englisch); Datum, Uhrzeit und Zahlen folgen der Region des Browsers (z. B. en-US oder en-GB).
+
+- Die Seiten entstehen beim Build aus Vorlagen (`src/pages/*/page.html`) und den Texten in `src/i18n/` (siehe CLAUDE.md, „Localization“); Code in TypeScript unter `src/pages/moon-path/` (Seite) und `src/lib/astro/` (Rechnung). Zum Anschauen `npm run dev` (siehe Development).
 - `sunEcliptic()` / `moonEcliptic()` berechnen Sonnen- und Mondposition (vereinfachte Bahnformeln nach Schlyter; gegen JPL Horizons geprüft: Sonne ≤ 0,03°, Mond ≤ 0,04°, Phasenzeiten ≤ 7 min), `sunMoonPosition()` daraus Höhe und Richtung am Ort. Modelle, Quellen und Genauigkeit: [`src/lib/astro/README.md`](src/lib/astro/README.md).
 - `findLunarPhase()` sucht Voll- und Neumondzeitpunkte.
 - Uhrzeiten in der Zeitzone des Geräts, Orte in `src/pages/moon-path/places.ts`. Der gewählte Ort bleibt im Browser gespeichert (`localStorage`, verlässt das Gerät nicht).
 
 ## Sonnenuntergang
 
-`sunset.html` zeigt, warum der Sonnenuntergang je nach Jahreszeit und Breitengrad unterschiedlich lange dauert: Erdbahn (ziehbar), drehbare Himmelskugel mit Winkellupe für den Schnittwinkel γ und ein Horizontblick, in dem zwei Sonnen gleichzeitig untergehen. `sunset.html` enthält nur das Markup; Code unter `src/pages/sunset/` (Canvas-Zeichnungen, Animation, Bedienung) und `src/lib/astro/` (`solarDeclinationDeg()`, `sunsetGeometry()`: Schnittwinkel, Höhenrate und Dauer des Untergangs, rein geometrisch ohne Refraktion).
+`/{lang}/sunset.html` zeigt, warum der Sonnenuntergang je nach Jahreszeit und Breitengrad unterschiedlich lange dauert: Erdbahn (ziehbar), drehbare Himmelskugel mit Winkellupe für den Schnittwinkel γ und ein Horizontblick, in dem zwei Sonnen gleichzeitig untergehen. Code unter `src/pages/sunset/` (Canvas-Zeichnungen, Animation, Bedienung) und `src/lib/astro/` (`solarDeclinationDeg()`, `sunsetGeometry()`: Schnittwinkel, Höhenrate und Dauer des Untergangs, rein geometrisch ohne Refraktion).
 
 ## Development
 
@@ -22,7 +24,7 @@ Requires Node 22 (LTS, see `.nvmrc`). Setup and everyday commands:
 
 ```
 npm ci            # install exact dependencies
-npm run dev       # dev server with both pages
+npm run dev       # dev server with all pages (open /de/, /en/, … or / for the redirect)
 npm run check     # lint + typecheck + unit tests – run before every commit
 npm run build     # production build into dist/
 npm run preview   # serve dist/

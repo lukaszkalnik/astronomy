@@ -60,7 +60,7 @@ Goal: confidence that changes don't break pages; accessible and consistent.
 
 | Step | # | Task | Depends on | Status |
 |------|---|------|------------|--------|
-| 12 | 0014 | [Localization: English, French, Polish](tasks/0014-localization-en-fr-pl.md) | 0002, 0003 | ⬜ |
+| 12 | 0014 | [Localization: English, French, Polish](tasks/0014-localization-en-fr-pl.md) | 0002, 0003 | ✅ |
 | 13 | 0008 | [Shared design tokens, base styles and site navigation](tasks/0008-shared-design-and-navigation.md) | 0002, 0003 | ⬜ |
 | 14 | 0013 | [Landing page with contents index](tasks/0013-landing-page.md) | 0002, 0003 (with/after 0008) | ⬜ |
 | 15 | 0015 | [Language menu](tasks/0015-language-menu.md) | 0014, 0008 | ⬜ |
