@@ -32,9 +32,11 @@ export default defineConfig({
     toHaveScreenshot: {
       animations: "disabled",
       caret: "hide",
-      // CSS pixels by default; canvas shots pass `scale: "device"` because
-      // their HiDPI backing store is part of what they check.
-      scale: "css",
+      // Device pixels: the HiDPI rendering is part of what is checked, and
+      // Chromium's downscaling to CSS pixels (Pixel 7, DPR 2.625) differed
+      // between this container and CI on text edges. Only the full-page shots
+      // use "css" to keep the PNGs small.
+      scale: "device",
       // Tolerance for antialiasing noise. 0.002 (the first guess) missed a
       // cyan/rose swap on the desktop horizon (0.14 % of pixels); see task
       // 0019 notes before changing.

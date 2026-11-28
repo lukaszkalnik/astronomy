@@ -90,6 +90,8 @@ npm test               # vitest run (unit)
 npm run test:watch
 npm run test:e2e       # playwright: builds, starts vite preview, runs tests/e2e (desktop + Pixel 7)
                        # BASE_PATH=/astronomy/ tests the Pages build; CI=1 skips the build step
+npm run test:visual    # only the @visual screenshot comparisons (Linux only)
+npm run test:visual:update  # regenerate the screenshot baselines (review the PNG diff!)
 npm run check          # lint + typecheck + test – run before every commit
 npm audit --audit-level=high  # dependency audit (also runs in CI)
 ```
@@ -156,7 +158,19 @@ npm audit --audit-level=high  # dependency audit (also runs in CI)
   A new page or figure gets its smoke test in the same change. If the
   installed Chromium does not match the Playwright version (e.g. a cloud
   container with `/opt/pw-browsers`), set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`
-  instead of running `playwright install`.
+  instead of running `playwright install` – but **not for `@visual`**: the
+  screenshots need the exact Chromium of the pinned Playwright. In the cloud
+  container install it into a scratch dir:
+  `PLAYWRIGHT_BROWSERS_PATH=<scratch>/pw npx playwright install chromium`,
+  then run the tests with the same `PLAYWRIGHT_BROWSERS_PATH`.
+- Visual regression (task 0019): `tests/e2e/visual/*.spec.ts`, tagged
+  `@visual`, baselines in `tests/e2e/__screenshots__/{project}/…` (Linux
+  Chromium only; left out on other platforms). **An intended visual change ⇒
+  regenerate the affected baselines in the same change** (`npm run
+  test:visual:update`, or the "Update screenshots" workflow, which uploads
+  them as an artifact) and look at every changed PNG before committing. A new
+  figure gets an element screenshot. A Playwright version bump (Dependabot)
+  can change rendering: regenerate and review baselines before merging it.
 
 ### UI, content and accessibility
 - **English in code:** all identifiers (variables, functions, types, CSS

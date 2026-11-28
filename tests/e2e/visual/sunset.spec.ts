@@ -1,13 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { visualSetup } from "./visual";
 
-/**
- * Screenshot comparisons of the Sonnenuntergang canvases (task 0019). Canvas
- * shots use `scale: "device"`: the HiDPI backing store is part of the check.
- */
+/** Screenshot comparisons of the Sonnenuntergang canvases (task 0019). */
 test.describe("@visual sunset", () => {
   visualSetup();
-  const device = { scale: "device" } as const;
 
   /** Paused fake clock: frames only advance with `page.clock.runFor`. */
   async function open(page: Page): Promise<void> {
@@ -22,7 +18,7 @@ test.describe("@visual sunset", () => {
   test("sky: default frame", async ({ page }) => {
     await open(page);
     await expect(page.locator("#play")).toHaveText("Abspielen");
-    await expect(page.locator("#sky")).toHaveScreenshot("sky-default.png", device);
+    await expect(page.locator("#sky")).toHaveScreenshot("sky-default.png");
   });
 
   test("sky: midnight sun at 70°", async ({ page }) => {
@@ -31,7 +27,7 @@ test.describe("@visual sunset", () => {
     await page.getByRole("button", { name: "Sommersonnenwende" }).click();
     await expect(page.locator("#warn")).toContainText("Mitternachtssonne");
     await page.clock.runFor(100);
-    await expect(page.locator("#sky")).toHaveScreenshot("sky-midnight-sun.png", device);
+    await expect(page.locator("#sky")).toHaveScreenshot("sky-midnight-sun.png");
   });
 
   const SEASONS = [
@@ -46,26 +42,26 @@ test.describe("@visual sunset", () => {
       await open(page);
       await page.getByRole("button", { name: label }).click();
       await page.clock.runFor(100);
-      await expect(page.locator("#orbit")).toHaveScreenshot(`orbit-${name}.png`, device);
+      await expect(page.locator("#orbit")).toHaveScreenshot(`orbit-${name}.png`);
     });
   }
 
   test("horizon: start and after 4 s of animation", async ({ page }) => {
     await open(page);
     const horizon = page.locator("#horizon");
-    await expect(horizon).toHaveScreenshot("horizon-start.png", device);
+    await expect(horizon).toHaveScreenshot("horizon-start.png");
 
     await page.locator("#play").click();
     await page.clock.runFor(4000);
     await page.locator("#play").click();
     await expect(page.locator("#play")).toHaveText("Abspielen");
     await page.clock.runFor(100);
-    await expect(horizon).toHaveScreenshot("horizon-4s.png", device);
+    await expect(horizon).toHaveScreenshot("horizon-4s.png");
   });
 
   test("full page", async ({ page }, testInfo) => {
     if (testInfo.project.name === "mobile") await page.setViewportSize({ width: 360, height: 800 });
     await open(page);
-    await expect(page).toHaveScreenshot("page.png", { fullPage: true });
+    await expect(page).toHaveScreenshot("page.png", { fullPage: true, scale: "css" });
   });
 });

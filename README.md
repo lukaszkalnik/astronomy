@@ -26,8 +26,14 @@ npm run dev       # dev server with both pages
 npm run check     # lint + typecheck + unit tests – run before every commit
 npm run build     # production build into dist/
 npm run preview   # serve dist/
-npm run test:e2e  # Playwright smoke tests (builds first; once: npx playwright install chromium)
+npm run test:e2e  # Playwright smoke + screenshot tests (builds first; once: npx playwright install chromium)
+npm run test:visual:update  # regenerate screenshot baselines after an intended visual change
 ```
+
+Screenshot baselines (`tests/e2e/__screenshots__/`) exist for Linux/Chromium
+only; on macOS and Windows the screenshot tests are left out. To regenerate them
+exactly as CI renders, run the "Update screenshots" workflow (Actions → Run
+workflow) and commit the PNGs from its artifact after reviewing them.
 
 Every push and pull request runs the same checks in GitHub Actions
 (`.github/workflows/ci.yml`: dependency audit, format check, lint, typecheck,
