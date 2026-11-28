@@ -9,7 +9,7 @@ test.describe("@visual sunset", () => {
   async function open(page: Page): Promise<void> {
     await page.clock.install({ time: new Date("2026-06-21T12:00:00+02:00") });
     await page.clock.pauseAt(new Date("2026-06-21T12:00:01+02:00"));
-    await page.goto("sunset.html");
+    await page.goto("de/sunset.html");
     await page.evaluate(() => document.fonts.ready);
     // Reduced motion starts paused; a few fake frames draw the static scene.
     await page.clock.runFor(100);

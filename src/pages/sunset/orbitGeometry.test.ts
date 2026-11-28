@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDayMonthShort } from "../../lib/format";
+import { createFormatter } from "../../lib/format";
 import { sunsetLegacy } from "../../../tests/fixtures/sunsetLegacy";
 import {
   approxDateForEclLon,
@@ -13,7 +13,9 @@ describe("approxDateForEclLon", () => {
   it.each(sunsetLegacy.orbitDate.map((o) => [o.eclLonDeg, o] as const))(
     "λ = %s° matches the legacy label",
     (_, o) => {
-      const label = formatDayMonthShort(approxDateForEclLon(o.eclLonDeg).getTime());
+      const label = createFormatter("de-DE").dayMonthShort(
+        approxDateForEclLon(o.eclLonDeg).getTime(),
+      );
       expect(label).toBe(o.label.replace("Sep.", "Sept."));
     },
   );

@@ -5,3 +5,10 @@ test-results/
 package-lock.json
 # Hand-written docs keep their own layout (tables, line breaks).
 *.md
+# Generated from src/pages/*/page.html (task 0014)
+/index.html
+/404.html
+/de/
+/en/
+/fr/
+/pl/

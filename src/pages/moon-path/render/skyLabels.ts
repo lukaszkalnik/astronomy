@@ -1,8 +1,8 @@
 /** Sky figure labels: hourly dots on the moon path and the marker where the ±12 h window wraps. */
 
 import { normDeg, wrapDeg180, type SunMoonPosition } from "../../../lib/astro";
-import { formatTime, formatWeekdayShort } from "../../../lib/format";
 import { svgEl } from "../../../i18n/dom";
+import type { Text } from "../i18n";
 import { at, first, moonFade, MOON_HALF_STEPS, MOON_STEP_MS, type SkyFrame } from "./skyGeometry";
 
 const LABEL_HALO = { stroke: "#0b1220", "stroke-width": 3, "paint-order": "stroke" } as const;
@@ -14,6 +14,7 @@ export function hourMarks(
   mpts: readonly SunMoonPosition[],
   now: SunMoonPosition,
   windowMoonMax: SunMoonPosition,
+  tx: Text,
 ): SVGElement[] {
   const { W, x, y } = f;
   const out: SVGElement[] = [];
@@ -49,7 +50,12 @@ export function hourMarks(
         ) ||
         (mc.altDeg > 0 && Math.hypot(X - CX, Y - CY) < 46);
       if (h % step === 0 && !near && a > 0.15) {
-        const txt = h === 0 ? `${formatWeekdayShort(tt)} 0:00` : `${h}:00`;
+        // Full hour of `tt` (dot positions are 5-min samples just after the hour).
+        const hourMs = new Date(tt).setMinutes(0, 0, 0);
+        const txt =
+          h === 0
+            ? tx.t("weekdayTime", { weekday: tx.fmt.weekdayShort(tt), time: tx.fmt.hour(hourMs) })
+            : tx.fmt.hour(hourMs);
         const anc = X < 40 ? "start" : X > W - 40 ? "end" : "middle";
         out.push(
           svgEl(
@@ -86,6 +92,7 @@ export function gapMarker(
   f: SkyFrame,
   tMs: number,
   mpts: readonly SunMoonPosition[],
+  tx: Text,
 ): { lines: SVGElement[]; labels: SVGElement[] } {
   const { W, x, y, top, H, bot } = f;
   const n1 = mpts.length - 1;
@@ -93,7 +100,8 @@ export function gapMarker(
   const p1 = at(mpts, n1).moon;
   const amDeg = normDeg(p0.azDeg + wrapDeg180(p1.azDeg - p0.azDeg) / 2);
   const GX = Math.min(W - 2, Math.max(2, x(amDeg)));
-  const fmt = (t: number): string => `${formatWeekdayShort(t)} ${formatTime(t)}`;
+  const fmt = (t: number): string =>
+    tx.t("weekdayTime", { weekday: tx.fmt.weekdayShort(t), time: tx.fmt.time(t) });
   const vline = (X: string | number): SVGElement =>
     svgEl("line", {
       x1: X,
@@ -113,13 +121,13 @@ export function gapMarker(
     X: x(p0.azDeg),
     Y: y(p0.altDeg),
     dir: azDir(p0.azDeg, at(mpts, 1).moon.azDeg),
-    txt: `ab ${fmt(tMs - span)}`,
+    txt: tx.t("skyWindowFrom", { when: fmt(tMs - span) }),
   };
   const E1 = {
     X: x(p1.azDeg),
     Y: y(p1.altDeg),
     dir: -azDir(at(mpts, n1 - 1).moon.azDeg, p1.azDeg),
-    txt: `bis ${fmt(tMs + span)}`,
+    txt: tx.t("skyWindowTo", { when: fmt(tMs + span) }),
   };
   const higher = E0.Y < E1.Y ? E0 : E1;
   const labels: SVGElement[] = [];

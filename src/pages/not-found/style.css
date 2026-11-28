@@ -1,4 +1,4 @@
-/* 404 page – colours follow the moon path page. */
+/* 404 and language root page – colours follow the moon path page. */
 :root {
   color-scheme: dark;
   --bg: #0b1220;
@@ -74,4 +74,15 @@ a:hover {
 :focus-visible {
   outline: 2px solid var(--acc);
   outline-offset: 2px;
+}
+
+/* 404 shows every language (task 0014); only the first heading is large. */
+section + section {
+  margin-top: 1.6em;
+  padding-top: 1.2em;
+  border-top: 1px solid var(--line);
+}
+
+section + section h1 {
+  font-size: 24px;
 }

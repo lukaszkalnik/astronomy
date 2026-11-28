@@ -1,18 +1,25 @@
 /** Event wiring: sliders, chips, play/pause, dragging the sphere and the Earth. */
 
 import type { Elements } from "./elements";
+import type { Text } from "./i18n";
 import { eclLonFromOrbitPoint } from "./orbitGeometry";
 import { DRAG_AZ_PER_PX, DRAG_EL_PER_PX, drawSky } from "./render/sky";
 import { sceneOf } from "./scene";
 import { CAM_EL_MAX_DEG, CAM_EL_MIN_DEG, type SunsetState } from "./state";
 import type { Theme } from "./theme";
 
-function showPlaying(play: HTMLButtonElement, playing: boolean): void {
-  play.textContent = playing ? "Pause" : "Abspielen";
+function showPlaying(play: HTMLButtonElement, playing: boolean, tx: Text): void {
+  play.textContent = tx.t(playing ? "pause" : "play");
   play.setAttribute("aria-pressed", String(playing));
 }
 
-export function wireControls(el: Elements, st: SunsetState, c: Theme, render: () => void): void {
+export function wireControls(
+  el: Elements,
+  st: SunsetState,
+  c: Theme,
+  tx: Text,
+  render: () => void,
+): void {
   el.lat.addEventListener("input", () => {
     st.latDeg = Number(el.lat.value);
     st.raceMin = 0;
@@ -34,10 +41,10 @@ export function wireControls(el: Elements, st: SunsetState, c: Theme, render: ()
     });
   }
 
-  showPlaying(el.play, st.playing);
+  showPlaying(el.play, st.playing, tx);
   el.play.addEventListener("click", () => {
     st.playing = !st.playing;
-    showPlaying(el.play, st.playing);
+    showPlaying(el.play, st.playing, tx);
   });
   el.again.addEventListener("click", () => {
     st.raceMin = 0;
@@ -56,7 +63,7 @@ export function wireControls(el: Elements, st: SunsetState, c: Theme, render: ()
       CAM_EL_MIN_DEG,
       Math.min(CAM_EL_MAX_DEG, drag.elDeg + (e.clientY - drag.y) * DRAG_EL_PER_PX),
     );
-    drawSky(el.sky, st, sceneOf(st), c);
+    drawSky(el.sky, st, sceneOf(st), c, tx);
   });
   const endSkyDrag = (): void => {
     drag = null;

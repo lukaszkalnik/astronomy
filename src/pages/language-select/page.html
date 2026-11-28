@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- Template (task 0014): build/i18nPages.ts generates the site root /index.html.
+     main.ts sends the visitor to the best language for the browser (English as fallback);
+     without JavaScript the list below is shown. -->
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    {{{alternates}}}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title data-i18n="common.siteName"></title>
+    <link rel="stylesheet" href="/src/pages/not-found/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1 data-i18n="common.siteName"></h1>
+      <noscript>
+        <ul>
+          <!-- each-lang -->
+          <li>
+            <a
+              href="{{lang}}/"
+              lang="{{lang}}"
+              hreflang="{{lang}}"
+              data-i18n="common.languageName"
+            ></a>
+          </li>
+          <!-- /each-lang -->
+        </ul>
+      </noscript>
+    </main>
+    <script type="module" src="/src/pages/language-select/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,91 @@
+/**
+ * Sunset page (Sonnenuntergang) – German source catalog. Messages may contain
+ * `<strong>`/`<em>` (see ../rich.ts) and `{name}` placeholders. Formulas are
+ * language-neutral and stay in the page template (`translate="no"`).
+ */
+export default {
+  // Head
+  title: "Die Neigung der Tagesbahn — warum Sonnenuntergänge unterschiedlich lange dauern",
+  ogTitle: "Warum dauern Sonnenuntergänge unterschiedlich lange?",
+  description:
+    "Warum der Sonnenuntergang je nach Jahreszeit und Breitengrad schneller oder langsamer geht – interaktiv erklärt mit Erdbahn, Himmelskugel und Horizontblick.",
+
+  // Header
+  back: "← Mondbahn am Himmel",
+  eyebrow: "Orbitalmechanik · Tagesbahn · Horizontschnitt",
+  heading: "Nicht die Sonne wird langsamer — <em>die Bahn wird flacher</em>",
+  standfirst:
+    "Die Erde dreht sich das ganze Jahr über gleich schnell. Was sich ändert, ist der Winkel, in dem die Tagesbahn der Sonne den Horizont schneidet. Dreh unten an der Erdbahn und schau zu, wie sich der Schnitt verändert.",
+
+  // Celestial sphere
+  sphereHeading: "Himmelskugel",
+  sphereHint: "ziehen zum Drehen · Bögen projiziert",
+  /** Canvas labels (drawn in capitals in a small monospace font). */
+  skyAxis: "HIMMELSACHSE",
+  insetTitle: "WINKELLUPE γ · WAHRE GESTALT",
+
+  // Orbit and location
+  controlsHeading: "Bahnposition & Standort",
+  orbitAria: "Erdbahn um die Sonne — ziehen ändert die Jahreszeit",
+  orbitDeclination: "Deklination δ = {deg}°",
+  marchEquinox: "Frühlingspunkt",
+  juneSolstice: "Sommersonnenwende",
+  septemberEquinox: "Herbstpunkt",
+  decemberSolstice: "Wintersonnenwende",
+  latLabel: "Geografische Breite φ",
+  latValue: "{lat}° N",
+  placeEquator: "Äquator",
+  placeNewYork: "New York",
+  placeCologne: "Köln",
+  placeStockholm: "Stockholm",
+  placeTromso: "Tromsø",
+
+  // Readout
+  readoutHeading: "Untergang am Horizont",
+  rowEquinox: "Äquinoktium · δ = 0°",
+  rowSelected: "gewählt",
+  rowGamma: "Bahnneigung γ (gewählt)",
+  rowRate: "Höhenrate dh/dt",
+  rowAzimuth: "Untergangsazimut",
+  unitMinutes: "min",
+  unitDegPerHour: "°/h",
+  unitAzimuth: "° (ab N)",
+  /** Duration with unit, e.g. on the race clock. */
+  minutes: "{value} min",
+  factorLonger: "länger als zur Tagundnachtgleiche",
+  factorSame: "identisch — die Bahn steht hier am steilsten",
+  factorNone: "kein Untergang bei dieser Konstellation",
+  warnMidnightSun:
+    "Mitternachtssonne: Bei dieser Breite und Deklination bleibt die Sonne über dem Horizont — es gibt keinen Untergang.",
+  warnPolarNight:
+    "Polarnacht: Die Sonne kommt bei dieser Breite und Deklination nicht über den Horizont.",
+
+  // Race
+  raceHeading: "Horizontblick — das Rennen der beiden Sonnen",
+  horizonScale: "Bildbreite ≈ {fov}° am Horizont · Sonnenscheibe {disc}°",
+  legendEquinoxPath: "Bahn zur Tagundnachtgleiche",
+  legendSelectedPath: "gewählte Bahn",
+  legendStart: "Beide Sonnen starten in dem Moment, in dem der Oberrand den Horizont berührt.",
+  pause: "Pause",
+  play: "Abspielen",
+  again: "Von vorn",
+
+  // Prose
+  tiltHeading: "Woher die Neigung kommt",
+  tiltText1:
+    "Die Erdachse steht um <strong>ε = 23,44°</strong> schief zur Bahnebene und behält ihre Richtung im Raum bei, während die Erde umläuft. Dadurch wandert der subsolare Punkt im Jahresrhythmus zwischen den Wendekreisen: <strong>sin δ = sin ε · sin λ</strong>, mit λ als Bahnlänge ab dem Frühlingspunkt.",
+  tiltText2:
+    "Am Himmel verschiebt δ die Tagesbahn parallel nach Norden oder Süden. Die Bahn bleibt ein Kreis um die Himmelsachse — aber sie trifft den Horizont an einer anderen Stelle und damit in einem anderen Winkel.",
+  angleHeading: "Der Schnittwinkel",
+  angleText1:
+    "Zur Tagundnachtgleiche steht die Bahn am steilsten: genau <strong>90° − φ</strong>. Zu den Sonnenwenden rutscht der Untergangspunkt nach Nordwest bzw. Südwest, und der Winkel wird flacher:",
+  angleText2:
+    "Nur der senkrechte Anteil der Bahnbewegung bringt die Sonne unter den Horizont. Der Rest schiebt sie seitlich am Horizont entlang — verbrauchte Zeit ohne Höhenverlust.",
+  minutesHeading: "Von Winkel zu Minuten",
+  minutesText1:
+    "Die Sonnenscheibe misst rund <strong>32′ = 0,533°</strong>. Ein Untergang dauert so lange, wie die Sonne braucht, um genau diesen Betrag an Höhe zu verlieren:",
+  minutesText2:
+    "Am Äquator (φ = 0) fällt cos φ = 1 aus — die Bahn steht dort immer fast senkrecht, und der Untergang ist ganzjährig kurz. Jenseits des Polarkreises geht sin γ gegen null: die Sonne schleift am Horizont entlang, statt ihn zu durchstoßen.",
+  footer:
+    "Alle Werte sind rein geometrisch gerechnet, für den Mittelpunkt der Sonnenscheibe auf einer Kugelerde ohne Atmosphäre. In der Praxis dauert der Untergang etwas länger: Refraktion nahe dem Horizont hebt das Sonnenbild um gut 0,5° an und streckt die Scheibe vertikal. Auch die Bahnexzentrizität und die Höhe des Beobachters spielen mit hinein — sie ändern die Größenordnung aber nicht.",
+};

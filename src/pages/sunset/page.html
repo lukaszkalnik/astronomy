@@ -1,0 +1,163 @@
+<!doctype html>
+<!-- Template (task 0014): build/i18nPages.ts generates /{lang}/sunset.html from it.
+     Text comes from src/i18n/sunset/*.ts and src/i18n/common/*.ts via data-i18n markers;
+     formulas are language-neutral (translate="no"). -->
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" data-i18n-content="sunset.description" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" data-i18n-content="common.siteName" />
+    <meta property="og:title" data-i18n-content="sunset.ogTitle" />
+    <meta property="og:description" data-i18n-content="sunset.description" />
+    <meta property="og:url" content="{{url}}" />
+    <meta property="og:locale" content="{{ogLocale}}" />
+    {{{alternates}}}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title data-i18n="sunset.title"></title>
+    <link rel="stylesheet" href="/src/styles/fonts.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="back" href="./" data-i18n="sunset.back"></a>
+        <p class="eyebrow" data-i18n="sunset.eyebrow"></p>
+        <h1 data-i18n="sunset.heading"></h1>
+        <p class="standfirst" data-i18n="sunset.standfirst"></p>
+      </header>
+
+      <div class="stage">
+        <!-- SPHERE -->
+        <section class="panel">
+          <div class="panel-hd">
+            <h2 data-i18n="sunset.sphereHeading"></h2>
+            <span class="hint" data-i18n="sunset.sphereHint"></span>
+          </div>
+          <div class="panel-bd flush">
+            <canvas id="sky"></canvas>
+          </div>
+        </section>
+
+        <!-- CONTROLS -->
+        <section class="panel">
+          <div class="panel-hd"><h2 data-i18n="sunset.controlsHeading"></h2></div>
+          <div class="panel-bd">
+            <canvas id="orbit" data-i18n-aria-label="sunset.orbitAria"></canvas>
+            <div class="chips" id="seasonChips">
+              <button class="chip" data-lam="0" data-i18n="sunset.marchEquinox"></button>
+              <button class="chip" data-lam="90" data-i18n="sunset.juneSolstice"></button>
+              <button class="chip" data-lam="180" data-i18n="sunset.septemberEquinox"></button>
+              <button class="chip" data-lam="270" data-i18n="sunset.decemberSolstice"></button>
+            </div>
+
+            <div class="ctl ctl-lat">
+              <div class="ctl-lbl">
+                <span data-i18n="sunset.latLabel"></span><span class="ctl-val" id="latVal"></span>
+              </div>
+              <input type="range" id="lat" min="0" max="72" step="0.5" value="51" />
+              <div class="chips">
+                <button class="chip" data-lat="0" data-i18n="sunset.placeEquator"></button>
+                <button class="chip" data-lat="40.7" data-i18n="sunset.placeNewYork"></button>
+                <button class="chip" data-lat="50.9" data-i18n="sunset.placeCologne"></button>
+                <button class="chip" data-lat="59.3" data-i18n="sunset.placeStockholm"></button>
+                <button class="chip" data-lat="69.7" data-i18n="sunset.placeTromso"></button>
+              </div>
+            </div>
+
+            <div class="readout">
+              <p class="rhead" data-i18n="sunset.readoutHeading"></p>
+              <div class="rrow">
+                <span class="rkey"
+                  ><i class="swatch sw-c"></i><span data-i18n="sunset.rowEquinox"></span
+                ></span>
+                <span class="rval" id="durEq">—</span>
+              </div>
+              <div class="rrow">
+                <span class="rkey"
+                  ><i class="swatch sw-r"></i
+                  ><span><span data-i18n="sunset.rowSelected"></span> ·</span
+                  ><span id="dLabel"></span
+                ></span>
+                <span class="rval" id="durSel">—</span>
+              </div>
+              <div class="rrow">
+                <span class="rkey" data-i18n="sunset.rowGamma"></span>
+                <span class="rval" id="gam">—</span>
+              </div>
+              <div class="rrow">
+                <span class="rkey" data-i18n="sunset.rowRate"></span>
+                <span class="rval" id="rate">—</span>
+              </div>
+              <div class="rrow">
+                <span class="rkey" data-i18n="sunset.rowAzimuth"></span>
+                <span class="rval" id="az">—</span>
+              </div>
+              <div class="factor">
+                <div class="big" id="factor">—</div>
+                <div class="cap" id="factorCap"></div>
+              </div>
+              <p class="warn" id="warn"></p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RACE -->
+      <section class="panel race">
+        <div class="panel-hd">
+          <h2 data-i18n="sunset.raceHeading"></h2>
+          <span class="hint" id="clock"></span>
+        </div>
+        <div class="panel-bd">
+          <canvas id="horizon"></canvas>
+          <div class="legend">
+            <span class="lg"
+              ><i class="swatch sw-c"></i><span data-i18n="sunset.legendEquinoxPath"></span
+            ></span>
+            <span class="lg"
+              ><i class="swatch sw-r"></i><span data-i18n="sunset.legendSelectedPath"></span
+            ></span>
+            <span class="lg" data-i18n="sunset.legendStart"></span>
+          </div>
+          <div class="btnrow">
+            <button class="chip" id="play" aria-pressed="true" data-i18n="sunset.pause"></button>
+            <button class="chip" id="again" data-i18n="sunset.again"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROSE -->
+      <section class="prose">
+        <div class="prose-grid">
+          <div>
+            <h3 data-i18n="sunset.tiltHeading"></h3>
+            <p data-i18n="sunset.tiltText1"></p>
+            <p data-i18n="sunset.tiltText2"></p>
+          </div>
+          <div>
+            <h3 data-i18n="sunset.angleHeading"></h3>
+            <p data-i18n="sunset.angleText1"></p>
+            <div class="eq" translate="no">sin γ = cos φ · sin A / cos δ</div>
+            <p data-i18n="sunset.angleText2"></p>
+          </div>
+          <div>
+            <h3 data-i18n="sunset.minutesHeading"></h3>
+            <p data-i18n="sunset.minutesText1"></p>
+            <div class="eq" translate="no">dh/dt = 15°/h · cos φ · sin A</div>
+            <p data-i18n="sunset.minutesText2"></p>
+          </div>
+        </div>
+      </section>
+
+      <footer data-i18n="sunset.footer"></footer>
+    </div>
+
+    <script type="module" src="/src/pages/sunset/main.ts"></script>
+  </body>
+</html>

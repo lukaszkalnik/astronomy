@@ -27,7 +27,7 @@ async function expectCanvasesDrawn(page: Page): Promise<void> {
 test("loads without errors and draws every canvas", async ({ page }) => {
   const problems = trackProblems(page);
   await pauseClock(page);
-  await page.goto("sunset.html");
+  await page.goto("de/sunset.html");
   await page.clock.runFor(200);
   await expect(page.locator("h1")).toContainText("die Bahn wird flacher");
   await expect(page.locator("#durSel")).toHaveText(/^\d+,\d{2} min$/);
@@ -36,14 +36,14 @@ test("loads without errors and draws every canvas", async ({ page }) => {
 });
 
 test("no horizontal scroll at 360 px", async ({ page }) => {
-  await page.goto("sunset.html");
+  await page.goto("de/sunset.html");
   await expectNoHorizontalScrollAt360(page);
   await expectCanvasesDrawn(page);
 });
 
 test("latitude slider changes the shown duration", async ({ page }) => {
   const problems = trackProblems(page);
-  await page.goto("sunset.html");
+  await page.goto("de/sunset.html");
   const durSel = page.locator("#durSel");
   await expect(durSel).toHaveText(/min$/);
   const before = await durSel.textContent();
@@ -59,7 +59,7 @@ test("latitude slider changes the shown duration", async ({ page }) => {
 });
 
 test("polar states: midnight sun and polar night", async ({ page }) => {
-  await page.goto("sunset.html");
+  await page.goto("de/sunset.html");
   await page.locator("#lat").fill("70");
   await page.getByRole("button", { name: "Sommersonnenwende" }).click();
   await expect(page.locator("#warn")).toHaveClass(/\bon\b/);
@@ -76,7 +76,7 @@ test("polar states: midnight sun and polar night", async ({ page }) => {
 
 test("play/pause toggles the animation", async ({ page }) => {
   await pauseClock(page);
-  await page.goto("sunset.html");
+  await page.goto("de/sunset.html");
   const play = page.locator("#play");
   const clock = page.locator("#clock");
   await expect(play).toHaveAttribute("aria-pressed", "true");
@@ -106,7 +106,7 @@ test.describe("with prefers-reduced-motion", () => {
 
   test("nothing autoplays", async ({ page }) => {
     await pauseClock(page);
-    await page.goto("sunset.html");
+    await page.goto("de/sunset.html");
     const play = page.locator("#play");
     await expect(play).toHaveAttribute("aria-pressed", "false");
     await expect(play).toHaveText("Abspielen");

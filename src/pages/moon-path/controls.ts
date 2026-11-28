@@ -9,6 +9,7 @@ import {
   MS_PER_MINUTE,
 } from "../../lib/astro";
 import type { Elements } from "./elements";
+import type { Text } from "./i18n";
 import { PLACES } from "./places";
 import { timeAt } from "./render/cycle";
 import { dayAt } from "./render/year";
@@ -16,8 +17,6 @@ import { saveLocation, type MoonPathState } from "./state";
 import type { Layouts } from "./update";
 
 const PLAY_INTERVAL_MS = 160;
-const PLAY_LABEL = "Tage abspielen";
-const STOP_LABEL = "Anhalten";
 
 /** The local date of `dateMs` with the local clock time of `clockMs`. */
 function withClockOf(dateMs: number, clockMs: number): number {
@@ -36,9 +35,9 @@ function withClockOf(dateMs: number, clockMs: number): number {
 const toSliderGrid = (tMs: number): number => Math.round(tMs / 300_000) * 300_000;
 
 /** Fill the place menu: presets plus a disabled "custom latitude" entry. */
-export function fillPlaces(select: HTMLSelectElement): void {
-  const options = PLACES.map((p, i) => new Option(p.name, String(i)));
-  const custom = new Option("Eigene Breite", "x");
+export function fillPlaces(select: HTMLSelectElement, tx: Text): void {
+  const options = PLACES.map((p, i) => new Option(tx.t(p.nameKey), String(i)));
+  const custom = new Option(tx.t("customLatitude"), "x");
   custom.disabled = true;
   select.replaceChildren(...options, custom);
 }
@@ -49,6 +48,7 @@ export function wireControls(
   layouts: Layouts,
   render: () => void,
   nowMs: () => number,
+  tx: Text,
 ): void {
   const setLocation = (latDeg: number, lonDeg: number): void => {
     st.latDeg = latDeg;
@@ -112,13 +112,13 @@ export function wireControls(
     if (st.playTimer !== null) {
       clearInterval(st.playTimer);
       st.playTimer = null;
-      el.play.textContent = PLAY_LABEL;
+      el.play.textContent = tx.t("play");
     } else {
       st.playTimer = window.setInterval(() => {
         st.tMs = withClockOf(st.tMs + D, st.tMs);
         render();
       }, PLAY_INTERVAL_MS);
-      el.play.textContent = STOP_LABEL;
+      el.play.textContent = tx.t("stop");
     }
   });
 

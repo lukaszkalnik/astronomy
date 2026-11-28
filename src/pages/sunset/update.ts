@@ -1,7 +1,7 @@
 /** Readouts and the figures that change only with the state (not every animation frame). */
 
-import { formatDecimal } from "../../lib/format";
 import type { Elements } from "./elements";
+import type { Text } from "./i18n";
 import { drawOrbit } from "./render/orbit";
 import { drawSky } from "./render/sky";
 import { sceneOf, SAME_AS_EQUINOX_DEG } from "./scene";
@@ -22,47 +22,44 @@ function sameEclLon(aDeg: number, bDeg: number): boolean {
   return Math.abs(((((aDeg - bDeg) % 360) + 540) % 360) - 180) > 179.4;
 }
 
-export function update(el: Elements, st: SunsetState, c: Theme): void {
+export function update(el: Elements, st: SunsetState, c: Theme, tx: Text): void {
+  const { t, fmt } = tx;
   const scene = sceneOf(st);
   const { eq, sel, declDeg: d } = scene;
 
-  el.latVal.textContent = `${formatDecimal(st.latDeg, 1)}° N`;
-  el.dLabel.textContent = `δ = ${formatDecimal(d, 1)}°`;
-  if (eq.state === "ok") setValue(el.durEq, formatDecimal(eq.durationMin, 2), "min");
+  el.latVal.textContent = t("latValue", { lat: fmt.decimal(st.latDeg, 1) });
+  el.dLabel.textContent = `δ = ${fmt.decimal(d, 1)}°`;
+  if (eq.state === "ok") setValue(el.durEq, fmt.decimal(eq.durationMin, 2), t("unitMinutes"));
   else el.durEq.textContent = NO_VALUE;
 
   el.warn.classList.toggle("on", sel.state !== "ok");
   if (sel.state === "midnight") {
-    el.warn.textContent =
-      "Mitternachtssonne: Bei dieser Breite und Deklination bleibt die Sonne über dem Horizont — es gibt keinen Untergang.";
+    el.warn.textContent = t("warnMidnightSun");
   } else if (sel.state === "night") {
-    el.warn.textContent =
-      "Polarnacht: Die Sonne kommt bei dieser Breite und Deklination nicht über den Horizont.";
+    el.warn.textContent = t("warnPolarNight");
   } else {
     el.warn.textContent = "";
   }
 
   if (sel.state === "ok") {
-    setValue(el.durSel, formatDecimal(sel.durationMin, 2), "min");
-    setValue(el.gam, formatDecimal(sel.gammaDeg, 1), "°", false);
-    setValue(el.rate, formatDecimal(sel.rateDegPerHour, 2), "°/h");
-    setValue(el.az, formatDecimal(sel.azSetDeg, 1), "° (ab N)", false);
+    setValue(el.durSel, fmt.decimal(sel.durationMin, 2), t("unitMinutes"));
+    setValue(el.gam, fmt.decimal(sel.gammaDeg, 1), "°", false);
+    setValue(el.rate, fmt.decimal(sel.rateDegPerHour, 2), t("unitDegPerHour"));
+    setValue(el.az, fmt.decimal(sel.azSetDeg, 1), t("unitAzimuth"), false);
     el.factor.textContent =
-      eq.state === "ok" ? `× ${formatDecimal(sel.durationMin / eq.durationMin, 2)}` : NO_VALUE;
+      eq.state === "ok" ? `× ${fmt.decimal(sel.durationMin / eq.durationMin, 2)}` : NO_VALUE;
     el.factorCap.textContent =
-      Math.abs(d) < SAME_AS_EQUINOX_DEG
-        ? "identisch — die Bahn steht hier am steilsten"
-        : "länger als zur Tagundnachtgleiche";
+      Math.abs(d) < SAME_AS_EQUINOX_DEG ? t("factorSame") : t("factorLonger");
   } else {
     for (const v of [el.durSel, el.gam, el.rate, el.az]) v.textContent = NO_VALUE;
     el.factor.textContent = "∞";
-    el.factorCap.textContent = "kein Untergang bei dieser Konstellation";
+    el.factorCap.textContent = t("factorNone");
   }
 
   for (const chip of el.seasonChips) {
     chip.button.setAttribute("aria-pressed", String(sameEclLon(st.eclLonDeg, chip.value)));
   }
 
-  drawOrbit(el.orbit, st, scene, c);
-  drawSky(el.sky, st, scene, c);
+  drawOrbit(el.orbit, st, scene, c, tx);
+  drawSky(el.sky, st, scene, c, tx);
 }

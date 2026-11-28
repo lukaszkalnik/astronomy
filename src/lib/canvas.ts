@@ -30,5 +30,30 @@ export function setMonoFont(ctx: CanvasRenderingContext2D, px: number, weight = 
   ctx.font = `${weight} ${px}px 'IBM Plex Mono', monospace`;
 }
 
+/**
+ * Set the mono font so `text` fits into `maxWidth` CSS pixels: shrink from
+ * `px` down to `minPx`, then cut the text with "…". Returns the text to draw.
+ * Labels are translated (task 0014), so their length is not known in advance.
+ */
+export function fitMonoText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  px: number,
+  weight = 400,
+  minPx = px * 0.8,
+): string {
+  for (let size = px; size >= minPx; size -= 0.5) {
+    setMonoFont(ctx, size, weight);
+    if (ctx.measureText(text).width <= maxWidth) return text;
+  }
+  setMonoFont(ctx, minPx, weight);
+  const chars = [...text];
+  while (chars.length > 1 && ctx.measureText(`${chars.join("").trimEnd()}…`).width > maxWidth) {
+    chars.pop();
+  }
+  return `${chars.join("").trimEnd()}…`;
+}
+
 /** Full circle for `ctx.arc`. */
 export const FULL_CIRCLE = Math.PI * 2;

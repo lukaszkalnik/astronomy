@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- Template (task 0014): build/i18nPages.ts generates /404.html from it, with one
+     section per language. GitHub Pages serves it for every missing path, so every
+     URL is root-absolute (Vite adds the base path at build time). -->
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="robots" content="noindex" />
+    <title data-i18n="common.notFoundTitle"></title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles/fonts.css" />
+    <link rel="stylesheet" href="/src/pages/not-found/style.css" />
+  </head>
+  <body>
+    <main>
+      <!-- each-lang -->
+      <section lang="{{lang}}">
+        <h1 data-i18n="common.notFoundTitle"></h1>
+        <p class="lede" data-i18n="common.notFoundText"></p>
+        <p><a href="%BASE_URL%{{lang}}/" data-i18n="common.notFoundHome"></a></p>
+      </section>
+      <!-- /each-lang -->
+    </main>
+  </body>
+</html>

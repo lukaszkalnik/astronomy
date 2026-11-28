@@ -1,6 +1,6 @@
-import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
+import { i18nPages, pageInputs } from "./build/i18nPages.ts";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 
@@ -28,15 +28,13 @@ function relaxCspInDev(): Plugin {
 
 export default defineConfig({
   base,
-  plugins: [relaxCspInDev()],
+  // Localized pages are generated from src/pages/*/page.html (task 0014).
+  plugins: [i18nPages(root), relaxCspInDev()],
   build: {
     rollupOptions: {
-      input: {
-        main: resolve(root, "index.html"),
-        sunset: resolve(root, "sunset.html"),
-        // Served by GitHub Pages for every missing path.
-        notFound: resolve(root, "404.html"),
-      },
+      // index.html (language choice), 404.html (served by GitHub Pages for
+      // every missing path) and /{lang}/index.html, /{lang}/sunset.html.
+      input: pageInputs(root),
     },
   },
 });

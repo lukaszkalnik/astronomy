@@ -1,8 +1,8 @@
 /** Figure 3: the Earth's orbit around the Sun; the Earth can be dragged along it. */
 
 import { OBLIQUITY_J2000_DEG, RAD_PER_DEG } from "../../../lib/astro";
-import { FULL_CIRCLE, fitCanvas, setMonoFont } from "../../../lib/canvas";
-import { formatDayMonthShort, formatDecimal } from "../../../lib/format";
+import { FULL_CIRCLE, fitCanvas, fitMonoText } from "../../../lib/canvas";
+import type { Text } from "../i18n";
 import { approxDateForEclLon, ORBIT_FLATTEN, orbitAngleRad } from "../orbitGeometry";
 import type { Scene } from "../scene";
 import type { SunsetState } from "../state";
@@ -16,6 +16,7 @@ export function drawOrbit(
   st: SunsetState,
   scene: Scene,
   c: Theme,
+  tx: Text,
 ): void {
   const { ctx, w, h } = fitCanvas(canvas);
   ctx.clearRect(0, 0, w, h);
@@ -84,11 +85,11 @@ export function drawOrbit(
   ctx.fill();
 
   // Labels
-  const date = formatDayMonthShort(approxDateForEclLon(st.eclLonDeg).getTime());
-  setMonoFont(ctx, 10.5, 500);
+  const date = tx.fmt.dayMonthShort(approxDateForEclLon(st.eclLonDeg).getTime());
+  const lambda = `λ = ${tx.fmt.integer(Math.round(st.eclLonDeg))}°   ≈ ${date}`;
   ctx.fillStyle = c.brass;
-  ctx.fillText(`λ = ${Math.round(st.eclLonDeg)}°   ≈ ${date}`, 12, h - 24);
+  ctx.fillText(fitMonoText(ctx, lambda, w - 24, 10.5, 500), 12, h - 24);
   ctx.fillStyle = c.dim;
-  setMonoFont(ctx, 10.5, 400);
-  ctx.fillText(`Deklination δ = ${formatDecimal(scene.declDeg, 1)}°`, 12, h - 9);
+  const decl = tx.t("orbitDeclination", { deg: tx.fmt.decimal(scene.declDeg, 1) });
+  ctx.fillText(fitMonoText(ctx, decl, w - 24, 10.5, 400), 12, h - 9);
 }

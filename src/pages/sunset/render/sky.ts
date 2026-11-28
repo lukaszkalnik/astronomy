@@ -11,8 +11,8 @@ import {
   type SunsetGeometry,
   type Vec3,
 } from "../../../lib/astro";
-import { FULL_CIRCLE, fitCanvas, setMonoFont } from "../../../lib/canvas";
-import { formatDecimal } from "../../../lib/format";
+import { FULL_CIRCLE, fitCanvas, fitMonoText, setMonoFont } from "../../../lib/canvas";
+import type { Text } from "../i18n";
 import type { Scene } from "../scene";
 import type { SunsetState } from "../state";
 import type { Theme } from "../theme";
@@ -40,7 +40,13 @@ type Pt = readonly [number, number];
 /** Step of the hour angle when sampling a daily path, degrees. */
 const PATH_STEP_DEG = 1.5;
 
-export function drawSky(canvas: HTMLCanvasElement, st: SunsetState, scene: Scene, c: Theme): void {
+export function drawSky(
+  canvas: HTMLCanvasElement,
+  st: SunsetState,
+  scene: Scene,
+  c: Theme,
+  tx: Text,
+): void {
   const { ctx, w, h } = fitCanvas(canvas);
   ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = c.ink2;
@@ -118,23 +124,23 @@ export function drawSky(canvas: HTMLCanvasElement, st: SunsetState, scene: Scene
   line(a1, a2);
   ctx.setLineDash([]);
   ctx.fillStyle = c.brass;
-  setMonoFont(ctx, 9.5, 500);
-  ctx.fillText("HIMMELSACHSE", a2[0] + 7, a2[1] + 3);
+  const axisX = a2[0] + 7;
+  ctx.fillText(fitMonoText(ctx, tx.t("skyAxis"), w - axisX - 4, 9.5, 500), axisX, a2[1] + 3);
 
-  // Cardinal directions (German labels: O = Ost = East)
-  const dirs: [string, Vec3][] = [
-    ["N", [0, 1, 0]],
-    ["O", [1, 0, 0]],
-    ["S", [0, -1, 0]],
-    ["W", [-1, 0, 0]],
+  // Cardinal directions; West (where the Sun sets) is highlighted.
+  const dirs: ["compassN" | "compassE" | "compassS" | "compassW", Vec3][] = [
+    ["compassN", [0, 1, 0]],
+    ["compassE", [1, 0, 0]],
+    ["compassS", [0, -1, 0]],
+    ["compassW", [-1, 0, 0]],
   ];
   setMonoFont(ctx, 10.5, 500);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  for (const [label, v] of dirs) {
+  for (const [key, v] of dirs) {
     const p = P([v[0] * 1.1, v[1] * 1.1, 0]);
-    ctx.fillStyle = label === "W" ? c.brass : c.dim;
-    ctx.fillText(label, p[0], p[1]);
+    ctx.fillStyle = key === "compassW" ? c.brass : c.dim;
+    ctx.fillText(tx.t(key), p[0], p[1]);
   }
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
@@ -219,12 +225,12 @@ export function drawSky(canvas: HTMLCanvasElement, st: SunsetState, scene: Scene
   sunDot(0, c.cyan);
   sunDot(d, c.rose);
 
-  drawAngleInset(ctx, w, h, scene, c);
+  drawAngleInset(ctx, w, h, scene, c, tx);
 
   // Caption inside the figure
   setMonoFont(ctx, 10, 400);
   ctx.fillStyle = c.dim;
-  ctx.fillText(`φ = ${formatDecimal(st.latDeg, 1)}°   δ = ${formatDecimal(d, 1)}°`, 14, h - 14);
+  ctx.fillText(`φ = ${tx.fmt.decimal(st.latDeg, 1)}°   δ = ${tx.fmt.decimal(d, 1)}°`, 14, h - 14);
 }
 
 function eachSegment(pts: Vec3[], fn: (a: Vec3, b: Vec3) => void): void {

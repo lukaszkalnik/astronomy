@@ -1,0 +1,147 @@
+<!doctype html>
+<!-- Template (task 0014): build/i18nPages.ts generates /{lang}/index.html from it.
+     Text comes from src/i18n/moonPath/*.ts and src/i18n/common/*.ts via data-i18n markers. -->
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" data-i18n-content="moonPath.description" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" data-i18n-content="common.siteName" />
+    <meta property="og:title" data-i18n-content="moonPath.title" />
+    <meta property="og:description" data-i18n-content="moonPath.description" />
+    <meta property="og:url" content="{{url}}" />
+    <meta property="og:locale" content="{{ogLocale}}" />
+    {{{alternates}}}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title data-i18n="moonPath.title"></title>
+    <link rel="stylesheet" href="/src/styles/fonts.css" />
+  </head>
+  <body>
+    <header class="band band-head">
+      <div class="wrap">
+        <h1 data-i18n="moonPath.heading"></h1>
+        <p class="lede" data-i18n="moonPath.lede"></p>
+        <p><a href="sunset.html" class="link" data-i18n="moonPath.linkSunset"></a></p>
+      </div>
+    </header>
+
+    <main>
+      <section class="band band-first">
+        <div class="wrap">
+          <div class="fig" id="skyFig">
+            <svg id="sky" role="img" data-i18n-aria-label="moonPath.skyAria"></svg>
+          </div>
+          <p class="note note-tight" data-i18n="moonPath.skyNote"></p>
+
+          <div class="grid">
+            <div class="card">
+              <div class="when" id="when"></div>
+              <div class="row">
+                <div class="f">
+                  <label for="date" data-i18n="moonPath.dateLabel"></label
+                  ><input type="date" id="date" class="full-width" />
+                </div>
+                <div class="f">
+                  <label for="place" data-i18n="moonPath.placeLabel"></label
+                  ><select id="place" class="full-width"></select>
+                </div>
+              </div>
+              <label for="time"
+                ><span data-i18n="moonPath.timeLabel"></span> <span id="timeLbl"></span
+              ></label>
+              <input type="range" id="time" min="0" max="1435" step="5" />
+              <label for="doy" class="label-gap" data-i18n="moonPath.dayOfYearLabel"></label>
+              <input type="range" id="doy" min="0" max="365" step="1" />
+              <div class="row">
+                <button id="prevFull" data-i18n="moonPath.prevFull"></button>
+                <button id="nextFull" data-i18n="moonPath.nextFull"></button>
+                <button id="minus" data-i18n="moonPath.minusDay"></button>
+                <button id="plus" data-i18n="moonPath.plusDay"></button>
+                <button id="play" class="pri" data-i18n="moonPath.play"></button>
+                <button id="now" data-i18n="moonPath.now"></button>
+              </div>
+              <label for="lat"
+                ><span data-i18n="moonPath.latLabel"></span> <span id="latLbl"></span
+              ></label>
+              <input type="range" id="lat" min="-60" max="72" step="0.5" />
+            </div>
+
+            <div class="card">
+              <div class="stat">
+                <svg
+                  id="phase"
+                  width="76"
+                  height="76"
+                  viewBox="0 0 76 76"
+                  data-i18n-aria-label="moonPath.phaseAria"
+                ></svg>
+                <div>
+                  <div class="stat-caption" data-i18n="moonPath.moonMaxCaption"></div>
+                  <div class="big" id="moonMax"></div>
+                  <div id="moonMaxT" class="mute"></div>
+                </div>
+              </div>
+              <dl>
+                <dt data-i18n="moonPath.moonNowLabel"></dt>
+                <dd id="moonNow"></dd>
+                <dt data-i18n="moonPath.phaseLabel"></dt>
+                <dd id="phaseTxt" class="can-wrap"></dd>
+                <dt data-i18n="moonPath.sunNoonLabel"></dt>
+                <dd id="sunMax"></dd>
+                <dt data-i18n="moonPath.sunNowLabel"></dt>
+                <dd id="sunNow"></dd>
+                <dt data-i18n="moonPath.nextFullLabel"></dt>
+                <dd id="nf"></dd>
+              </dl>
+              <ul class="tips">
+                <li data-i18n="moonPath.tipFullMoons"></li>
+                <li data-i18n="moonPath.tipPlay"></li>
+                <li data-i18n="moonPath.tipNorthCape"></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band sec">
+        <div class="wrap">
+          <h2 data-i18n="moonPath.yearHeading"></h2>
+          <p data-i18n="moonPath.yearText"></p>
+          <div class="leg">
+            <span
+              ><i class="dot-moon"></i><span data-i18n="moonPath.legendMoonDailyMax"></span></span
+            ><span><i class="dot-full"></i><span data-i18n="moonPath.legendFullMoon"></span></span
+            ><span><i class="dot-sun"></i><span data-i18n="moonPath.legendSunNoon"></span></span>
+          </div>
+          <div class="fig small" id="yearFig">
+            <svg id="year" role="img" data-i18n-aria-label="moonPath.yearAria"></svg>
+          </div>
+          <p class="note" data-i18n="moonPath.yearTip"></p>
+        </div>
+      </section>
+
+      <section class="band sec">
+        <div class="wrap">
+          <h2 data-i18n="moonPath.cycleHeading"></h2>
+          <p data-i18n="moonPath.cycleText"></p>
+          <div class="leg">
+            <span><i class="dot-moon"></i><span data-i18n="moonPath.legendMoonRange"></span></span
+            ><span><i class="dot-sun"></i><span data-i18n="moonPath.legendSunSeasons"></span></span>
+          </div>
+          <div class="fig small" id="cycFig">
+            <svg id="cyc" role="img" data-i18n-aria-label="moonPath.cycleAria"></svg>
+          </div>
+          <p class="note" data-i18n="moonPath.accuracyNote"></p>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/pages/moon-path/main.ts"></script>
+  </body>
+</html>

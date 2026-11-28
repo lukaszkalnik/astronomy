@@ -4,8 +4,8 @@
  * a long gap counts as at most one 50 ms step.
  */
 
-import { formatDecimal } from "../../lib/format";
 import type { Elements } from "./elements";
+import type { Text } from "./i18n";
 import { drawHorizon } from "./render/horizon";
 import { drawSky } from "./render/sky";
 import { raceMaxMin, sceneOf } from "./scene";
@@ -21,7 +21,7 @@ const RACE_MIN_PER_S = 0.9;
 /** Pause after the last sun has set before the race restarts, minutes. */
 const RACE_RESTART_AFTER_MIN = 1.4;
 
-export function startAnimation(el: Elements, st: SunsetState, c: Theme): void {
+export function startAnimation(el: Elements, st: SunsetState, c: Theme, tx: Text): void {
   let last = performance.now();
   const frame = (now: number): void => {
     const dt = Math.min((now - last) / 1000, MAX_STEP_S);
@@ -31,10 +31,12 @@ export function startAnimation(el: Elements, st: SunsetState, c: Theme): void {
       st.hourAngleDeg = (st.hourAngleDeg + dt * HOUR_ANGLE_DEG_PER_S) % 360;
       st.raceMin += dt * RACE_MIN_PER_S;
       if (st.raceMin > raceMaxMin(scene) + RACE_RESTART_AFTER_MIN) st.raceMin = 0;
-      drawSky(el.sky, st, scene, c);
+      drawSky(el.sky, st, scene, c, tx);
     }
-    const maxMin = drawHorizon(el.horizon, st.raceMin, scene, c);
-    el.clock.textContent = `${formatDecimal(Math.min(st.raceMin, maxMin), 2)} min`;
+    const maxMin = drawHorizon(el.horizon, st.raceMin, scene, c, tx);
+    el.clock.textContent = tx.t("minutes", {
+      value: tx.fmt.decimal(Math.min(st.raceMin, maxMin), 2),
+    });
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

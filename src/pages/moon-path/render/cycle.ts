@@ -3,6 +3,7 @@
 import { svgEl } from "../../../i18n/dom";
 import { OBLIQUITY_J2000_DEG } from "../../../lib/astro";
 import { CYCLE_END_MS as C1, CYCLE_START_MS as C0, cycleData, type CycleWindow } from "../data";
+import type { Text } from "../i18n";
 import type { MoonPathState } from "../state";
 import { altitudeGrid, axisLabel, chartFrame, cursorLine } from "./chartAxes";
 
@@ -12,7 +13,7 @@ export interface CycleLayout {
   W: number;
 }
 
-export function drawCycle(svg: SVGSVGElement, st: MoonPathState): CycleLayout | null {
+export function drawCycle(svg: SVGSVGElement, st: MoonPathState, tx: Text): CycleLayout | null {
   const W = svg.clientWidth;
   const H = svg.clientHeight;
   if (!W) return null;
@@ -76,7 +77,7 @@ export function drawCycle(svg: SVGSVGElement, st: MoonPathState): CycleLayout | 
           "font-weight": 600,
           fill: "var(--moon)",
         },
-        [`${txt} ${new Date(c.tMs).getUTCFullYear()}`],
+        [txt],
       ),
       svgEl("line", {
         x1: X,
@@ -88,8 +89,16 @@ export function drawCycle(svg: SVGSVGElement, st: MoonPathState): CycleLayout | 
       }),
     ];
   };
-  if (big) nodes.push(...label(big, f.narrow ? "groß" : "große Mondwende"));
-  if (small) nodes.push(...label(small, f.narrow ? "klein" : "kleine Mondwende"));
+  // Years are labels, not quantities: no digit grouping ("2025", not "2.025").
+  const yearOf = (c: CycleWindow): string => String(new Date(c.tMs).getUTCFullYear());
+  if (big) {
+    const key = f.narrow ? "majorStandstillShort" : "majorStandstill";
+    nodes.push(...label(big, tx.t(key, { year: yearOf(big) })));
+  }
+  if (small) {
+    const key = f.narrow ? "minorStandstillShort" : "minorStandstill";
+    nodes.push(...label(small, tx.t(key, { year: yearOf(small) })));
+  }
   if (st.tMs >= C0 && st.tMs < C1) nodes.push(cursorLine(x(st.tMs), f));
   svg.replaceChildren(...nodes);
   return { l, r, W };

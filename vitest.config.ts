@@ -6,7 +6,7 @@ process.env["TZ"] = "Europe/Berlin";
 export default defineConfig({
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "build/**/*.test.ts"],
     env: { TZ: "Europe/Berlin" },
     coverage: {
       provider: "v8",

@@ -38,6 +38,7 @@ export default tseslint.config(
             "vite.config.ts",
             "vitest.config.ts",
             "playwright.config.ts",
+            "build/*.ts",
           ],
           defaultProject: "tsconfig.node.json",
         },
@@ -112,7 +113,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["*.config.{js,ts}"],
+    files: ["*.config.{js,ts}", "build/**/*.ts"],
     languageOptions: { globals: { ...globals.node } },
   },
   {

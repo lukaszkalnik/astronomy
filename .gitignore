@@ -7,3 +7,10 @@ test-results/
 .DS_Store
 .env
 .env.*
+# Generated from src/pages/*/page.html by build/i18nPages.ts (task 0014)
+/index.html
+/404.html
+/de/
+/en/
+/fr/
+/pl/

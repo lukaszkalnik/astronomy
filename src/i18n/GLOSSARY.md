@@ -1,0 +1,31 @@
+# Glossary (task 0014)
+
+Terms used in the catalogs, so every page uses the same words. German is the
+source. Add a row when a new term appears in more than one message.
+
+| Concept | de | en | fr | pl |
+|---|---|---|---|---|
+| site name | Astronomie im Alltag | Everyday Astronomy Page | L’astronomie au quotidien | Astronomia na co dzień |
+| Moon's path (page) | Mondbahn am Himmel | the Moon’s path across the sky | la course de la Lune dans le ciel | droga Księżyca na niebie |
+| daily path of the Sun | Tagesbahn | daily path | course diurne / course | dzienna droga |
+| ecliptic | Ekliptik | ecliptic | écliptique | ekliptyka |
+| celestial sphere | Himmelskugel | celestial sphere | sphère céleste | sfera niebieska |
+| celestial axis | Himmelsachse | celestial axis | axe du monde | oś świata |
+| declination δ | Deklination | declination | déclinaison | deklinacja |
+| latitude φ | geografische Breite | latitude | latitude | szerokość geograficzna |
+| azimuth | Azimut | azimuth | azimut | azymut |
+| culmination (highest daily point) | Höchststand / Mittagsstand | highest point | point le plus haut | górowanie / najwyższe położenie |
+| equinox / March equinox | Tagundnachtgleiche / Frühlingspunkt | equinox / March equinox | équinoxe / équinoxe de mars | równonoc / równonoc wiosenna |
+| solstice | Sonnenwende | solstice | solstice | przesilenie |
+| major / minor lunar standstill | große / kleine Mondwende | major / minor lunar standstill | grand / petit lunistice | wielkie / małe lunistycjum |
+| 18.6-year (nodal) cycle | 18,6-Jahre-Zyklus | 18.6-year cycle | cycle de 18,6 ans | 18,6-letni cykl (cykl węzłowy) |
+| refraction | Refraktion / Lichtbrechung | refraction | réfraction | refrakcja / załamanie światła |
+| full moon | Vollmond | full moon | pleine lune | pełnia |
+| Moon phases | Neumond, Zunehmende Sichel, Zunehmender Halbmond, Zunehmender Mond, … | new moon, waxing crescent, first quarter, waxing gibbous, … | nouvelle lune, premier croissant, premier quartier, gibbeuse croissante, … | nów, sierp przybywający, pierwsza kwadra, Księżyc przybywający, … |
+| compass N NE E SE S SW W NW | N NO O SO S SW W NW | N NE E SE S SW W NW | N NE E SE S SO O NO | Pn PnW W PdW Pd PdZ Z PnZ |
+
+Style: German addresses the reader with *du*, French with *vous*, Polish with
+the informal imperative (*ustaw*, *wybierz*). English is British in `en.ts`;
+`en-US.ts` holds only the US variants (disk, center, toward, “double quotes”).
+French: narrow no-break space (U+202F) before `: ; ? !` and inside « » (a
+unit test checks it). Typographic apostrophes and quotes only (’ “ ” „ ‘ ’).

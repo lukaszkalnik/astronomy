@@ -1,8 +1,8 @@
 /** Figure 2: view of the western horizon – the race of the two setting suns. */
 
 import { RAD_PER_DEG, SUN_DIAMETER_DEG, type SunsetGeometry } from "../../../lib/astro";
-import { FULL_CIRCLE, fitCanvas, setMonoFont } from "../../../lib/canvas";
-import { formatDecimal } from "../../../lib/format";
+import { FULL_CIRCLE, fitCanvas, fitMonoText, setMonoFont } from "../../../lib/canvas";
+import type { Text } from "../i18n";
 import type { Scene } from "../scene";
 import type { Theme } from "../theme";
 
@@ -18,6 +18,7 @@ export function drawHorizon(
   raceMin: number,
   scene: Scene,
   c: Theme,
+  tx: Text,
 ): number {
   const { ctx, w, h } = fitCanvas(canvas);
 
@@ -99,7 +100,7 @@ export function drawHorizon(
     ctx.fillStyle = col;
     ctx.textAlign = "center";
     ctx.fillText(
-      `${done ? "✓ " : ""}${formatDecimal(total, 2)} min`,
+      `${done ? "✓ " : ""}${tx.t("minutes", { value: tx.fmt.decimal(total, 2) })}`,
       x,
       groundY + (side > 0 ? 20 : 36),
     );
@@ -111,9 +112,12 @@ export function drawHorizon(
   const tSel = scene.showSel ? run(scene.sel, c.rose, -1) : 0;
 
   // Scale note
-  setMonoFont(ctx, 10, 400);
   ctx.fillStyle = c.dim;
-  ctx.fillText("Bildbreite ≈ 6° am Horizont · Sonnenscheibe 0,533°", 14, 18);
+  const scale = tx.t("horizonScale", {
+    fov: tx.fmt.integer(VIEW_WIDTH_DEG),
+    disc: tx.fmt.decimal(SUN_DIAMETER_DEG, 3),
+  });
+  ctx.fillText(fitMonoText(ctx, scale, w - 28, 10), 14, 18);
 
   return Math.max(tEq, tSel);
 }

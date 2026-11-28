@@ -1,8 +1,8 @@
 /** Sky figure: horizon from N over S to N with the day path of the Sun and the Moon's ±12 h path. */
 
 import { localDayStartMs, sunMoonPosition, type SunMoonPosition } from "../../../lib/astro";
-import { formatDeg } from "../../../lib/format";
 import { svgEl } from "../../../i18n/dom";
+import type { Text } from "../i18n";
 import type { MoonPathState } from "../state";
 import { moonIcon } from "./phaseIcon";
 import { gapMarker, hourMarks } from "./skyLabels";
@@ -39,11 +39,22 @@ const STARS: readonly (readonly [number, number, number])[] = Array.from({ lengt
   0.6 + ((i * 37) % 10) / 12,
 ]);
 
-const COMPASS = ["N", "NO", "O", "SO", "S", "SW", "W", "NW", "N"];
+/** Compass labels every 45° of azimuth, N → N. */
+const COMPASS = [
+  "compassN",
+  "compassNE",
+  "compassE",
+  "compassSE",
+  "compassS",
+  "compassSW",
+  "compassW",
+  "compassNW",
+  "compassN",
+] as const;
 
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 
-function background(f: SkyFrame, sunAltDeg: number): SVGElement[] {
+function background(f: SkyFrame, sunAltDeg: number, tx: Text): SVGElement[] {
   const { W, H, hy, y } = f;
   let sk1: string;
   let sk2: string;
@@ -106,14 +117,14 @@ function background(f: SkyFrame, sunAltDeg: number): SVGElement[] {
     svgEl("rect", { y: hy, width: W, height: H - hy, fill: "#101724" }),
     svgEl("line", { x1: 0, x2: W, y1: hy, y2: hy, stroke: "#4a5a7a" }),
   );
-  COMPASS.forEach((l, i) => {
+  COMPASS.forEach((key, i) => {
     if (f.narrow && i % 2) return;
     const X = Math.min(W - 10, Math.max(10, f.x(i * 45)));
     out.push(
       svgEl(
         "text",
         { x: X, y: H - 12, "text-anchor": "middle", "font-size": 13, fill: "#9aa6bf" },
-        [l],
+        [tx.t(key)],
       ),
     );
   });
@@ -144,7 +155,7 @@ function moonSegments(
   return out;
 }
 
-export function drawSky(svg: SVGSVGElement, st: MoonPathState): SkyResult | null {
+export function drawSky(svg: SVGSVGElement, st: MoonPathState, tx: Text): SkyResult | null {
   const W = svg.clientWidth;
   const H = svg.clientHeight;
   if (!W) return null;
@@ -159,7 +170,7 @@ export function drawSky(svg: SVGSVGElement, st: MoonPathState): SkyResult | null
   for (let i = -MOON_HALF_STEPS; i <= MOON_HALF_STEPS; i++)
     mpts.push(pos(st.tMs + i * MOON_STEP_MS));
 
-  const nodes: SVGElement[] = background(f, now.sun.altDeg);
+  const nodes: SVGElement[] = background(f, now.sun.altDeg, tx);
   const sunPath = trace(f, "sun", dayPts);
   // Faint full paths (also below the horizon), then bright copies clipped to the sky.
   nodes.push(
@@ -186,8 +197,8 @@ export function drawSky(svg: SVGSVGElement, st: MoonPathState): SkyResult | null
 
   const dayMoonMax = maxBy(dayPts, (q) => q.moon.altDeg);
   const windowMoonMax = maxBy(mpts, (q) => q.moon.altDeg);
-  nodes.push(...hourMarks(f, st.tMs, mpts, now, windowMoonMax));
-  const gap = gapMarker(f, st.tMs, mpts);
+  nodes.push(...hourMarks(f, st.tMs, mpts, now, windowMoonMax, tx));
+  const gap = gapMarker(f, st.tMs, mpts, tx);
   nodes.push(...gap.lines);
 
   // Label at the highest point of the moon path, unless it would collide with the end labels.
@@ -211,7 +222,7 @@ export function drawSky(svg: SVGSVGElement, st: MoonPathState): SkyResult | null
           "font-weight": 600,
           fill: "var(--moon)",
         },
-        [`Mond ${formatDeg(mc.altDeg)}`],
+        [tx.t("skyMoonAlt", { deg: tx.fmt.deg(mc.altDeg) })],
       ),
     );
   }
@@ -242,7 +253,7 @@ export function drawSky(svg: SVGSVGElement, st: MoonPathState): SkyResult | null
           "font-size": 12,
           fill: "#9aa6bf",
         },
-        ["Mond unter dem Horizont"],
+        [tx.t("skyMoonBelow")],
       ),
     );
   }

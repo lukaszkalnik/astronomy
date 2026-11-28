@@ -1,0 +1,21 @@
+/** Shared strings (German source catalog). Other languages: same keys, see ./index.ts. */
+export default {
+  /** Localized site name (og:site_name, page titles). */
+  siteName: "Astronomie im Alltag",
+  /** The language's own name, for language lists. */
+  languageName: "Deutsch",
+  /** Compass points on figures (N, NE, E, SE, S, SW, W, NW). */
+  compassN: "N",
+  compassNE: "NO",
+  compassE: "O",
+  compassSE: "SO",
+  compassS: "S",
+  compassSW: "SW",
+  compassW: "W",
+  compassNW: "NW",
+  /** Root page (language choice) and 404 page. */
+  chooseLanguage: "Sprache wählen",
+  notFoundTitle: "Seite nicht gefunden",
+  notFoundText: "Diese Adresse gibt es hier nicht – vielleicht ein Tippfehler oder ein alter Link.",
+  notFoundHome: "Zur Startseite",
+};

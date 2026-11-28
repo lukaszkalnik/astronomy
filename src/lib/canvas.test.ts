@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fitCanvas, setMonoFont } from "./canvas";
+import { fitCanvas, fitMonoText, setMonoFont } from "./canvas";
 
 function fakeCanvas(width: number, height: number) {
   const ctx = { setTransform: vi.fn(), font: "" };
@@ -47,5 +47,40 @@ describe("setMonoFont", () => {
     expect(ctx.font).toBe("500 9.5px 'IBM Plex Mono', monospace");
     setMonoFont(ctx, 10);
     expect(ctx.font).toBe("400 10px 'IBM Plex Mono', monospace");
+  });
+});
+
+describe("fitMonoText", () => {
+  /** Mono font: every character is 0.6 em wide. */
+  function monoCtx() {
+    const ctx = {
+      font: "",
+      measureText(text: string) {
+        const px = Number(/ ([\d.]+)px/.exec(ctx.font)?.[1]);
+        return { width: [...text].length * px * 0.6 };
+      },
+    };
+    return ctx as unknown as CanvasRenderingContext2D & { font: string };
+  }
+
+  it("keeps the size when the text fits", () => {
+    const ctx = monoCtx();
+    expect(fitMonoText(ctx, "HIMMELSACHSE", 100, 10, 500)).toBe("HIMMELSACHSE");
+    expect(ctx.font).toBe("500 10px 'IBM Plex Mono', monospace");
+  });
+
+  it("shrinks the font down to the minimum size", () => {
+    const ctx = monoCtx();
+    // 20 chars × 0.6 em: fits at 9 px (108 px), not at 10 px (120 px).
+    expect(fitMonoText(ctx, "x".repeat(20), 110, 10)).toBe("x".repeat(20));
+    expect(ctx.font).toBe("400 9px 'IBM Plex Mono', monospace");
+  });
+
+  it("cuts the text with an ellipsis when even the minimum size is too wide", () => {
+    const ctx = monoCtx();
+    // Minimum 8 px → 4.8 px per char → 10 chars in 48 px, including "…".
+    const out = fitMonoText(ctx, "Bildbreite ≈ 6° am Horizont", 48, 10);
+    expect(out).toBe("Bildbreit…");
+    expect(ctx.font).toBe("400 8px 'IBM Plex Mono', monospace");
   });
 });

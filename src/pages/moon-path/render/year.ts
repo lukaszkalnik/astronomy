@@ -3,11 +3,9 @@
 import { localDayStartMs, MS_PER_DAY as D } from "../../../lib/astro";
 import { svgEl } from "../../../i18n/dom";
 import { yearData } from "../data";
+import type { Text } from "../i18n";
 import type { MoonPathState } from "../state";
 import { altitudeGrid, axisLabel, chartFrame, cursorLine } from "./chartAxes";
-
-const MONTHS = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
-const MONTHS_NARROW = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 
 /** What a click needs to map an x position back to a day of the year. */
 export interface YearLayout {
@@ -18,7 +16,7 @@ export interface YearLayout {
   W: number;
 }
 
-export function drawYear(svg: SVGSVGElement, st: MoonPathState): YearLayout | null {
+export function drawYear(svg: SVGSVGElement, st: MoonPathState, tx: Text): YearLayout | null {
   const W = svg.clientWidth;
   const H = svg.clientHeight;
   if (!W) return null;
@@ -30,10 +28,11 @@ export function drawYear(svg: SVGSVGElement, st: MoonPathState): YearLayout | nu
   const x = (d: number): number => l + (d / n) * (W - l - r);
 
   const nodes = altitudeGrid(f);
-  (f.narrow ? MONTHS_NARROW : MONTHS).forEach((m, i) => {
-    const d = (new Date(yd.year, i, 1).getTime() - yd.yearStartMs) / D;
-    nodes.push(axisLabel(x(d + 15), f, m));
-  });
+  for (let i = 0; i < 12; i++) {
+    const monthStartMs = new Date(yd.year, i, 1).getTime();
+    const d = (monthStartMs - yd.yearStartMs) / D;
+    nodes.push(axisLabel(x(d + 15), f, tx.fmt.month(monthStartMs, f.narrow ? "narrow" : "short")));
+  }
   nodes.push(
     svgEl("path", {
       d: yd.days

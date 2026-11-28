@@ -4,8 +4,8 @@
  */
 
 import { RAD_PER_DEG, type SunsetGeometry } from "../../../lib/astro";
-import { setMonoFont } from "../../../lib/canvas";
-import { formatDecimal } from "../../../lib/format";
+import { fitMonoText, setMonoFont } from "../../../lib/canvas";
+import type { Text } from "../i18n";
 import type { Scene } from "../scene";
 import type { Theme } from "../theme";
 
@@ -15,6 +15,7 @@ export function drawAngleInset(
   h: number,
   scene: Scene,
   c: Theme,
+  tx: Text,
 ): void {
   const bw = Math.min(178, w * 0.44);
   const bh = bw * 0.66;
@@ -57,7 +58,7 @@ export function drawAngleInset(
     setMonoFont(ctx, 10.5, 500);
     ctx.fillStyle = col;
     ctx.fillText(
-      `${formatDecimal(g.gammaDeg, 1)}°`,
+      `${tx.fmt.decimal(g.gammaDeg, 1)}°`,
       vx + Math.cos(a / 2) * (rad + 7),
       vy - Math.sin(a / 2) * (rad + 7) + 3,
     );
@@ -65,7 +66,6 @@ export function drawAngleInset(
   ray(scene.eq, c.cyan, 34);
   if (scene.showSel) ray(scene.sel, c.rose, 54);
 
-  setMonoFont(ctx, 9, 500);
   ctx.fillStyle = c.brass;
-  ctx.fillText("WINKELLUPE γ · WAHRE GESTALT", bx + 12, by + 16);
+  ctx.fillText(fitMonoText(ctx, tx.t("insetTitle"), bw - 18, 9, 500, 7.5), bx + 12, by + 16);
 }
