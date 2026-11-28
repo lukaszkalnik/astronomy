@@ -52,7 +52,7 @@ appears." Also: the owner delegated the review of texts and screenshots of
   celestial equator in the sphere, tropics brass).
 - Review (delegated by the owner) of 0008 + 0022: headers/footers, the em dash,
   360 px layouts and the new definitions checked in de/en/fr/pl screenshots.
-- **Leftovers (not fixed here):** in the γ close-up the two angle values
+- **Leftovers (not fixed here; tracked in task 0024, touch targets in 0009):** in the γ close-up the two angle values
   (e.g. 39,0° and 32,1°) overlap; the Polish close-up title is cut to
   "PRAWDZIWY KS…" at 360 px; at φ = 70° the equator label touches the "O"
   compass letter; sunset chips are < 44 px (task 0009).
