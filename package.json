@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Everyday Astronomy Page – interactive physics & astronomy explainers",
+  "description": "Everyday Astronomy Page \u2013 interactive physics & astronomy explainers",
   "engines": {
     "node": ">=22 <23"
   },
@@ -17,6 +17,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "test": "vitest run",
     "test:watch": "vitest",
+    "bench": "vitest bench --run",
     "test:e2e": "playwright test",
     "test:visual": "playwright test --grep @visual",
     "test:visual:update": "playwright test --grep @visual --update-snapshots",
