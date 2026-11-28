@@ -25,7 +25,7 @@ order (they stay stable so commit prefixes and cross-references keep working).
 | 7 | 0002 | [Migrate Mondbahn page into Vite structure](tasks/0002-migrate-moon-path-page.md) | 0001 | ✅ |
 | 8 | 0003 | [Migrate Sonnenuntergang page into Vite structure](tasks/0003-migrate-sunset-page.md) | 0001 | ✅ |
 | 9 | 0007 | [E2E smoke tests with Playwright](tasks/0007-e2e-smoke-tests.md) | 0002, 0003 | ✅ |
-| 10 | 0019 | [Visual regression snapshots](tasks/0019-visual-snapshots.md) | 0007 | ✅ (owner: run "Update screenshots" once on `main`) |
+| 10 | 0019 | [Visual regression snapshots](tasks/0019-visual-snapshots.md) | 0007 | ✅ |
 | 11 | 0004 | [Extract astronomy core into `src/lib/astro` with unit tests](tasks/0004-astro-core-library.md) | 0002, 0003 | ✅ |
 
 Why this order:

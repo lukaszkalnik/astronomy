@@ -1,6 +1,6 @@
 # 0019 – Visual regression snapshots (screenshot comparisons)
 
-- **Status:** done (owner: run "Update screenshots" once after merge)
+- **Status:** done
 - **Phase:** 0 (before 0004: the snapshots guard that refactor)
 - **Depends on:** 0007
 - **Estimate:** M
@@ -91,7 +91,7 @@ touches them; element shots are the main safety net.
       `src/pages/sunset/style.css`, or drop the southern mirroring of the
       phase icon) fails the suite with a readable diff in the uploaded report;
       a harmless re-run does not flake (run the suite 3× in CI)
-- [ ] "Update screenshots" workflow produces baselines that pass unchanged
+- [x] "Update screenshots" workflow produces baselines that pass unchanged
       (only runnable once the workflow is on `main` – owner checklist below)
 - [x] `npm run check` green
 - [x] Docs updated: CLAUDE.md (commands, rule "intended visual change ⇒
@@ -167,3 +167,6 @@ touches them; element shots are the main safety net.
     2. Download the `screenshots` artifact and compare with
        `tests/e2e/__screenshots__/` (`git diff --stat` after copying it in
        should be empty; if not, review and commit, then tick the criterion).
+  - 2026-11-28: owner ran "Update screenshots" on `main` (run 46173003764,
+    8ff5ea6). Artifact copied over `tests/e2e/__screenshots__/`: 38 files,
+    `git status` clean – CI baselines are identical. Criterion ticked.
