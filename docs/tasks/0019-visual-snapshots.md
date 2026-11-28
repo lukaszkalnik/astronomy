@@ -159,8 +159,8 @@ touches them; element shots are the main safety net.
     Runtime: 56 tests ≈ 18–21 s locally, ≈ 20 s in CI.
   - Dependabot/Playwright bumps: rule in CLAUDE.md (regenerate + review
     baselines before merging).
-  - CI flake check: run 32 (b703983) green, re-run green, run 33 (this
-    commit) – see the summary in the session; the 0e9326f runs were
+  - CI flake check: run 32 (b703983) green, re-run green, run 33 (61f4e55)
+    green – 3× green, no flakes, so 0.0005 stays; the 0e9326f runs were
     cancelled by later pushes, run 30 (a6f0211, CSS scale) failed as noted.
   - Owner checklist (after merge to `main`):
     1. Actions → "Update screenshots" → Run workflow.
