@@ -97,7 +97,7 @@ export default {
   // 18.6-year figure
   cycleHeading: "Der 18,6-Jahre-Rhythmus",
   cycleText:
-    "Die Bahn des Mondes um die Erde ist um gut 5° gegen die Bahn der Erde um die Sonne gekippt, und diese Kippung dreht sich langsam einmal in 18,6 Jahren herum. Mal verstärkt sie das jahreszeitliche Auf und Ab der Sonne, mal schwächt sie es ab. Darum ist der Abstand zwischen höchstem und tiefstem Mond manchmal riesig und manchmal klein. Die Linien zeigen für jeden Monat, wie hoch der Mond an seinem höchsten und an seinem tiefsten Tag steigt, die Sonne gestrichelt zum Vergleich. Die große Mondwende (im Bild markiert) ist die Zeit, in der diese Spanne am größten ist: Dann steigt der Mond höher und sinkt tiefer, als die Sonne es je tut. Bei der kleinen Mondwende ist die Spanne am kleinsten.",
+    "Die Bahn des Mondes um die Erde ist um gut 5° gegen die Bahn der Erde um die Sonne gekippt, und diese Kippung dreht sich langsam einmal in 18,6 Jahren herum. Mal verstärkt sie das monatliche Auf und Ab des Mondes, mal schwächt sie es ab. Darum ist der Abstand zwischen höchstem und tiefstem Mond manchmal riesig und manchmal klein. Die Linien zeigen für jeden Monat, wie hoch der Mond an seinem höchsten und an seinem tiefsten Tag steigt, die Sonne gestrichelt zum Vergleich. Die große Mondwende (im Bild markiert) ist die Zeit, in der diese Spanne am größten ist: Dann steigt der Mond höher und sinkt tiefer, als die Sonne es je tut. Bei der kleinen Mondwende ist die Spanne am kleinsten.",
   legendMoonRange: "Mond: höchster und tiefster Stand im Monat",
   legendSunSeasons: "Sonne: Sommer und Winter",
   cycleAria: "Spanne der Mondhöhe von 2015 bis 2040",

@@ -82,7 +82,7 @@ export default {
 
   cycleHeading: "The 18.6-year rhythm",
   cycleText:
-    "The Moon’s orbit around the Earth is tilted by a little over 5° to the Earth’s orbit around the Sun, and this tilt slowly turns round once every 18.6 years. Sometimes it adds to the Sun’s seasonal rise and fall, sometimes it takes away from it. That is why the gap between the highest and the lowest Moon is sometimes huge and sometimes small. For each month, the lines show how high the Moon climbs on its highest and on its lowest day, with the Sun dashed for comparison. The major lunar standstill (marked in the figure) is when this range is largest: the Moon then climbs higher and sinks lower than the Sun ever does. At the minor lunar standstill the range is smallest.",
+    "The Moon’s orbit around the Earth is tilted by a little over 5° to the Earth’s orbit around the Sun, and this tilt slowly turns round once every 18.6 years. Sometimes it adds to the Moon’s monthly rise and fall, sometimes it takes away from it. That is why the gap between the highest and the lowest Moon is sometimes huge and sometimes small. For each month, the lines show how high the Moon climbs on its highest and on its lowest day, with the Sun dashed for comparison. The major lunar standstill (marked in the figure) is when this range is largest: the Moon then climbs higher and sinks lower than the Sun ever does. At the minor lunar standstill the range is smallest.",
   legendMoonRange: "Moon: highest and lowest in the month",
   legendSunSeasons: "Sun: summer and winter",
   cycleAria: "Range of the Moon’s altitude from 2015 to 2040",
