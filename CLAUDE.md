@@ -160,6 +160,10 @@ npm audit --audit-level=high  # dependency audit (also runs in CI)
      Also look at every regenerated visual baseline before committing.
    - Fix what you find, or record it as a leftover in the task's
      "Notes / log"; mention the review and its findings in the summary.
+   - **Every leftover must land in an open task on the Roadmap** – a new task
+     file (+ Roadmap row) or a requirement added to an existing todo task.
+     A note in a finished task's log alone gets lost after the context is
+     cleared.
 8. **Merge to `main` without a PR.** When the owner asks to merge, and CI is
    green on the branch head, merge or fast-forward locally and push `main`
    directly; do not open a pull request. (Dependabot PRs are still reviewed and
@@ -391,7 +395,8 @@ visitor privacy. Background and review findings: task 0016.
 - No new violations of the Security & privacy rules; `npm audit` shows no
   high/critical issues (in particular in dependencies added by the task).
 - Texts and screenshots reviewed by Claude (Workflow 7): all four languages,
-  desktop and 360 px, affected states; findings fixed or logged as leftovers.
+  desktop and 360 px, affected states; findings fixed or tracked in an open
+  Roadmap task.
 - Docs updated: README (user-facing), CLAUDE.md (if rules/commands changed),
   Roadmap + task status.
 - Committed and pushed; then **stop and wait** for the owner (see Workflow 5).
