@@ -17,8 +17,32 @@ const isCI = Boolean(process.env["CI"]);
 const executablePath = process.env["PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"];
 const launchOptions = executablePath ? { executablePath } : {};
 
+/**
+ * Screenshot baselines are committed for Linux/Chromium only (task 0019);
+ * on other platforms the @visual tests are left out (CI still runs them).
+ */
+const visualFilter = process.platform === "linux" ? {} : { grepInvert: /@visual/ };
+
 export default defineConfig({
   testDir: "tests/e2e",
+  // Visual baselines (task 0019): one folder per project, committed for
+  // Linux/Chromium only (see `visualFilter`).
+  snapshotPathTemplate: "{testDir}/__screenshots__/{projectName}/{testFilePath}/{arg}{ext}",
+  expect: {
+    toHaveScreenshot: {
+      animations: "disabled",
+      caret: "hide",
+      // CSS pixels by default; canvas shots pass `scale: "device"` because
+      // their HiDPI backing store is part of what they check.
+      scale: "css",
+      // Tolerance for antialiasing noise. 0.002 (the first guess) missed a
+      // cyan/rose swap on the desktop horizon (0.14 % of pixels); see task
+      // 0019 notes before changing.
+      maxDiffPixelRatio: 0.0005,
+      threshold: 0.2,
+    },
+  },
+  ...visualFilter,
   fullyParallel: true,
   forbidOnly: isCI,
   retries: 0,
