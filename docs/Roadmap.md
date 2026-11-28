@@ -93,7 +93,36 @@ Why this order:
 
 ## Phase 3 – More content
 
-Ideas, not yet specified:
+### Epic: 3D Sun–Earth–Moon model (orrery)
+
+A new explainer page (`/{lang}/orrery.html`): a 3D simulation of the
+Sun–Earth–Moon system. The visitor zooms continuously from outside the
+Earth's orbit (whole system visible) down to an observer on the Earth's
+surface (Sun and Moon moving across that place's sky), and tilts / pans the
+camera by grabbing. Shared design (frames, scale blend, camera modes):
+[task 0025](tasks/0025-orrery-tech-spike-and-scaffold.md).
+
+| Step | # | Task | Depends on | Status |
+|------|---|------|------------|--------|
+| E1 | 0025 | [Rendering decision (WebGL 2 / three.js spike), shared design, page scaffold](tasks/0025-orrery-tech-spike-and-scaffold.md) | – | ⬜ |
+| E2 | 0026 | [Heliocentric positions and Earth orientation in `src/lib/astro`](tasks/0026-orrery-astro-state-vectors.md) | 0004 | ⬜ |
+| E3 | 0027 | [Space view and time controls](tasks/0027-orrery-space-view.md) | 0025, 0026 | ⬜ |
+| E4 | 0028 | [Grab to tilt / pan, continuous zoom](tasks/0028-orrery-camera-interaction.md) | 0027 | ⬜ |
+| E5 | 0029 | [Observer on the Earth's surface](tasks/0029-orrery-surface-view.md) | 0028 | ⬜ |
+| E6 | 0030 | [Explanations, labels, accessibility, performance](tasks/0030-orrery-content-and-polish.md) | 0029 | ⬜ |
+
+Why this order:
+- **0025 first:** the rendering technique (and whether the site gets its first
+  runtime dependency) shapes every later task – owner decides after the spike.
+- **0026** is pure math and can run in parallel with 0025; its consistency
+  test guarantees the surface view shows the same sky as the moon path page.
+- **0027 → 0028 → 0029:** see the scene, then move around it, then land on
+  it; each step is a usable, deployable page.
+- **0030 last:** texts and labels are written once the views are final.
+- Independent of Phase 1/2; 0013 (landing page) and 0012 (free location)
+  are picked up by 0030 / 0029 if they are done by then.
+
+### Ideas, not yet specified
 
 - Moon phases explained (why the terminator is curved, earthshine)
 - Analemma / equation of time
