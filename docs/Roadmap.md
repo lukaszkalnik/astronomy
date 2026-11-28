@@ -99,6 +99,16 @@ Ideas, not yet specified:
 - Physics explainers (the site is physics & astronomy), e.g. pendulum and
   Foucault pendulum, tides, orbits/Kepler's laws, why the sky is blue
 
+## Maintenance
+
+Tooling upgrades that do not change what users see. Pick up between phase
+tasks.
+
+| # | Task | Depends on | Status |
+|---|------|------------|--------|
+| 0021 | [Upgrade Node 22 → 26 LTS (with @types/node 26, Dependabot #1)](tasks/0021-node-26-lts.md) | – | ⬜ |
+| 0020 | [Upgrade to TypeScript 7 (Dependabot #2)](tasks/0020-typescript-7.md) | typescript-eslint TS 7 support | ⏸ blocked upstream |
+
 ## Principles
 
 - Every new explainer ships in all four languages and gets an entry on the
