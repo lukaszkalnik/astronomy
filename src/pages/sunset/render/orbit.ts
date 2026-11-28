@@ -1,7 +1,6 @@
 /** Figure 3: the Earth's orbit around the Sun; the Earth can be dragged along it. */
 
-import { RAD_PER_DEG } from "../../../lib/astro/angles";
-import { OBLIQUITY_DEG } from "../../../lib/astro/declination";
+import { OBLIQUITY_J2000_DEG, RAD_PER_DEG } from "../../../lib/astro";
 import { FULL_CIRCLE, fitCanvas, setMonoFont } from "../../../lib/canvas";
 import { formatDayMonthShort, formatDecimal } from "../../../lib/format";
 import { approxDateForEclLon, ORBIT_FLATTEN, orbitAngleRad } from "../orbitGeometry";
@@ -69,7 +68,7 @@ export function drawOrbit(
   ctx.stroke();
 
   // Axis, fixed in space: tilted by ε towards the right of the figure
-  const tilt = OBLIQUITY_DEG * RAD_PER_DEG;
+  const tilt = OBLIQUITY_J2000_DEG * RAD_PER_DEG;
   const aL = 15;
   const ax = Math.sin(tilt) * aL;
   const ay = -Math.cos(tilt) * aL;

@@ -16,7 +16,7 @@ describe("yearData matches legacy yearData()", () => {
       expect(a).toBeDefined();
       if (!a) continue;
       expectClose(a.moonMaxAltDeg, d.moonMaxAltDeg);
-      expectClose(a.k, d.k);
+      expectClose(a.illuminatedFraction, d.k);
       expectClose(a.sunNoonAltDeg, d.sunNoonAltDeg);
     }
     expect(r.fullMoons).toHaveLength(y.fullMoons.length);

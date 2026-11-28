@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { expectClose } from "../../../tests/fixtures/moonPathLegacy";
 import { sunsetLegacy } from "../../../tests/fixtures/sunsetLegacy";
-import { solarDeclinationDeg } from "./declination";
+import { solarDeclinationDeg } from "./sun";
 import { sunsetGeometry, sunVector } from "./sunsetGeometry";
 import { cross, dot, normalize } from "./vec3";
 

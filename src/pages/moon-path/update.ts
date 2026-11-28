@@ -1,8 +1,13 @@
 /** Renders the whole page from state: controls, readouts and the three figures. */
 
-import { findPhase, phaseName } from "../../lib/astro/phases";
-import { sunMoonPosition } from "../../lib/astro/position";
-import { localDayStartMs, MS_PER_DAY as D } from "../../lib/astro/time";
+import {
+  findLunarPhase,
+  localDayStartMs,
+  LUNAR_PHASE_DEG,
+  moonPhaseName,
+  MS_PER_DAY as D,
+  sunMoonPosition,
+} from "../../lib/astro";
 import {
   formatDate,
   formatDeg,
@@ -11,6 +16,7 @@ import {
   formatTime,
 } from "../../lib/format";
 import type { Elements } from "./elements";
+import { PHASE_NAMES } from "./phaseNames";
 import { PLACES } from "./places";
 import { drawCycle, type CycleLayout } from "./render/cycle";
 import { moonIcon } from "./render/phaseIcon";
@@ -56,9 +62,10 @@ export function update(el: Elements, st: MoonPathState, layouts: Layouts): void 
     now.moon.altDeg > 0 ? `${formatDeg(now.moon.altDeg)} hoch` : "unter dem Horizont";
   el.sunNow.textContent =
     now.sun.altDeg > 0 ? `${formatDeg(now.sun.altDeg)} hoch` : "unter dem Horizont";
-  el.phaseTxt.textContent = `${phaseName(now.k, now.waxing)}, ${Math.round(now.k * 100)} %`;
-  el.phase.replaceChildren(moonIcon(38, 38, 32, now.k, now.waxing, st.latDeg));
-  el.nf.textContent = formatDate(findPhase(st.tMs, 180, 1));
+  const illum = now.illuminatedFraction;
+  el.phaseTxt.textContent = `${PHASE_NAMES[moonPhaseName(illum, now.waxing)]}, ${Math.round(illum * 100)} %`;
+  el.phase.replaceChildren(moonIcon(38, 38, 32, illum, now.waxing, st.latDeg));
+  el.nf.textContent = formatDate(findLunarPhase(st.tMs, LUNAR_PHASE_DEG.full, 1));
   layouts.year = drawYear(el.year, st) ?? layouts.year;
   layouts.cycle = drawCycle(el.cyc, st) ?? layouts.cycle;
 }

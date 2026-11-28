@@ -1,6 +1,6 @@
 /** Mapping between the Earth's position λ and the orbit figure. Pure functions. */
 
-import { DEG_PER_RAD, RAD_PER_DEG, normDeg } from "../../lib/astro/angles";
+import { DEG_PER_RAD, RAD_PER_DEG, normDeg } from "../../lib/astro";
 
 /** The orbit circle is drawn as an ellipse: vertical radius = this × horizontal radius. */
 export const ORBIT_FLATTEN = 0.42;

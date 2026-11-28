@@ -1,7 +1,6 @@
 /** Sky figure labels: hourly dots on the moon path and the marker where the ±12 h window wraps. */
 
-import { normDeg } from "../../../lib/astro/angles";
-import type { SunMoonPosition } from "../../../lib/astro/position";
+import { normDeg, wrapDeg180, type SunMoonPosition } from "../../../lib/astro";
 import { formatTime, formatWeekdayShort } from "../../../lib/format";
 import { svgEl } from "../../../i18n/dom";
 import { at, first, moonFade, MOON_HALF_STEPS, MOON_STEP_MS, type SkyFrame } from "./skyGeometry";
@@ -92,7 +91,7 @@ export function gapMarker(
   const n1 = mpts.length - 1;
   const p0 = first(mpts).moon;
   const p1 = at(mpts, n1).moon;
-  const amDeg = normDeg(p0.azDeg + (((p1.azDeg - p0.azDeg + 540) % 360) - 180) / 2);
+  const amDeg = normDeg(p0.azDeg + wrapDeg180(p1.azDeg - p0.azDeg) / 2);
   const GX = Math.min(W - 2, Math.max(2, x(amDeg)));
   const fmt = (t: number): string => `${formatWeekdayShort(t)} ${formatTime(t)}`;
   const vline = (X: string | number): SVGElement =>

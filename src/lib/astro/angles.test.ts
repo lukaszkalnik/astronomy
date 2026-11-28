@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normDeg } from "./angles";
+import { DEG_PER_RAD, normDeg, RAD_PER_DEG, wrapDeg180 } from "./angles";
 
 describe("normDeg", () => {
   it("keeps angles already in [0, 360)", () => {
@@ -20,5 +20,28 @@ describe("normDeg", () => {
 
   it("runs with the Europe/Berlin timezone", () => {
     expect(Intl.DateTimeFormat().resolvedOptions().timeZone).toBe("Europe/Berlin");
+  });
+});
+
+describe("wrapDeg180", () => {
+  it("maps to [−180, 180)", () => {
+    expect(wrapDeg180(0)).toBe(0);
+    expect(wrapDeg180(179)).toBe(179);
+    expect(wrapDeg180(180)).toBe(-180);
+    expect(wrapDeg180(-180)).toBe(-180);
+    expect(wrapDeg180(190)).toBe(-170);
+    expect(wrapDeg180(-190)).toBe(170);
+  });
+
+  it("gives the short way round across North (azimuth wrap-around)", () => {
+    expect(wrapDeg180(5 - 355)).toBe(10);
+    expect(wrapDeg180(355 - 5)).toBe(-10);
+  });
+});
+
+describe("unit constants", () => {
+  it("are reciprocal", () => {
+    expect(RAD_PER_DEG * DEG_PER_RAD).toBeCloseTo(1, 15);
+    expect(180 * RAD_PER_DEG).toBe(Math.PI);
   });
 });

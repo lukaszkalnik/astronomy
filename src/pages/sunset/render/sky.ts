@@ -1,8 +1,16 @@
 /** Figure 1: the celestial sphere with both daily paths, seen from a draggable camera. */
 
-import { RAD_PER_DEG } from "../../../lib/astro/angles";
-import { sunPathTangent, sunVector, type SunsetGeometry } from "../../../lib/astro/sunsetGeometry";
-import { cross, dot, normalize, scale, type Vec3 } from "../../../lib/astro/vec3";
+import {
+  cross,
+  dot,
+  normalize,
+  RAD_PER_DEG,
+  scale,
+  sunPathTangent,
+  sunVector,
+  type SunsetGeometry,
+  type Vec3,
+} from "../../../lib/astro";
 import { FULL_CIRCLE, fitCanvas, setMonoFont } from "../../../lib/canvas";
 import { formatDecimal } from "../../../lib/format";
 import type { Scene } from "../scene";

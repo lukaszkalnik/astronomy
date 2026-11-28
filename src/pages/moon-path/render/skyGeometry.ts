@@ -1,6 +1,6 @@
 /** Shared geometry of the sky figure: azimuth → x, altitude → y, moon path samples. */
 
-import type { SunMoonPosition } from "../../../lib/astro/position";
+import type { SunMoonPosition } from "../../../lib/astro";
 
 /** Moon path samples: every 5 min, ±149 steps (≈ ±12.4 h) around the shown time. */
 export const MOON_STEP_MS = 300_000;

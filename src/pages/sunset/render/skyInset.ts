@@ -3,8 +3,7 @@
  * in true shape, independent of the camera projection.
  */
 
-import { RAD_PER_DEG } from "../../../lib/astro/angles";
-import type { SunsetGeometry } from "../../../lib/astro/sunsetGeometry";
+import { RAD_PER_DEG, type SunsetGeometry } from "../../../lib/astro";
 import { setMonoFont } from "../../../lib/canvas";
 import { formatDecimal } from "../../../lib/format";
 import type { Scene } from "../scene";

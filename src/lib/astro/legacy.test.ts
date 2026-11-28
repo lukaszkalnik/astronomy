@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import { expectClose, legacy } from "../../../tests/fixtures/moonPathLegacy";
-import { findPhase } from "./phases";
+import { findLunarPhase } from "./phases";
 import { sunMoonPosition } from "./position";
 
 describe("sunMoonPosition matches legacy pos()", () => {
@@ -19,19 +19,19 @@ describe("sunMoonPosition matches legacy pos()", () => {
         expectClose(r[body].azDeg, p[body].azDeg);
         expectClose(r[body].decDeg, p[body].decDeg);
       }
-      expectClose(r.k, p.k);
+      expectClose(r.illuminatedFraction, p.k);
       expect(r.waxing).toBe(p.waxing);
     },
   );
 });
 
-describe("findPhase matches legacy findPhase()", () => {
+describe("findLunarPhase matches legacy findPhase()", () => {
   it.each(
     legacy.findPhase.map(
       (f) => [`${new Date(f.tMs).toISOString()} ${f.targetDeg}° dir ${f.dir}`, f] as const,
     ),
   )("%s", (_, f) => {
     // Bisection resolves ~0.02 ms; the fixture is rounded to whole ms.
-    expectClose(findPhase(f.tMs, f.targetDeg, f.dir), f.resultMs, 1);
+    expectClose(findLunarPhase(f.tMs, f.targetDeg, f.dir), f.resultMs, 1);
   });
 });

@@ -1,16 +1,19 @@
 /** Data series for the year and 18.6-year figures (pure, cached). */
 
-import { eclipticToEquatorial } from "../../lib/astro/coords";
-import { ephemeris } from "../../lib/astro/ephemeris";
-import { findPhase } from "../../lib/astro/phases";
-import { sunMoonPosition } from "../../lib/astro/position";
-import { MS_PER_DAY as D, MS_PER_HOUR as H } from "../../lib/astro/time";
+import {
+  findLunarPhase,
+  LUNAR_PHASE_DEG,
+  moonEquatorial,
+  MS_PER_DAY as D,
+  MS_PER_HOUR as H,
+  sunMoonPosition,
+} from "../../lib/astro";
 
 export interface DayMax {
   /** Highest Moon altitude of the day (sampled every 30 min), degrees. */
   moonMaxAltDeg: number;
   /** Illuminated fraction at that moment. */
-  k: number;
+  illuminatedFraction: number;
   /** Sun altitude at local noon (90° − |lat − dec|), degrees. */
   sunNoonAltDeg: number;
 }
@@ -50,16 +53,20 @@ export function yearData(tMs: number, latDeg: number, lonDeg: number): YearData 
       const p = sunMoonPosition(t0 + j * 1_800_000, latDeg, lonDeg);
       if (p.moon.altDeg > best) {
         best = p.moon.altDeg;
-        bestK = p.k;
+        bestK = p.illuminatedFraction;
       }
     }
     const sunDecDeg = sunMoonPosition(t0 + 12 * H, latDeg, lonDeg).sun.decDeg;
-    days.push({ moonMaxAltDeg: best, k: bestK, sunNoonAltDeg: 90 - Math.abs(latDeg - sunDecDeg) });
+    days.push({
+      moonMaxAltDeg: best,
+      illuminatedFraction: bestK,
+      sunNoonAltDeg: 90 - Math.abs(latDeg - sunDecDeg),
+    });
   }
   const fullMoons: FullMoon[] = [];
   let t = yearStartMs - D;
   for (let i = 0; i < 15; i++) {
-    const f = findPhase(t, 180, 1);
+    const f = findLunarPhase(t, LUNAR_PHASE_DEG.full, 1);
     if (new Date(f).getFullYear() > year) break;
     if (f >= yearStartMs) {
       let best = -99;
@@ -91,8 +98,7 @@ export function cycleData(): CycleWindow[] {
   if (cycleCache) return cycleCache;
   const decs: number[] = [];
   for (let t = CYCLE_START_MS; t < CYCLE_END_MS; t += D) {
-    const e = ephemeris(t);
-    decs.push(eclipticToEquatorial(e.moonLonDeg, e.moonLatDeg, e.obliquityRad).decDeg);
+    decs.push(moonEquatorial(t).decDeg);
   }
   const out: CycleWindow[] = [];
   for (let i = 0; i + 27 <= decs.length; i += 27) {

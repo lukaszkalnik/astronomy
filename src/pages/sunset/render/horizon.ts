@@ -1,7 +1,6 @@
 /** Figure 2: view of the western horizon – the race of the two setting suns. */
 
-import { RAD_PER_DEG } from "../../../lib/astro/angles";
-import { SUN_DIAMETER_DEG, type SunsetGeometry } from "../../../lib/astro/sunsetGeometry";
+import { RAD_PER_DEG, SUN_DIAMETER_DEG, type SunsetGeometry } from "../../../lib/astro";
 import { FULL_CIRCLE, fitCanvas, setMonoFont } from "../../../lib/canvas";
 import { formatDecimal } from "../../../lib/format";
 import type { Scene } from "../scene";

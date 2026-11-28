@@ -1,7 +1,6 @@
 /** Sky figure: horizon from N over S to N with the day path of the Sun and the Moon's ±12 h path. */
 
-import { sunMoonPosition, type SunMoonPosition } from "../../../lib/astro/position";
-import { localDayStartMs } from "../../../lib/astro/time";
+import { localDayStartMs, sunMoonPosition, type SunMoonPosition } from "../../../lib/astro";
 import { formatDeg } from "../../../lib/format";
 import { svgEl } from "../../../i18n/dom";
 import type { MoonPathState } from "../state";
@@ -230,7 +229,7 @@ export function drawSky(svg: SVGSVGElement, st: MoonPathState): SkyResult | null
   const up = now.moon.altDeg > 0;
   nodes.push(
     svgEl("circle", { cx: MX, cy: MY, r: 16, fill: "#dfe6f2", opacity: up ? 0.12 : 0 }),
-    moonIcon(MX, MY, 11, now.k, now.waxing, st.latDeg, up ? 1 : 0.4),
+    moonIcon(MX, MY, 11, now.illuminatedFraction, now.waxing, st.latDeg, up ? 1 : 0.4),
   );
   if (!up) {
     nodes.push(

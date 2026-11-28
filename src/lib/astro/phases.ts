@@ -1,27 +1,55 @@
-/** Moon phase search and phase names. Moved as-is (task 0002). */
+/** Moon phases: search for phase times and classify the current phase. Pure functions. */
 
-import { normDeg } from "./angles";
-import { ephemeris } from "./ephemeris";
+import { wrapDeg180 } from "./angles";
+import { moonEcliptic } from "./moon";
+import { sunEcliptic } from "./sun";
 import { MS_PER_HOUR as H } from "./time";
 
+/** Elongation (Moon − Sun ecliptic longitude) of the four principal phases, degrees. */
+export const LUNAR_PHASE_DEG = {
+  new: 0,
+  firstQuarter: 90,
+  full: 180,
+  lastQuarter: 270,
+} as const;
+
+/** Phase keys returned by `moonPhaseName`; display texts live in the i18n catalogs. */
+export type MoonPhaseKey =
+  | "new"
+  | "waxingCrescent"
+  | "firstQuarter"
+  | "waxingGibbous"
+  | "full"
+  | "waningGibbous"
+  | "lastQuarter"
+  | "waningCrescent";
+
+/** Elongation − target, wrapped to [−180, 180): crosses 0 upwards at the phase. */
+function elongationOffsetDeg(tMs: number, targetDeg: number): number {
+  return wrapDeg180(moonEcliptic(tMs).lonDeg - sunEcliptic(tMs).lonDeg - targetDeg);
+}
+
 /**
- * Time (ms) when the Moon's elongation (Moon − Sun longitude) next reaches
- * `targetDeg` (0 new, 90 first quarter, 180 full, 270 last quarter), searching
- * from `t0Ms` forwards (`dir` 1) or backwards (`dir` -1). Steps 6 h until the
- * sign change, then bisects 30 times. Returns `t0Ms` if nothing is found.
+ * Unix time (ms) at which the Moon's elongation next reaches
+ * `targetElongationDeg` (see `LUNAR_PHASE_DEG`), searching from `t0Ms`
+ * forwards (`direction` 1) or backwards (−1), starting 1 h away from `t0Ms`.
+ * Steps 6 h until the offset changes sign, then bisects 30 times
+ * (≈ 0.02 ms). Returns `t0Ms` if nothing is found within 50 days.
  */
-export function findPhase(t0Ms: number, targetDeg: number, dir: 1 | -1): number {
-  const f = (tMs: number): number => {
-    const e = ephemeris(tMs);
-    return normDeg(e.moonLonDeg - e.sunLonDeg - targetDeg + 180) - 180;
-  };
-  let a = t0Ms + dir * H;
+export function findLunarPhase(
+  t0Ms: number,
+  targetElongationDeg: number,
+  direction: 1 | -1,
+): number {
+  const f = (tMs: number): number => elongationOffsetDeg(tMs, targetElongationDeg);
+  let a = t0Ms + direction * H;
   let fa = f(a);
   for (let i = 0; i < 200; i++) {
-    const b = a + dir * 6 * H;
+    const b = a + direction * 6 * H;
     const fb = f(b);
-    const lo = dir > 0 ? fa : fb;
-    const hi = dir > 0 ? fb : fa;
+    const lo = direction > 0 ? fa : fb;
+    const hi = direction > 0 ? fb : fa;
+    // A real crossing, not the jump from +180 to −180 half a lunation away.
     if (lo < 0 && hi >= 0 && hi - lo < 90) {
       let x = Math.min(a, b);
       let y = Math.max(a, b);
@@ -38,10 +66,14 @@ export function findPhase(t0Ms: number, targetDeg: number, dir: 1 | -1): number 
   return t0Ms;
 }
 
-/** German phase name (UI text; moves to the i18n catalogs in task 0014). */
-export function phaseName(k: number, waxing: boolean): string {
-  if (k < 0.03) return "Neumond";
-  if (k > 0.97) return "Vollmond";
-  if (k > 0.45 && k < 0.55) return waxing ? "Zunehmender Halbmond" : "Abnehmender Halbmond";
-  return (waxing ? "Zunehmend" : "Abnehmend") + (k < 0.5 ? "e Sichel" : "er Mond");
+/**
+ * Phase key for the illuminated fraction `illum` (0…1) and the waxing flag:
+ * new / full below 3 % / above 97 %, quarters between 45 % and 55 %.
+ */
+export function moonPhaseName(illum: number, waxing: boolean): MoonPhaseKey {
+  if (illum < 0.03) return "new";
+  if (illum > 0.97) return "full";
+  if (illum > 0.45 && illum < 0.55) return waxing ? "firstQuarter" : "lastQuarter";
+  if (illum < 0.5) return waxing ? "waxingCrescent" : "waningCrescent";
+  return waxing ? "waxingGibbous" : "waningGibbous";
 }

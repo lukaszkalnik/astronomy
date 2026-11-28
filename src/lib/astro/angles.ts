@@ -12,3 +12,11 @@ export function normDeg(deg: number): number {
   // `+ 0` turns -0 into 0.
   return (r < 0 ? r + 360 : r) + 0;
 }
+
+/**
+ * Normalise an angle in degrees to the signed range [−180, 180), e.g. the
+ * shortest turn from one azimuth to another: `wrapDeg180(toDeg − fromDeg)`.
+ */
+export function wrapDeg180(deg: number): number {
+  return normDeg(deg + 180) - 180;
+}

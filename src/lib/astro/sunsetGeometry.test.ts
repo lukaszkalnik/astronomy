@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { OBLIQUITY_DEG, solarDeclinationDeg } from "./declination";
+import { OBLIQUITY_J2000_DEG as OBLIQUITY_DEG } from "./obliquity";
+import { solarDeclinationDeg } from "./sun";
 import { SUN_DIAMETER_DEG, sunPathTangent, sunsetGeometry, sunVector } from "./sunsetGeometry";
 import { dot } from "./vec3";
 
@@ -53,6 +54,24 @@ describe("sunsetGeometry", () => {
     expect(sunsetGeometry(70, 23).state).toBe("midnight");
     expect(sunsetGeometry(70, -23).state).toBe("night");
     expect(sunsetGeometry(66, 23).state).toBe("ok");
+  });
+
+  it("at the poles (φ = ±90°) the Sun either never sets or never rises", () => {
+    expect(sunsetGeometry(90, 10).state).toBe("midnight");
+    expect(sunsetGeometry(90, -10).state).toBe("night");
+    expect(sunsetGeometry(-90, -10).state).toBe("midnight");
+    expect(sunsetGeometry(-90, 10).state).toBe("night");
+  });
+
+  it("mirrors between hemispheres: (φ, δ) and (−φ, −δ) give the same sunset", () => {
+    const n = sunsetGeometry(40, 15);
+    const s = sunsetGeometry(-40, -15);
+    if (n.state !== "ok" || s.state !== "ok") throw new Error("not ok");
+    expect(s.durationMin).toBeCloseTo(n.durationMin, 9);
+    expect(s.gammaDeg).toBeCloseTo(n.gammaDeg, 9);
+    // Northern summer: north-west; southern summer: south-west.
+    expect(n.azSetDeg).toBeGreaterThan(270);
+    expect(s.azSetDeg).toBeLessThan(270);
   });
 });
 

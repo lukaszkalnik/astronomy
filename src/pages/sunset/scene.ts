@@ -1,7 +1,6 @@
 /** Values derived from the state that every figure needs. */
 
-import { solarDeclinationDeg } from "../../lib/astro/declination";
-import { sunsetGeometry, type SunsetGeometry } from "../../lib/astro/sunsetGeometry";
+import { solarDeclinationDeg, sunsetGeometry, type SunsetGeometry } from "../../lib/astro";
 import type { SunsetState } from "./state";
 
 /** Below this |δ| (degrees) the selected path counts as the equinox path and is not drawn twice. */

@@ -1,12 +1,13 @@
 /** Event wiring: every handler updates the state, then calls `render()`. */
 
-import { findPhase } from "../../lib/astro/phases";
 import {
+  findLunarPhase,
   localDayStartMs,
+  LUNAR_PHASE_DEG,
   MS_PER_DAY as D,
   MS_PER_HOUR as H,
   MS_PER_MINUTE,
-} from "../../lib/astro/time";
+} from "../../lib/astro";
 import type { Elements } from "./elements";
 import { PLACES } from "./places";
 import { timeAt } from "./render/cycle";
@@ -88,11 +89,11 @@ export function wireControls(
   });
 
   el.nextFull.addEventListener("click", () => {
-    st.tMs = toSliderGrid(findPhase(st.tMs + 12 * H, 180, 1));
+    st.tMs = toSliderGrid(findLunarPhase(st.tMs + 12 * H, LUNAR_PHASE_DEG.full, 1));
     render();
   });
   el.prevFull.addEventListener("click", () => {
-    st.tMs = toSliderGrid(findPhase(st.tMs - 12 * H, 180, -1));
+    st.tMs = toSliderGrid(findLunarPhase(st.tMs - 12 * H, LUNAR_PHASE_DEG.full, -1));
     render();
   });
   el.minus.addEventListener("click", () => {

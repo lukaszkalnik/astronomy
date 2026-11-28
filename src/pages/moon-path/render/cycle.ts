@@ -1,12 +1,10 @@
 /** 18.6-year figure: monthly highest and lowest noon altitude of the Moon, 2015–2040, Sun for comparison. */
 
 import { svgEl } from "../../../i18n/dom";
+import { OBLIQUITY_J2000_DEG } from "../../../lib/astro";
 import { CYCLE_END_MS as C1, CYCLE_START_MS as C0, cycleData, type CycleWindow } from "../data";
 import type { MoonPathState } from "../state";
 import { altitudeGrid, axisLabel, chartFrame, cursorLine } from "./chartAxes";
-
-/** Mean obliquity used for the Sun's solstice altitudes. */
-const OBLIQUITY_DEG = 23.44;
 
 export interface CycleLayout {
   l: number;
@@ -42,7 +40,7 @@ export function drawCycle(svg: SVGSVGElement, st: MoonPathState): CycleLayout | 
     svgEl("path", { d: line("hi"), fill: "none", stroke: "var(--moon)", "stroke-width": 2 }),
     svgEl("path", { d: line("lo"), fill: "none", stroke: "var(--moon)", "stroke-width": 2 }),
   );
-  for (const v of [culm(OBLIQUITY_DEG), culm(-OBLIQUITY_DEG)]) {
+  for (const v of [culm(OBLIQUITY_J2000_DEG), culm(-OBLIQUITY_J2000_DEG)]) {
     nodes.push(
       svgEl("line", {
         x1: l,

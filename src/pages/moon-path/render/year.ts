@@ -1,6 +1,6 @@
 /** Year figure: daily highest Moon (dots, brighter = fuller), full moons (rings), Sun at noon (line). */
 
-import { localDayStartMs, MS_PER_DAY as D } from "../../../lib/astro/time";
+import { localDayStartMs, MS_PER_DAY as D } from "../../../lib/astro";
 import { svgEl } from "../../../i18n/dom";
 import { yearData } from "../data";
 import type { MoonPathState } from "../state";
@@ -49,9 +49,9 @@ export function drawYear(svg: SVGSVGElement, st: MoonPathState): YearLayout | nu
       svgEl("circle", {
         cx: x(i).toFixed(1),
         cy: y(d.moonMaxAltDeg).toFixed(1),
-        r: (1.2 + d.k * 2).toFixed(2),
+        r: (1.2 + d.illuminatedFraction * 2).toFixed(2),
         fill: "var(--moon)",
-        opacity: (0.25 + 0.75 * d.k).toFixed(2),
+        opacity: (0.25 + 0.75 * d.illuminatedFraction).toFixed(2),
       }),
     );
   });
