@@ -20,8 +20,8 @@ accounts. Computation is done client-side with simplified orbital formulas
 (~0.5° accuracy).
 
 > Current state: both pages are migrated to the structure below (tasks 0002,
-> 0003). The astronomy math in `src/lib/astro/` still mirrors the legacy code
-> and gets its clean public API in task 0004.
+> 0003) and share the astronomy core `src/lib/astro/` through its public API
+> `index.ts` (task 0004; models, sources and accuracy in its README).
 
 ## Tech stack (target)
 
@@ -49,12 +49,17 @@ sunset.html
 src/
   lib/
     astro/                  # PURE astronomy math – no DOM, no Date.now(), no globals
-      time.ts               # julian date, day start, unit constants
-      angles.ts             # deg/rad, normalisation
-      sun.ts  moon.ts       # ephemerides (today: ephemeris.ts, split in 0004)
-      coords.ts             # ecliptic → equatorial → horizontal
-      position.ts           # topocentric Sun/Moon position + phase fraction
-      phases.ts             # findPhase, phase names
+      index.ts              # public API – pages import only from here (ESLint-enforced)
+      README.md             # models, sources, accuracy
+      time.ts               # julian date, Schlyter day number, day start, unit constants
+      angles.ts             # deg/rad, normDeg [0,360), wrapDeg180 [-180,180)
+      obliquity.ts          # OBLIQUITY_J2000_DEG, obliquityDeg(tMs)
+      sun.ts  moon.ts       # ephemerides (Schlyter), solarDeclinationDeg
+      coords.ts             # ecliptic → equatorial → horizontal, sidereal time
+      position.ts           # topocentric Sun/Moon position + illuminated fraction
+      phases.ts             # findLunarPhase, moonPhaseName (returns a key)
+      sunsetGeometry.ts  vec3.ts
+      reference.test.ts     # checks against JPL Horizons
       *.test.ts             # unit tests next to the code
     format.ts               # locale-aware formatting helpers (Intl)
     canvas.ts  color.ts     # Canvas 2D helpers (fitCanvas, setMonoFont), hex → rgba
@@ -88,6 +93,7 @@ npm run typecheck      # tsc --noEmit for src/ and the config files
 npm run test -- --coverage  # unit tests with v8 coverage (90 % lines in src/lib)
 npm test               # vitest run (unit)
 npm run test:watch
+npm run bench          # vitest benchmarks (*.bench.ts, e.g. yearData), not part of npm test
 npm run test:e2e       # playwright: builds, starts vite preview, runs tests/e2e (desktop + Pixel 7)
                        # BASE_PATH=/astronomy/ tests the Pages build; CI=1 skips the build step
 npm run test:visual    # only the @visual screenshot comparisons (Linux only)
@@ -250,6 +256,16 @@ visitor privacy. Background and review findings: task 0016.
 
 ### Domain notes / gotchas
 - Time is handled as Unix ms (`t`). Julian date: `t / 86_400_000 + 2440587.5`.
+- Pages import astronomy only from `src/lib/astro` (index.ts), never from its
+  modules (ESLint `no-restricted-imports`). New public functions are exported
+  there with JSDoc and units. `moonPhaseName()` returns a key
+  (`"waxingCrescent"` …); the display text comes from the page / i18n catalog.
+- Obliquity: `obliquityDeg(tMs)` for real dates (moon path), the constant
+  `OBLIQUITY_J2000_DEG` for the timeless sunset explainer. Never a new literal.
+- Reference values for astronomy tests: the JPL Horizons API
+  (`https://ssd.jpl.nasa.gov/api/horizons.api`, `APPARENT=AIRLESS`) is
+  reachable from the cloud container; USNO's API is not. Record query and
+  retrieval date in the test (see `src/lib/astro/reference.test.ts`).
 - Azimuth convention: degrees from North, clockwise (N=0, E=90, S=180, W=270).
 - Moon altitude includes topocentric parallax correction; no atmospheric
   refraction yet (see roadmap). Document any change in accuracy on the page.
