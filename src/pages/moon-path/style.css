@@ -113,8 +113,11 @@ button {
 button {
   font-weight: 500;
 }
-button:hover {
-  border-color: var(--accent);
+/* Hover only with a real pointer: on touch screens it sticks after a tap. */
+@media (hover: hover) {
+  button:hover {
+    border-color: var(--accent);
+  }
 }
 button.pri {
   background: var(--accent);

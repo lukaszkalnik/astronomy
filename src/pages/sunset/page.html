@@ -41,6 +41,7 @@
           <div class="panel-bd flush">
             <canvas id="sky"></canvas>
           </div>
+          <p class="panel-cap" data-i18n="sunset.sphereCaption"></p>
         </section>
 
         <!-- CONTROLS -->
@@ -137,6 +138,48 @@
           <div>
             <h3 data-i18n="sunset.tiltHeading"></h3>
             <p data-i18n="sunset.tiltText1"></p>
+            <figure class="earth-fig">
+              <!-- Earth at the June solstice, seen edge-on; geometry for ε = 23.44°
+                   (latitude circles: centre + R·sin φ along the axis, half-length R·cos φ). -->
+              <svg viewBox="0 0 420 200" role="img" data-i18n-aria-label="sunset.earthFigAria">
+                <g class="rays">
+                  <path d="M8,70 H66 M8,105 H66 M8,140 H66" />
+                  <path d="M60,66 L67,70 L60,74 M60,101 L67,105 L60,109 M60,136 L67,140 L60,144" />
+                </g>
+                <text class="lbl lbl-sun" x="8" y="58" data-i18n="sunset.earthFigSunlight"></text>
+                <circle class="earth" cx="150" cy="105" r="70" />
+                <path class="night" d="M150,35 A70,70 0 0 1 150,175 Z" />
+                <path class="lat polar" d="M98.9,57.2 L150,35 M150,175 L201.1,152.8" />
+                <path class="lat tropic" d="M80,105 L197.8,53.9 M102.2,156.1 L220,105" />
+                <path class="lat equator" d="M85.8,132.8 L214.2,77.2" />
+                <path class="axis" d="M115.2,24.7 L184.8,185.3" />
+                <path class="ref" d="M150,105 V48" />
+                <path class="ref" d="M150,60 A45,45 0 0 0 132.1,63.7" />
+                <text class="lbl lbl-eps" x="133" y="52" translate="no">ε</text>
+                <text
+                  class="lbl"
+                  x="108"
+                  y="18"
+                  text-anchor="end"
+                  data-i18n="sunset.earthFigAxis"
+                ></text>
+                <path
+                  class="leader"
+                  d="M152,35 H232 M199.8,53.9 H232 M216.2,77.2 H232 M222,105 H232 M203.1,152.8 H232"
+                />
+                <text class="lbl" x="236" y="38.5" data-i18n="sunset.earthFigPolarCircle"></text>
+                <text class="lbl" x="236" y="57.4" data-i18n="sunset.earthFigTropicNorth"></text>
+                <text class="lbl lbl-eq" x="236" y="80.7" data-i18n="sunset.earthFigEquator"></text>
+                <text class="lbl" x="236" y="108.5" data-i18n="sunset.earthFigTropicSouth"></text>
+                <text
+                  class="lbl"
+                  x="236"
+                  y="156.3"
+                  data-i18n="sunset.earthFigPolarCircleSouth"
+                ></text>
+              </svg>
+              <figcaption data-i18n="sunset.earthFigCaption"></figcaption>
+            </figure>
             <p data-i18n="sunset.tiltText2"></p>
           </div>
           <div>

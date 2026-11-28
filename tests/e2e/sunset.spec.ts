@@ -120,3 +120,22 @@ test.describe("with prefers-reduced-motion", () => {
     expect(await canvasData(page, "#horizon")).toBe(horizon);
   });
 });
+
+test("season chips mark the chosen orbit position (only that one)", async ({ page }) => {
+  await page.goto("de/sunset.html");
+  const chips = page.locator("#seasonChips .chip");
+  // Start: June solstice (λ = 90°).
+  await expect(page.locator("#seasonChips .chip[aria-pressed='true']")).toHaveText(
+    "Sommersonnenwende",
+  );
+  for (const [name, decl] of [
+    ["Wintersonnenwende", "δ = -23,4°"],
+    ["Frühlingspunkt", "δ = 0,0°"],
+    ["Herbstpunkt", "δ = 0,0°"],
+    ["Sommersonnenwende", "δ = 23,4°"],
+  ] as const) {
+    await chips.filter({ hasText: name }).click();
+    await expect(page.locator("#seasonChips .chip[aria-pressed='true']")).toHaveText(name);
+    await expect(page.locator("#dLabel")).toHaveText(decl);
+  }
+});

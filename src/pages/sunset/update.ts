@@ -2,6 +2,7 @@
 
 import type { Elements } from "./elements";
 import type { Text } from "./i18n";
+import { sameEclLon } from "./orbitGeometry";
 import { drawOrbit } from "./render/orbit";
 import { drawSky } from "./render/sky";
 import { sceneOf, SAME_AS_EQUINOX_DEG } from "./scene";
@@ -15,11 +16,6 @@ function setValue(el: HTMLElement, value: string, unit: string, space = true): v
   const small = document.createElement("small");
   small.textContent = unit;
   el.replaceChildren(space ? `${value} ` : value, small);
-}
-
-/** Whether two ecliptic longitudes are within 0.6° of each other (wrapping at 360°). */
-function sameEclLon(aDeg: number, bDeg: number): boolean {
-  return Math.abs(((((aDeg - bDeg) % 360) + 540) % 360) - 180) > 179.4;
 }
 
 export function update(el: Elements, st: SunsetState, c: Theme, tx: Text): void {

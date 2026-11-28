@@ -11,7 +11,7 @@ export default {
   eyebrow: "Mécanique orbitale · Course diurne · Rencontre avec l’horizon",
   heading: "Ce n’est pas le Soleil qui ralentit — <em>c’est sa course qui s’aplatit</em>",
   standfirst:
-    "La Terre tourne à la même vitesse toute l’année. Ce qui change, c’est l’angle sous lequel la course diurne du Soleil coupe l’horizon. Faites avancer la Terre sur son orbite ci-dessous et observez comment cet angle évolue.",
+    "La Terre tourne à la même vitesse toute l’année. Ce qui change, c’est l’angle sous lequel la course diurne du Soleil – l’arc qu’il décrit dans le ciel en une journée – coupe l’horizon. Faites tourner la Terre sur son orbite ci-dessous et regardez comment l’intersection change.",
 
   sphereHeading: "Sphère céleste",
   sphereHint: "glisser pour tourner · arcs projetés",
@@ -64,7 +64,7 @@ export default {
   tiltText1:
     "L’axe de la Terre est incliné de <strong>ε = 23,44°</strong> par rapport au plan de son orbite – ε s’appelle l’obliquité – et garde sa direction dans l’espace pendant que la Terre tourne autour du Soleil. Ainsi, le point où le Soleil passe au zénith à midi se déplace au fil de l’année entre les tropiques. Dans le ciel, on le mesure par la <strong>déclinaison δ</strong> du Soleil : son angle au nord (positif) ou au sud de l’équateur céleste, le prolongement de l’équateur terrestre sur le ciel. On a alors <strong>sin δ = sin ε · sin λ</strong>, où λ est la longitude sur l’orbite : l’angle parcouru par la Terre sur son orbite depuis l’équinoxe de mars (à faire glisser dans la figure de l’orbite ci-dessus, où il est affiché comme λ).",
   tiltText2:
-    "Dans le ciel, δ décale la course diurne parallèlement vers le nord ou vers le sud. La course reste un cercle autour de l’axe du monde — mais elle rencontre l’horizon à un autre endroit, et donc sous un autre angle.",
+    "Dans le ciel, δ décale la course diurne parallèlement vers le nord ou vers le sud. Aux équinoxes (vers le 20 mars et le 23 septembre ; les points correspondants de l’orbite s’appellent équinoxe de mars et équinoxe de septembre), δ = 0 et le jour et la nuit ont partout la même durée. Aux solstices (vers le 21 juin et le 21 décembre), δ atteint ±23,44° – le jour le plus long et le plus court. La course reste un cercle autour de l’axe du monde – mais elle rencontre l’horizon à un autre endroit, et donc sous un autre angle.",
   angleHeading: "L’angle d’intersection",
   angleText1:
     "L’<strong>angle d’intersection γ</strong> est l’angle entre la course diurne et l’horizon au point de coucher ; la loupe dans la sphère céleste le montre agrandi. À l’équinoxe, la course est la plus raide : exactement <strong>90° − φ</strong>, où φ est la latitude (curseur ci-dessus). Vers les solstices, le point de coucher glisse vers le nord-ouest ou le sud-ouest, et l’angle s’aplatit. La position du point de coucher est donnée par <strong>A</strong> : l’angle le long de l’horizon depuis le point nord, en passant par l’ouest, jusqu’au point de coucher – exactement 90° à l’équinoxe. (L’azimut du coucher ci-dessus est compté depuis le nord en passant par l’est et vaut 360° − A.) On a donc :",
@@ -74,7 +74,23 @@ export default {
   minutesText1:
     "Le disque solaire mesure environ <strong>32′ = 0,533°</strong> (32 minutes d’arc). Un coucher dure le temps qu’il faut au Soleil pour perdre exactement cette hauteur. Ici, h est la hauteur du Soleil, son angle au-dessus de l’horizon, et t le temps ; dh/dt indique de combien de degrés par heure la hauteur diminue (ligne « Vitesse de descente dh/dt » ci-dessus). La Terre tourne de 15° par heure, ce qu’on note 15°/h :",
   minutesText2:
-    "À l’équateur (φ = 0), cos φ = 1 disparaît — la course y est toujours presque verticale, et le coucher est court toute l’année. Au-delà du cercle polaire, sin γ tend vers zéro : le Soleil glisse le long de l’horizon au lieu de le traverser.",
+    "À l’équateur (φ = 0), cos φ = 1 – la course y est toujours presque verticale, et le coucher est court toute l’année. Près des cercles polaires (voir l’image de la Terre ci-dessus), sin γ tend vers zéro : le Soleil glisse le long de l’horizon au lieu de le traverser.",
   footer:
-    "Toutes les valeurs sont calculées de façon purement géométrique, pour le centre du disque solaire, sur une Terre sphérique sans atmosphère. En pratique, le coucher dure un peu plus longtemps : près de l’horizon, la réfraction relève l’image du Soleil d’un bon demi-degré et étire le disque verticalement. L’excentricité de l’orbite et l’altitude de l’observateur jouent aussi un rôle — mais elles ne changent pas l’ordre de grandeur.",
+    "Toutes les valeurs sont purement géométriques, pour le centre du disque solaire, sur une Terre sphérique sans atmosphère. En pratique, le coucher dure un peu plus longtemps : la réfraction – la déviation de la lumière dans l’air – relève l’image du Soleil près de l’horizon d’un bon 0,5° et étire le disque verticalement. L’excentricité de l’orbite (l’orbite terrestre n’est pas un cercle exact, mais une ellipse légère) et l’altitude de l’observateur jouent aussi un rôle – mais elles ne changent pas l’ordre de grandeur.",
+  skyEquator: "ÉQUATEUR CÉLESTE",
+  skySelectedDay: "JOUR CHOISI",
+  skyHorizon: "HORIZON",
+  sphereCaption:
+    "La sphère céleste est la sphère imaginaire qui vous entoure et sur laquelle nous voyons le Soleil et les étoiles ; le disque plat au milieu est votre horizon. L’axe du monde est le prolongement de l’axe de la Terre dans le ciel – tout le ciel semble tourner autour de lui une fois par jour. En turquoise : la course diurne du Soleil à l’équinoxe. Elle se trouve exactement sur l’équateur céleste, le prolongement de l’équateur terrestre dans le ciel. En rose : la course diurne le jour choisi. Le cadre en bas à droite montre sans déformation l’angle γ sous lequel la course coupe l’horizon.",
+  earthFigAria:
+    "La Terre au solstice de juin, vue de côté : l’axe est incliné de ε = 23,44° vers le Soleil, et la lumière frappe le tropique du Cancer à la verticale.",
+  earthFigSunlight: "Lumière du Soleil",
+  earthFigAxis: "Axe de la Terre",
+  earthFigPolarCircle: "Cercle arctique 66,56° N",
+  earthFigTropicNorth: "Tropique du Cancer 23,44° N",
+  earthFigEquator: "Équateur 0°",
+  earthFigTropicSouth: "Tropique du Capricorne 23,44° S",
+  earthFigPolarCircleSouth: "Cercle antarctique 66,56° S",
+  earthFigCaption:
+    "La Terre vers le 21 juin, vue de côté ; la moitié droite est dans la nuit. Comme l’axe est incliné de ε, le Soleil passe à midi juste à la verticale du tropique du Cancer, et vers le 21 décembre à la verticale du tropique du Capricorne. C’est pourquoi les tropiques se trouvent à 23,44° de latitude. Au nord du cercle arctique (66,56° = 90° − 23,44°), le Soleil ne se couche pas du tout ce jour-là.",
 } satisfies SunsetCatalog;

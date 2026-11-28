@@ -6,6 +6,7 @@ import {
   eclLonFromOrbitPoint,
   ORBIT_FLATTEN,
   orbitAngleRad,
+  sameEclLon,
 } from "./orbitGeometry";
 
 describe("approxDateForEclLon", () => {
@@ -33,5 +34,20 @@ describe("eclLonFromOrbitPoint", () => {
   it("puts the March equinox at the bottom of the figure", () => {
     expect(eclLonFromOrbitPoint(0, 10)).toBeCloseTo(0, 12);
     expect(eclLonFromOrbitPoint(-10, 0)).toBeCloseTo(90, 12);
+  });
+});
+
+describe("sameEclLon", () => {
+  it("matches equal longitudes, also across 0°/360°", () => {
+    expect(sameEclLon(90, 90)).toBe(true);
+    expect(sameEclLon(270, 270.5)).toBe(true);
+    expect(sameEclLon(359.8, 0.2)).toBe(true);
+    expect(sameEclLon(0, 360)).toBe(true);
+  });
+  it("does not match other or opposite longitudes", () => {
+    expect(sameEclLon(90, 270)).toBe(false);
+    expect(sameEclLon(0, 180)).toBe(false);
+    expect(sameEclLon(90, 91)).toBe(false);
+    expect(sameEclLon(90, 0)).toBe(false);
   });
 });

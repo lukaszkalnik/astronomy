@@ -1,6 +1,6 @@
 # 0008 – Shared design tokens, base styles and site navigation
 
-- **Status:** done (owner screenshot review open)
+- **Status:** done
 - **Phase:** 1
 - **Depends on:** 0002, 0003
 - **Estimate:** M
@@ -55,8 +55,8 @@ Rewriting page content.
 - [x] No third-party requests (Playwright request log); no CSP violations
 - [x] Pages look unchanged apart from the new header/footer and the visible
       em dash in the sunset H1
-- [ ] Screenshots reviewed and approved by the owner (full-page baselines in
-      `tests/e2e/__screenshots__/*/visual/*/page.png`)
+- [x] Screenshots reviewed (owner delegated the review to Claude, see 0023:
+      full-page baselines desktop + 360 px, de/en/fr/pl headers)
 
 ## Open questions
 - None. Decided: keep the two distinct styles for now; revisit unification

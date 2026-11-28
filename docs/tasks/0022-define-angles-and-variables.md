@@ -1,6 +1,6 @@
 # 0022 – Define every angle and variable where it first appears
 
-- **Status:** done (owner review of the wording open)
+- **Status:** done
 - **Phase:** 1
 - **Depends on:** 0014
 - **Estimate:** S
@@ -39,7 +39,7 @@ Canvas/figure labels stay as they are (the text defines what they show).
 - [x] Every symbol and angle on both pages defined in text and/or tied to a
       figure or control, in all four languages
 - [x] `npm run check` green, E2E green, full-page baselines regenerated
-- [ ] Owner reviewed the wording
+- [x] Wording reviewed (owner delegated the review to Claude; follow-ups in 0023)
 
 ## Notes / log
 - A in the code is `azFromNorthDeg` (`src/lib/astro/sunsetGeometry.ts`):

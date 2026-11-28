@@ -37,6 +37,14 @@ function camera(azDeg: number, elDeg: number): Camera {
 
 type Pt = readonly [number, number];
 
+/** Below this |declination| the selected path is not labelled (it lies on the equator). */
+const LABEL_MIN_DECL_DEG = 4;
+/** Horizon label: fraction of the disc radius from the centre towards the viewer. */
+const HORIZON_LABEL_RADIUS = 0.78;
+/** Candidate spots for the horizon label: steps round the disc from its front point. */
+const HORIZON_LABEL_STEPS = [0, -1, 1, -2, 2] as const;
+const HORIZON_LABEL_STEP_RAD = 0.35;
+
 /** Step of the hour angle when sampling a daily path, degrees. */
 const PATH_STEP_DEG = 1.5;
 
@@ -159,6 +167,49 @@ export function drawSky(
   }
   upper(ptsEq, c.cyan);
   upper(ptsSel, c.rose);
+
+  /**
+   * Name a daily path (task 0023) above its top-most visible point on screen,
+   * so the text clears the line; the equinox path lies on the celestial equator.
+   */
+  function pathLabel(pts: Vec3[], text: string, col: string): void {
+    let top: Pt | null = null;
+    for (const v of pts) {
+      if (v[2] < 0) continue;
+      const q = P(v);
+      if (!top || q[1] < top[1]) top = q;
+    }
+    if (!top) return;
+    setMonoFont(ctx, 9.5, 500);
+    const label = fitMonoText(ctx, text, w - 8, 9.5, 500);
+    const half = ctx.measureText(label).width / 2;
+    const x = Math.min(Math.max(top[0], half + 4), w - half - 4);
+    ctx.fillStyle = col;
+    ctx.textAlign = "center";
+    ctx.fillText(label, x, top[1] - 8);
+    ctx.textAlign = "left";
+  }
+  pathLabel(ptsEq, tx.t("skyEquator"), c.cyan);
+  // Same path at the equinox; a second label would overlap.
+  if (Math.abs(d) >= LABEL_MIN_DECL_DEG) pathLabel(ptsSel, tx.t("skySelectedDay"), c.rose);
+
+  // Horizon label inside the disc near its front edge: of a few candidate spots,
+  // the one farthest from the drawn paths (they move with season and latitude).
+  const front = Math.atan2(-cam.f[0], -cam.f[1]);
+  const drawn = [...ptsEq, ...ptsSel].filter((v) => v[2] >= 0).map(P);
+  let hl: Pt = P([0, 0, 0]);
+  let best = -1;
+  for (const k of HORIZON_LABEL_STEPS) {
+    const az = front + k * HORIZON_LABEL_STEP_RAD;
+    const q = P([Math.sin(az) * HORIZON_LABEL_RADIUS, Math.cos(az) * HORIZON_LABEL_RADIUS, 0]);
+    const clear = Math.min(...drawn.map((v) => Math.hypot(v[0] - q[0], (v[1] - q[1]) * 2)));
+    if (clear > best) [best, hl] = [clear, q];
+  }
+  setMonoFont(ctx, 9.5, 500);
+  ctx.fillStyle = c.dim;
+  ctx.textAlign = "center";
+  ctx.fillText(fitMonoText(ctx, tx.t("skyHorizon"), w / 2, 9.5, 500), hl[0], hl[1]);
+  ctx.textAlign = "left";
 
   /** Mark the setting point and the (projected) angle between path and horizon. */
   function angleArc(dd: number, g: SunsetGeometry, col: string): void {

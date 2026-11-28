@@ -233,9 +233,12 @@ input[type="range"]:focus-visible {
   padding: 5px 9px;
   transition: 0.15s;
 }
-.chip:hover {
-  border-color: var(--accent-dim);
-  color: var(--text);
+/* Hover only with a real pointer: on touch screens it sticks after a tap. */
+@media (hover: hover) {
+  .chip:hover {
+    border-color: var(--accent-dim);
+    color: var(--text);
+  }
 }
 .chip[aria-pressed="true"] {
   border-color: var(--accent);
@@ -406,4 +409,84 @@ input[type="range"]:focus-visible {
 }
 .panel.race {
   margin-top: clamp(18px, 3vw, 34px);
+}
+
+/* ---------- explanations (task 0023) ---------- */
+.panel-cap {
+  margin: 0;
+  padding: 12px 18px 14px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.earth-fig {
+  margin: 14px 0 18px;
+}
+.earth-fig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.earth-fig figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.earth-fig .earth {
+  fill: var(--surface);
+  stroke: var(--text-muted);
+  stroke-width: 1;
+}
+.earth-fig .night {
+  fill: var(--bg);
+  opacity: 0.75;
+}
+.earth-fig .rays {
+  fill: none;
+  stroke: var(--sun);
+  stroke-width: 1.5;
+}
+.earth-fig .lat {
+  fill: none;
+  stroke-width: 1.4;
+}
+.earth-fig .polar {
+  stroke: var(--text-muted);
+  stroke-dasharray: 3 3;
+}
+.earth-fig .tropic {
+  stroke: var(--accent);
+}
+.earth-fig .equator {
+  stroke: var(--cyan);
+}
+.earth-fig .axis {
+  stroke: var(--text);
+  stroke-width: 1.2;
+}
+.earth-fig .ref {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+.earth-fig .leader {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.earth-fig .lbl {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 400;
+  fill: var(--text-muted);
+}
+.earth-fig .lbl-sun {
+  fill: var(--sun);
+}
+.earth-fig .lbl-eq {
+  fill: var(--cyan);
+}
+.earth-fig .lbl-eps {
+  fill: var(--text);
+  font-size: 12px;
 }

@@ -10,7 +10,7 @@ export default {
   eyebrow: "Mechanika orbitalna · Droga dzienna · Przecięcie z horyzontem",
   heading: "To nie Słońce zwalnia — <em>to jego droga się spłaszcza</em>",
   standfirst:
-    "Ziemia obraca się przez cały rok tak samo szybko. Zmienia się kąt, pod jakim dzienna droga Słońca przecina horyzont. Przesuń Ziemię po orbicie poniżej i zobacz, jak zmienia się to przecięcie.",
+    "Ziemia obraca się przez cały rok tak samo szybko. Zmienia się kąt, pod jakim dzienna droga Słońca – łuk, który zakreśla ono na niebie w ciągu dnia – przecina horyzont. Przesuń Ziemię po orbicie poniżej i zobacz, jak zmienia się to przecięcie.",
 
   sphereHeading: "Sfera niebieska",
   sphereHint: "przeciągnij, aby obrócić · łuki w rzucie",
@@ -63,7 +63,7 @@ export default {
   tiltText1:
     "Oś Ziemi jest nachylona o <strong>ε = 23,44°</strong> do płaszczyzny orbity – ε to nachylenie osi – i zachowuje swój kierunek w przestrzeni, gdy Ziemia krąży wokół Słońca. Dlatego punkt, nad którym Słońce stoi w południe w zenicie, wędruje w rytmie roku między zwrotnikami. Na niebie mierzy to <strong>deklinacja δ</strong> Słońca: jego kąt na północ (dodatni) lub na południe od równika niebieskiego, czyli równika Ziemi przeniesionego na niebo. Zachodzi <strong>sin δ = sin ε · sin λ</strong>, gdzie λ to długość na orbicie: kąt, o jaki Ziemia przesunęła się po orbicie od równonocy wiosennej (możesz ją przeciągać na rysunku orbity powyżej, gdzie jest podpisana jako λ).",
   tiltText2:
-    "Na niebie δ przesuwa dzienną drogę równolegle na północ lub na południe. Droga pozostaje okręgiem wokół osi świata — ale przecina horyzont w innym miejscu, a więc pod innym kątem.",
+    "Na niebie δ przesuwa dzienną drogę równolegle na północ lub na południe. W równonoc (około 20 marca i 23 września; odpowiadające im punkty orbity to punkt równonocy wiosennej i jesiennej) δ = 0, a dzień i noc trwają wszędzie tyle samo. W przesilenia (około 21 czerwca i 21 grudnia) δ osiąga ±23,44° – najdłuższy i najkrótszy dzień. Droga pozostaje okręgiem wokół osi świata – ale przecina horyzont w innym miejscu, a więc pod innym kątem.",
   angleHeading: "Kąt przecięcia",
   angleText1:
     "<strong>Kąt przecięcia γ</strong> to kąt między dzienną drogą a horyzontem w punkcie zachodu; lupa na sferze niebieskiej pokazuje go w powiększeniu. W równonoc droga jest najbardziej stroma: dokładnie <strong>90° − φ</strong>, gdzie φ to szerokość geograficzna (suwak powyżej). Ku przesileniom punkt zachodu przesuwa się na północny zachód lub południowy zachód, a kąt robi się coraz bardziej płaski. Położenie punktu zachodu opisuje <strong>A</strong>: kąt mierzony wzdłuż horyzontu od kierunku północnego w stronę zachodnią aż do punktu zachodu Słońca – w równonoc dokładnie 90°. (Azymut zachodu powyżej liczony jest od północy przez wschód i wynosi 360° − A.) Zatem:",
@@ -73,7 +73,23 @@ export default {
   minutesText1:
     "Tarcza Słońca ma średnicę około <strong>32′ = 0,533°</strong> (32 minuty kątowe). Zachód trwa tyle, ile Słońce potrzebuje, by stracić dokładnie tyle wysokości. Tu h to wysokość Słońca, czyli jego kąt nad horyzontem, a t to czas; dh/dt mówi, o ile stopni na godzinę maleje wysokość (wiersz „Tempo spadku wysokości dh/dt” powyżej). Ziemia obraca się o 15° na godzinę, co zapisujemy 15°/h:",
   minutesText2:
-    "Na równiku (φ = 0) cos φ = 1 znika z równania — droga stoi tam zawsze prawie pionowo, a zachód jest krótki przez cały rok. Za kołem podbiegunowym sin γ dąży do zera: Słońce sunie wzdłuż horyzontu, zamiast go przeciąć.",
+    "Na równiku (φ = 0) cos φ = 1 – droga stoi tam zawsze prawie pionowo, a zachód jest krótki przez cały rok. W pobliżu kół podbiegunowych (zobacz rysunek Ziemi powyżej) sin γ dąży do zera: Słońce sunie wzdłuż horyzontu, zamiast go przeciąć.",
   footer:
-    "Wszystkie wartości są obliczone czysto geometrycznie, dla środka tarczy Słońca, na kulistej Ziemi bez atmosfery. W praktyce zachód trwa nieco dłużej: refrakcja przy horyzoncie unosi obraz Słońca o dobre pół stopnia i rozciąga tarczę w pionie. Swój udział mają też mimośród orbity i wysokość obserwatora — nie zmieniają one jednak rzędu wielkości.",
+    "Wszystkie wartości są czysto geometryczne, dla środka tarczy Słońca na kulistej Ziemi bez atmosfery. W praktyce zachód trwa nieco dłużej: refrakcja, czyli załamanie światła w powietrzu, podnosi obraz Słońca przy horyzoncie o dobre 0,5° i rozciąga tarczę w pionie. Znaczenie mają też mimośród orbity (orbita Ziemi nie jest dokładnym okręgiem, lecz lekką elipsą) i wysokość obserwatora – nie zmieniają jednak rzędu wielkości.",
+  skyEquator: "RÓWNIK NIEBIESKI",
+  skySelectedDay: "WYBRANY DZIEŃ",
+  skyHorizon: "HORYZONT",
+  sphereCaption:
+    "Sfera niebieska to wyobrażona kula wokół ciebie, na której widzimy Słońce i gwiazdy; płaska tarcza pośrodku to twój horyzont. Oś świata to przedłużenie osi Ziemi na niebo – wokół niej całe niebo pozornie obraca się raz na dobę. Turkusowa: dzienna droga Słońca w równonoc. Leży dokładnie na równiku niebieskim, czyli równiku Ziemi przeniesionym na niebo. Różowa: dzienna droga w wybranym dniu. Ramka w prawym dolnym rogu pokazuje bez zniekształceń kąt γ, pod którym droga przecina horyzont.",
+  earthFigAria:
+    "Ziemia w przesilenie czerwcowe, widziana z boku: oś jest nachylona o ε = 23,44° ku Słońcu, a światło pada pionowo na zwrotnik Raka.",
+  earthFigSunlight: "Światło Słońca",
+  earthFigAxis: "Oś Ziemi",
+  earthFigPolarCircle: "koło podbiegunowe 66,56° N",
+  earthFigTropicNorth: "zwrotnik Raka 23,44° N",
+  earthFigEquator: "równik 0°",
+  earthFigTropicSouth: "zwrotnik Koziorożca 23,44° S",
+  earthFigPolarCircleSouth: "koło podbiegunowe 66,56° S",
+  earthFigCaption:
+    "Ziemia około 21 czerwca, widziana z boku; prawa połowa jest w nocy. Ponieważ oś jest nachylona o ε, Słońce stoi w południe dokładnie nad zwrotnikiem Raka, a około 21 grudnia nad zwrotnikiem Koziorożca. Dlatego zwrotniki leżą na 23,44° szerokości. Na północ od koła podbiegunowego (66,56° = 90° − 23,44°) Słońce tego dnia w ogóle nie zachodzi.",
 } satisfies SunsetCatalog;

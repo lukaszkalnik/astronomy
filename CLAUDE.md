@@ -219,6 +219,11 @@ npm audit --audit-level=high  # dependency audit (also runs in CI)
   angles shown as numbers (e.g. the Moon's height in degrees). A symbol used
   only in a figure label is defined in the page text. Reuse the names from
   `src/i18n/GLOSSARY.md`.
+- **Explain astronomy terms a lay reader may not know** (owner rule, task
+  0023) where they first appear – celestial equator, tropic, solstice,
+  azimuth, refraction … – in plain words, and mark the term in the figure
+  where it appears (canvas/SVG label) or add a small picture (e.g. the Earth
+  figure on the sunset page) when no figure shows it.
   German is the source language; every user-visible string comes from the
   i18n catalogs (`src/i18n/`), never hard-coded in HTML or TS
   (`build/hardcodedStrings.test.ts` flags prose literals in `src/pages` and

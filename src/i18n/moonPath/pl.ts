@@ -83,7 +83,7 @@ export default {
 
   cycleHeading: "Rytm 18,6 roku",
   cycleText:
-    "Orbita Księżyca jest lekko nachylona względem drogi Słońca, a to nachylenie powoli się obraca – jeden pełny obrót trwa 18,6 roku. Raz się dodaje, raz odejmuje. Dlatego różnica między najwyżej a najniżej stojącym Księżycem bywa raz ogromna, a raz niewielka. Linie pokazują dla każdego miesiąca najwyższe i najniższe górowanie Księżyca, a przerywane linie – Słońce dla porównania.",
+    "Orbita Księżyca wokół Ziemi jest nachylona o nieco ponad 5° do orbity Ziemi wokół Słońca, a to nachylenie powoli obraca się raz na 18,6 roku. Raz wzmacnia sezonowe wznoszenie się i opadanie Słońca, raz je osłabia. Dlatego różnica między najwyżej i najniżej stojącym Księżycem bywa ogromna, a bywa mała. Linie pokazują dla każdego miesiąca, jak wysoko wznosi się Księżyc w swoim najwyższym i w swoim najniższym dniu, a Słońce – przerywaną linią dla porównania. Wielkie lunistycjum (zaznaczone na wykresie) to okres, w którym ta rozpiętość jest największa: Księżyc wznosi się wtedy wyżej i schodzi niżej, niż Słońce kiedykolwiek. Przy małym lunistycjum rozpiętość jest najmniejsza.",
   legendMoonRange: "Księżyc: najwyżej i najniżej w miesiącu",
   legendSunSeasons: "Słońce: lato i zima",
   cycleAria: "Zakres wysokości Księżyca w latach 2015–2040",

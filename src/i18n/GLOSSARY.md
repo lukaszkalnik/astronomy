@@ -11,6 +11,10 @@ source. Add a row when a new term appears in more than one message.
 | ecliptic | Ekliptik | ecliptic | écliptique | ekliptyka |
 | celestial sphere | Himmelskugel | celestial sphere | sphère céleste | sfera niebieska |
 | celestial axis | Himmelsachse | celestial axis | axe du monde | oś świata |
+| celestial equator | Himmelsäquator | celestial equator | équateur céleste | równik niebieski |
+| tropics (of Cancer / Capricorn) | Wendekreis (nördlicher / südlicher) | Tropic of Cancer / Capricorn | tropique du Cancer / du Capricorne | zwrotnik Raka / Koziorożca |
+| polar circle (Arctic / Antarctic) | Polarkreis | Arctic / Antarctic Circle, polar circle | cercle arctique / antarctique, cercle polaire | koło podbiegunowe |
+| orbital eccentricity | Bahnexzentrizität | eccentricity of the orbit | excentricité de l’orbite | mimośród orbity |
 | declination δ | Deklination | declination | déclinaison | deklinacja |
 | latitude φ | geografische Breite | latitude | latitude | szerokość geograficzna |
 | azimuth | Azimut | azimuth | azimut | azymut |

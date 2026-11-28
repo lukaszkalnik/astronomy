@@ -82,7 +82,7 @@ export default {
 
   cycleHeading: "Le rythme de 18,6 ans",
   cycleText:
-    "L’orbite de la Lune est légèrement inclinée par rapport à la course du Soleil, et cette inclinaison tourne lentement, d’un tour complet en 18,6 ans. Tantôt elle s’ajoute, tantôt elle se retranche. C’est pourquoi l’écart entre la Lune la plus haute et la plus basse est tantôt énorme, tantôt faible. Pour chaque mois, les lignes montrent jusqu’où la Lune monte au plus haut et au plus bas, avec le Soleil en pointillés pour comparaison.",
+    "L’orbite de la Lune autour de la Terre est inclinée d’un peu plus de 5° par rapport à l’orbite de la Terre autour du Soleil, et cette inclinaison tourne lentement, une fois tous les 18,6 ans. Tantôt elle renforce la montée et la descente saisonnières du Soleil, tantôt elle les atténue. C’est pourquoi l’écart entre la Lune la plus haute et la plus basse est tantôt énorme, tantôt petit. Pour chaque mois, les lignes montrent jusqu’où monte la Lune lors de son jour le plus haut et de son jour le plus bas, avec le Soleil en pointillés pour comparaison. Le grand lunistice (marqué sur la figure) est la période où cet écart est le plus grand : la Lune monte alors plus haut et descend plus bas que le Soleil ne le fait jamais. Au petit lunistice, l’écart est le plus petit.",
   legendMoonRange: "Lune : la plus haute et la plus basse du mois",
   legendSunSeasons: "Soleil : été et hiver",
   cycleAria: "Amplitude de la hauteur de la Lune de 2015 à 2040",

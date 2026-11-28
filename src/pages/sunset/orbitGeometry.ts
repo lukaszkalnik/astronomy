@@ -29,3 +29,16 @@ export function approxDateForEclLon(eclLonDeg: number): Date {
   date.setDate(date.getDate() + doy);
   return date;
 }
+
+const SAME_ECL_LON_TOLERANCE_DEG = 0.6;
+
+/**
+ * Whether two ecliptic longitudes are within 0.6° of each other, wrapping at
+ * 360° (marks the season chip of the current orbit position).
+ * Inverted before (true for opposite points), so June lit up "December" (task 0023).
+ */
+export function sameEclLon(aDeg: number, bDeg: number): boolean {
+  // Difference wrapped into [-180°, 180°).
+  const diffDeg = ((((aDeg - bDeg) % 360) + 540) % 360) - 180;
+  return Math.abs(diffDeg) < SAME_ECL_LON_TOLERANCE_DEG;
+}
