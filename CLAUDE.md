@@ -123,6 +123,10 @@ npm audit --audit-level=high  # dependency audit (also runs in CI)
    stopping: task file `Status`, ticked criteria, decisions and leftovers in
    "Notes / log", Roadmap status, and CLAUDE.md if rules or commands changed.
    A new session starts by reading CLAUDE.md, `docs/Roadmap.md` and the task file.
+7. **Merge to `main` without a PR.** When the owner asks to merge, and CI is
+   green on the branch head, merge or fast-forward locally and push `main`
+   directly; do not open a pull request. (Dependabot PRs are still reviewed and
+   merged as PRs.)
 
 ### Architecture
 - **Separate math from rendering.** Everything in `src/lib/astro/` is a pure
