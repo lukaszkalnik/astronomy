@@ -41,11 +41,18 @@ export function startAnimation(el: Elements, st: SunsetState, c: Theme, tx: Text
       if (st.face === st.faceTarget) st.faceTarget = null;
       skyChanged = true;
     }
-    if (st.playing) {
+    if (st.frameTarget !== null) {
+      st.frame = flyStep(st.frame, st.frameTarget, dt);
+      if (st.frame === st.frameTarget) st.frameTarget = null;
+      skyChanged = true;
+    }
+    if (st.spinning) {
       st.hourAngleDeg = (st.hourAngleDeg + dt * HOUR_ANGLE_DEG_PER_S) % 360;
+      skyChanged = true;
+    }
+    if (st.playing) {
       st.raceMin += dt * RACE_MIN_PER_S;
       if (st.raceMin > raceMaxMin(scene) + RACE_RESTART_AFTER_MIN) st.raceMin = 0;
-      skyChanged = true;
     }
     if (skyChanged) drawSky(el.sky, st, scene, c, tx);
     showFace(el, st);

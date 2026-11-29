@@ -115,4 +115,12 @@ export default {
   skyOnScreenTrue: "À L’ÉCRAN {angle}° = γ",
   faceCaption:
     "Pourquoi l’angle au point de coucher n’a-t-il pas la même allure sur la sphère que dans la loupe ? L’angle d’intersection γ se trouve dans le <strong>plan tangent</strong> : le plan qui touche la sphère céleste au point de coucher. Quand vous faites tourner la sphère ou appuyez sur « Face au point de coucher », il apparaît sous la forme d’un carré clair. Vu de biais, ce carré devient un quadrilatère penché, et tout angle qu’il contient paraît déformé – plus grand ou plus petit que γ (valeur « À L’ÉCRAN » à côté de l’arc). Le bouton fait tourner la vue jusqu’à ce que vous regardiez, depuis le centre de la sphère, droit vers le point de coucher, comme lorsque vous suivez des yeux le Soleil qui se couche. Le carré redevient alors un carré, et l’angle à l’écran vaut exactement γ. La vue de l’horizon ci-dessous montre ce même regard : c’est pourquoi les courses diurnes y coupent l’horizon sous le vrai angle γ. (Le soleil rose y part en miroir vers la gauche, pour bien distinguer les deux.)",
+  // Rotation and frame of reference (task 0033)
+  spinPause: "Arrêter la rotation",
+  spinPlay: "Reprendre la rotation",
+  frameLabel: "Fixe dans l’image :",
+  frameEarth: "Terre",
+  frameSun: "Soleil",
+  frameCaption:
+    "Qu’est-ce qui reste immobile ? Un <strong>référentiel</strong> indique depuis où l’on décrit un mouvement. Avec « Fixe dans l’image : Terre » (comme décrit ci-dessus), la Terre reste immobile et la lumière du Soleil en fait le tour une fois par jour – c’est ainsi que nous le vivons depuis le sol. Avec « Soleil », la lumière reste fixe et la Terre tourne sur son axe une fois par jour ; votre lieu, avec votre horizon et votre petite sphère céleste, l’accompagne en suivant son parallèle. Les deux décrivent le même mouvement, simplement vu d’ailleurs. Ce choix vaut pour la vue éloignée ; « Votre ciel » montre toujours la vue depuis l’endroit où vous vous trouvez. « Arrêter la rotation » interrompt la rotation quotidienne dans cette figure ; la course des deux soleils, plus bas, a son propre bouton.",
 } satisfies SunsetCatalog;

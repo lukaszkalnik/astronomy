@@ -4,7 +4,7 @@ import { dot, normalize, sunVector, type SunsetGeometry, type Vec3 } from "../..
 import { FULL_CIRCLE, setMonoFont } from "../../../lib/canvas";
 import type { Rect } from "../../../lib/labelLayout";
 import type { Text } from "../i18n";
-import { smoothstep } from "../zoomGeometry";
+import { EARTH_CENTRE, EARTH_RADIUS, smoothstep } from "../zoomGeometry";
 import type { Camera } from "./skyGeometry";
 import { middleTextRect } from "./skyLabels";
 import { setPoint } from "../faceGeometry";
@@ -124,4 +124,19 @@ export function drawCompass(
   }
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
+}
+
+/** Clip further drawing to outside the globe's disc (the sky behind the Earth, task 0033). */
+export function clipOutsideGlobe(
+  ctx: CanvasRenderingContext2D,
+  P: (v: Vec3) => Pt,
+  K: number,
+  w: number,
+  h: number,
+): void {
+  const ec = P(EARTH_CENTRE);
+  ctx.beginPath();
+  ctx.rect(0, 0, w, h);
+  ctx.arc(ec[0], ec[1], K * EARTH_RADIUS, 0, FULL_CIRCLE);
+  ctx.clip("evenodd");
 }

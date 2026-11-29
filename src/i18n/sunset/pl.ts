@@ -114,4 +114,12 @@ export default {
   skyOnScreenTrue: "NA EKRANIE {angle}° = γ",
   faceCaption:
     "Dlaczego kąt w punkcie zachodu wygląda na sferze inaczej niż w lupie kąta? Kąt przecięcia γ leży w <strong>płaszczyźnie stycznej</strong>: płaszczyźnie, która dotyka sfery niebieskiej w punkcie zachodu. Gdy przeciągasz sferę albo naciskasz „Patrz na punkt zachodu”, widać ją jako jasny kwadrat. Oglądany z ukosa kwadrat zmienia się w przekrzywiony czworokąt, a każdy kąt w nim wygląda na zniekształcony – większy lub mniejszy niż γ (wartość „NA EKRANIE” obok łuku). Przycisk obraca widok, aż ze środka sfery patrzysz prosto na punkt zachodu – tak jak wtedy, gdy stoisz i odprowadzasz wzrokiem zachodzące Słońce. Wtedy kwadrat znów jest kwadratem, a kąt na ekranie wynosi dokładnie γ. Ten sam widok pokazuje wyścig poniżej – dlatego drogi przecinają tam horyzont pod prawdziwym kątem γ. (Różowe słońce biegnie tam w lustrzanym odbiciu w lewo, żeby oba łatwo odróżnić.)",
+  // Rotation and frame of reference (task 0033)
+  spinPause: "Zatrzymaj obrót",
+  spinPlay: "Wznów obrót",
+  frameLabel: "Nieruchome na obrazie:",
+  frameEarth: "Ziemia",
+  frameSun: "Słońce",
+  frameCaption:
+    "Co stoi w miejscu? <strong>Układ odniesienia</strong> mówi, z jakiego miejsca opisujemy ruch. Przy „Nieruchome na obrazie: Ziemia” (jak opisano wyżej) Ziemia stoi w miejscu, a światło słoneczne okrąża ją raz na dobę – tak przeżywamy to na powierzchni Ziemi. Przy „Słońce” światło stoi w miejscu, a Ziemia obraca się raz na dobę wokół własnej osi; twoje miejsce razem z horyzontem i małą sferą niebieską przesuwa się przy tym po swoim równoleżniku. Oba opisy przedstawiają ten sam ruch, tylko z innego punktu widzenia. Wybór dotyczy widoku z oddali; „Twoje niebo” zawsze pokazuje widok z miejsca, w którym stoisz. „Zatrzymaj obrót” zatrzymuje dobowy obrót na tej grafice; wyścig poniżej ma własny przycisk.",
 } satisfies SunsetCatalog;

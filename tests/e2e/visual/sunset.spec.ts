@@ -37,6 +37,14 @@ test.describe("@visual sunset", () => {
     await expect(page.locator("#sky")).toHaveScreenshot("sky-earth.png");
   });
 
+  test("sky: Earth in space, Sun fixed (task 0033)", async ({ page }) => {
+    await open(page);
+    await page.locator("#zoom").fill("0");
+    await page.getByRole("button", { name: "Sonne", exact: true }).click();
+    await page.clock.runFor(100);
+    await expect(page.locator("#sky")).toHaveScreenshot("sky-earth-sun-frame.png");
+  });
+
   test("sky: facing the sunset point (task 0032)", async ({ page }) => {
     await open(page);
     await page.getByRole("button", { name: "Blick zum Untergangspunkt" }).click();

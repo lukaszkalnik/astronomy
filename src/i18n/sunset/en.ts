@@ -114,4 +114,12 @@ export default {
   skyOnScreenTrue: "ON SCREEN {angle}° = γ",
   faceCaption:
     "Why does the angle at the sunset point look different on the sphere than in the close-up? The crossing angle γ lies in the <strong>tangent plane</strong>: the plane that touches the celestial sphere at the sunset point. When you drag the sphere or press “Face the sunset point”, it appears as a pale square. Seen at a slant, the square turns into a skewed four-sided shape, and every angle in it looks distorted – larger or smaller than γ (the “ON SCREEN” value next to the arc). The button turns the view until you look from the centre of the sphere straight at the sunset point, just as you do when you stand and watch the Sun go down. Then the square is a square again, and the angle on screen is exactly γ. The race below shows this same view, which is why its paths cross the horizon at the true angle γ. (There the pink sun is mirrored to run to the left, to keep the two apart.)",
+  // Rotation and frame of reference (task 0033)
+  spinPause: "Pause rotation",
+  spinPlay: "Resume rotation",
+  frameLabel: "Fixed in the picture:",
+  frameEarth: "Earth",
+  frameSun: "Sun",
+  frameCaption:
+    "What stands still? A <strong>frame of reference</strong> says from where a motion is described. With “Fixed in the picture: Earth” (as described above) the Earth stands still and the sunlight goes round it once a day – which is how we experience it on the ground. With “Sun” the sunlight stays put and the Earth turns once a day about its axis; your place, with your horizon and your small celestial sphere, rides along on its circle of latitude. Both describe the same motion, only from a different standpoint. The choice applies to the zoomed-out view; “Your sky” always shows the view from where you stand. “Pause rotation” stops the daily turning in this figure; the race below has its own button.",
 } satisfies SunsetCatalog;

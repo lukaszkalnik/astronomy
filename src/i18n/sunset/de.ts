@@ -127,4 +127,12 @@ export default {
   skyOnScreenTrue: "AUF DEM BILD {angle}° = γ",
   faceCaption:
     "Warum sieht der Winkel am Untergangspunkt in der Kugel anders aus als in der Winkellupe? Der Schnittwinkel γ liegt in der <strong>Berührebene</strong>: der Ebene, die die Himmelskugel im Untergangspunkt berührt. Wenn du die Kugel ziehst oder die Taste „Blick zum Untergangspunkt“ drückst, erscheint sie als helles Quadrat. Schräg von der Seite gesehen wird das Quadrat zu einem schiefen Viereck, und jeder Winkel darin wirkt verzerrt – größer oder kleiner als γ (Anzeige „AUF DEM BILD“ neben dem Bogen). Die Taste dreht die Ansicht, bis du von der Mitte der Kugel aus genau zum Untergangspunkt schaust, so wie du selbst dastehst und der untergehenden Sonne nachsiehst. Dann ist das Quadrat wieder ein Quadrat, und der Winkel auf dem Bild ist genau γ. Diesen Blick zeigt auch das Rennen unten: Deshalb schneiden die Bahnen dort den Horizont im wahren Winkel γ. (Die rosa Sonne läuft dort zur Unterscheidung gespiegelt nach links.)",
+  // Rotation and frame of reference (task 0033)
+  spinPause: "Drehung anhalten",
+  spinPlay: "Drehung fortsetzen",
+  frameLabel: "Fest im Bild:",
+  frameEarth: "Erde",
+  frameSun: "Sonne",
+  frameCaption:
+    "Was steht still? Ein <strong>Bezugssystem</strong> legt fest, von wo aus man eine Bewegung beschreibt. Mit „Fest im Bild: Erde“ (wie oben beschrieben) bleibt die Erde stehen, und das Sonnenlicht wandert einmal am Tag um sie herum – so erleben wir es vom Boden aus. Mit „Sonne“ bleibt das Sonnenlicht stehen, und die Erde dreht sich einmal am Tag um ihre Achse; dein Standort mit deinem Horizont und deiner kleinen Himmelskugel fährt dabei auf seinem Breitenkreis mit. Beides beschreibt dieselbe Bewegung, nur von einem anderen Standpunkt aus. Die Wahl gilt für die herausgezoomte Ansicht; „Dein Himmel“ zeigt immer den Blick von deinem Standort aus. „Drehung anhalten“ stoppt die Tagesdrehung in dieser Grafik; das Rennen unten hat seinen eigenen Knopf.",
 };

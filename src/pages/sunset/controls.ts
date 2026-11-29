@@ -87,6 +87,38 @@ export function wireControls(
     });
   }
 
+  const redrawSky = (): void => drawSky(el.sky, st, sceneOf(st), c, tx);
+
+  // Pause / continue the daily rotation in the sky figure (task 0033)
+  const showSpinning = (): void => {
+    el.spin.textContent = tx.t(st.spinning ? "spinPause" : "spinPlay");
+    el.spin.setAttribute("aria-pressed", String(st.spinning));
+  };
+  showSpinning();
+  el.spin.addEventListener("click", () => {
+    st.spinning = !st.spinning;
+    showSpinning();
+  });
+
+  // Frame of reference of the Earth view: Earth or Sun fixed (task 0033)
+  const showFrame = (sun: boolean): void => {
+    el.frameEarth.setAttribute("aria-pressed", String(!sun));
+    el.frameSun.setAttribute("aria-pressed", String(sun));
+  };
+  const setFrame = (sun: boolean): void => {
+    const target = sun ? 1 : 0;
+    showFrame(sun);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      st.frame = target;
+      st.frameTarget = null;
+      redrawSky();
+    } else {
+      st.frameTarget = target; // the animation loop turns the view
+    }
+  };
+  el.frameEarth.addEventListener("click", () => setFrame(false));
+  el.frameSun.addEventListener("click", () => setFrame(true));
+
   showPlaying(el.play, st.playing, tx);
   el.play.addEventListener("click", () => {
     st.playing = !st.playing;
@@ -97,7 +129,6 @@ export function wireControls(
   });
 
   // Zoom between the Earth in space and the observer's sky (task 0031)
-  const redrawSky = (): void => drawSky(el.sky, st, sceneOf(st), c, tx);
   el.zoom.addEventListener("input", () => {
     st.zoom = Number(el.zoom.value) / ZOOM_SLIDER_MAX;
     st.zoomTarget = null;

@@ -67,6 +67,7 @@ Goal: confidence that changes don't break pages; accessible and consistent.
 | 13c | 0024 | [Sunset figure label fixes (leftovers from 0023)](tasks/0024-sunset-figure-label-fixes.md) | 0023 | ✅ |
 | 13d | 0031 | [Sunset sky figure: zoom from the Earth in space to the observer](tasks/0031-sunset-zoom-from-earth.md) | 0024 | ✅ |
 | 14 | 0032 | [Sunset: explain the projected angle γ with a 3D view](tasks/0032-sunset-projected-angle-3d.md) | 0031 | ✅ |
+| 14a | 0033 | [Sunset: pause the rotation; Earth or Sun as frame of reference](tasks/0033-sunset-rotation-pause-and-frame.md) | 0032 | ✅ |
 | 15 | 0010 | [Shareable state via URL parameters](tasks/0010-url-state.md) | 0004 | ⬜ |
 | 16 | 0009 | [Accessibility audit and fixes](tasks/0009-accessibility-audit.md) | 0007 | ⬜ |
 

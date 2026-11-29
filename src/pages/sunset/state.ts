@@ -10,8 +10,17 @@ export interface SunsetState {
   camElDeg: number;
   /** Hour angle of the two animated suns on the sphere, degrees. */
   hourAngleDeg: number;
-  /** Whether the animation runs (off by default with prefers-reduced-motion). */
+  /** Whether the sunset race runs (off by default with prefers-reduced-motion). */
   playing: boolean;
+  /** Whether the daily rotation in the sky figure runs (task 0033; off with reduced motion). */
+  spinning: boolean;
+  /**
+   * Frame of reference of the Earth view (task 0033): 0 = the Earth stands
+   * still, 1 = the Sun does; in between while switching.
+   */
+  frame: number;
+  /** Value `frame` is switching to, or null. */
+  frameTarget: number | null;
   /** Elapsed minutes of the sunset race in the horizon view. */
   raceMin: number;
   /** Zoom of the sky figure: 0 = Earth in space, 1 = the observer's sky (task 0031). */
@@ -41,6 +50,9 @@ export function createState(reducedMotion: boolean): SunsetState {
     camElDeg: 20,
     hourAngleDeg: 40,
     playing: !reducedMotion,
+    spinning: !reducedMotion,
+    frame: 0,
+    frameTarget: null,
     raceMin: 0,
     zoom: 1,
     zoomTarget: null,

@@ -48,7 +48,28 @@
               <input type="range" id="zoom" min="0" max="100" step="1" value="100" />
               <button class="chip" id="zoomSky" data-i18n="sunset.zoomSky"></button>
             </div>
-            <div class="face-row">
+            <div class="sky-row">
+              <button
+                class="chip"
+                id="spin"
+                aria-pressed="true"
+                data-i18n="sunset.spinPause"
+              ></button>
+              <div class="seg" role="group" aria-labelledby="frameLbl">
+                <span class="seg-lbl" id="frameLbl" data-i18n="sunset.frameLabel"></span>
+                <button
+                  class="chip"
+                  id="frameEarth"
+                  aria-pressed="true"
+                  data-i18n="sunset.frameEarth"
+                ></button>
+                <button
+                  class="chip"
+                  id="frameSun"
+                  aria-pressed="false"
+                  data-i18n="sunset.frameSun"
+                ></button>
+              </div>
               <button
                 class="chip"
                 id="faceSet"
@@ -60,6 +81,7 @@
           </div>
           <p class="panel-cap" data-i18n="sunset.sphereCaption"></p>
           <p class="panel-cap" data-i18n="sunset.zoomCaption"></p>
+          <p class="panel-cap" data-i18n="sunset.frameCaption"></p>
           <p class="panel-cap" data-i18n="sunset.faceCaption"></p>
         </section>
 

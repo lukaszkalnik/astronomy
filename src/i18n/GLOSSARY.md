@@ -21,6 +21,9 @@ source. Add a row when a new term appears in more than one message.
 | altitude, height above the horizon (angle) h | Höhe | height | hauteur | wysokość |
 | axial tilt ε | Achsneigung | axial tilt | obliquité | nachylenie osi |
 | orbital longitude λ (from the March equinox) | Bahnlänge | orbital longitude | longitude sur l’orbite | długość na orbicie |
+| frame of reference | Bezugssystem | frame of reference | référentiel | układ odniesienia |
+| circle of latitude | Breitenkreis | circle of latitude | parallèle | równoleżnik |
+| tangent plane | Berührebene | tangent plane | plan tangent | płaszczyzna styczna |
 | crossing angle γ (path vs. horizon) | Schnittwinkel | crossing angle | angle d’intersection | kąt przecięcia |
 | sunset point angle A (from north via west) | – (A) | – (A) | – (A) | – (A) |
 | culmination (highest daily point) | Höchststand / Mittagsstand | highest point | point le plus haut | górowanie / najwyższe położenie |

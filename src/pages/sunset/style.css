@@ -193,10 +193,24 @@ canvas {
   }
 }
 
-/* "Look at the sunset point" toggle (task 0032) */
-.face-row {
+/* Rotation, frame of reference (task 0033) and "look at the sunset point" (task 0032) */
+.sky-row {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
   margin-top: 10px;
+}
+.seg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.seg-lbl {
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
 }
 
 /* ---------- controls ---------- */

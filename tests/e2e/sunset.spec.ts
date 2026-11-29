@@ -93,7 +93,8 @@ test("play/pause toggles the animation", async ({ page }) => {
   const sky = await canvasData(page, "#sky");
   await page.clock.runFor(2000);
   await expect(clock).toHaveText(paused ?? "");
-  expect(await canvasData(page, "#sky")).toBe(sky);
+  // The rotation on the sphere has its own button (task 0033) and keeps going.
+  expect(await canvasData(page, "#sky")).not.toBe(sky);
 
   await play.click();
   await expect(play).toHaveAttribute("aria-pressed", "true");
@@ -105,7 +106,7 @@ test("zoom: slider and buttons fly between the Earth and the sky (task 0031)", a
   const problems = trackProblems(page);
   await pauseClock(page);
   await page.goto("de/sunset.html");
-  await page.locator("#play").click(); // stop the suns, so only the zoom changes the sky
+  await page.locator("#spin").click(); // stop the suns, so only the zoom changes the sky
   await page.clock.runFor(100);
   const zoom = page.locator("#zoom");
   await expect(zoom).toHaveValue("100");
@@ -150,7 +151,7 @@ test("face the sunset point: the camera turns until the angle on screen is γ (t
   const problems = trackProblems(page);
   await pauseClock(page);
   await page.goto("de/sunset.html");
-  await page.locator("#play").click(); // stop the suns, so only the camera changes the sky
+  await page.locator("#spin").click(); // stop the suns, so only the camera changes the sky
   await page.clock.runFor(100);
   const face = page.getByRole("button", { name: "Blick zum Untergangspunkt" });
   await expect(face).toHaveAttribute("aria-pressed", "false");
@@ -211,6 +212,60 @@ test("face the sunset point: disabled without a sunset, keyboard operable (task 
   expect(Math.abs((await screenAngle(page)) - (await gamma(page)))).toBeLessThanOrEqual(0.5);
 });
 
+test("rotation pauses and continues without touching the race (task 0033)", async ({ page }) => {
+  await pauseClock(page);
+  await page.goto("de/sunset.html");
+  const spin = page.locator("#spin");
+  const clock = page.locator("#clock");
+  await expect(spin).toHaveAttribute("aria-pressed", "true");
+  await expect(spin).toHaveText("Drehung anhalten");
+
+  await spin.click();
+  await expect(spin).toHaveAttribute("aria-pressed", "false");
+  await expect(spin).toHaveText("Drehung fortsetzen");
+  await page.clock.runFor(100);
+  const sky = await canvasData(page, "#sky");
+  const race = await clock.textContent();
+  await page.clock.runFor(2000);
+  expect(await canvasData(page, "#sky")).toBe(sky); // the suns stand still …
+  await expect(clock).not.toHaveText(race ?? ""); // … the race goes on
+
+  await spin.click();
+  await page.clock.runFor(500);
+  expect(await canvasData(page, "#sky")).not.toBe(sky);
+});
+
+test("frame of reference: the Sun frame turns the Earth view, not 'Your sky' (task 0033)", async ({
+  page,
+}) => {
+  const problems = trackProblems(page);
+  await pauseClock(page);
+  await page.goto("de/sunset.html");
+  await page.locator("#spin").click();
+  await page.locator("#play").click();
+  await page.clock.runFor(100);
+  const earthBtn = page.getByRole("button", { name: "Erde", exact: true });
+  const sunBtn = page.getByRole("button", { name: "Sonne", exact: true });
+  await expect(earthBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(sunBtn).toHaveAttribute("aria-pressed", "false");
+
+  // "Your sky": the frame makes no difference.
+  const sky = await canvasData(page, "#sky");
+  await sunBtn.click();
+  await expect(sunBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(earthBtn).toHaveAttribute("aria-pressed", "false");
+  await page.clock.runFor(4000);
+  expect(await canvasData(page, "#sky")).toBe(sky);
+
+  // Earth view: the frames differ (the default hour angle is not local noon).
+  await page.locator("#zoom").fill("0");
+  const sunView = await canvasData(page, "#sky");
+  await earthBtn.click();
+  await page.clock.runFor(4000);
+  expect(await canvasData(page, "#sky")).not.toBe(sunView);
+  expectNoProblems(problems);
+});
+
 test.describe("with prefers-reduced-motion", () => {
   test.use({ reducedMotion: "reduce" });
 
@@ -220,6 +275,21 @@ test.describe("with prefers-reduced-motion", () => {
     await page.clock.runFor(100);
     await page.getByRole("button", { name: "Blick zum Untergangspunkt" }).click();
     expect(Math.abs((await screenAngle(page)) - (await gamma(page)))).toBeLessThanOrEqual(0.5);
+  });
+
+  test("rotation is paused and the frame switch jumps (task 0033)", async ({ page }) => {
+    await pauseClock(page);
+    await page.goto("de/sunset.html");
+    await expect(page.locator("#spin")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("#spin")).toHaveText("Drehung fortsetzen");
+    await page.locator("#zoom").fill("0");
+    await page.clock.runFor(100);
+    const earth = await canvasData(page, "#sky");
+    await page.getByRole("button", { name: "Sonne", exact: true }).click();
+    const sun = await canvasData(page, "#sky");
+    expect(sun).not.toBe(earth);
+    await page.clock.runFor(3000);
+    expect(await canvasData(page, "#sky")).toBe(sun); // no further turning
   });
 
   test("zoom buttons jump without animation", async ({ page }) => {

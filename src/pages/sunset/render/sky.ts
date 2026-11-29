@@ -17,8 +17,16 @@ import {
 } from "./skyLabels";
 import { camera, eachSegment, visibleRuns } from "./skyGeometry";
 import { drawEarth } from "./skyEarth";
-import { angleArc, drawCompass, sunDot } from "./skyMarks";
+import { angleArc, clipOutsideGlobe, drawCompass, sunDot } from "./skyMarks";
 import { smoothstep, zoomLayers, zoomView } from "../zoomGeometry";
+import {
+  behindEarth,
+  earthAxis,
+  framedCamera,
+  framedView,
+  sunFrameTurnDeg,
+  sunFrameWeight,
+} from "../frameGeometry";
 import { facedPath, projectedAngleDeg, setPoint, skyCameraDeg } from "../faceGeometry";
 import { drawFaceMarks, tangentOutline } from "./skyFace";
 
@@ -59,15 +67,21 @@ export function drawSky(
   // Zoom (task 0031): at st.zoom = 1 the view is radius 1 around the observer.
   // Face view (task 0032): blended towards looking at the setting point.
   const camDeg = skyCameraDeg(st, scene);
-  const cam = camera(camDeg.azDeg, camDeg.elDeg);
+  const userCam = camera(camDeg.azDeg, camDeg.elDeg);
   const faced = facedPath(scene);
   const face = faced.g.state === "ok" ? st.face : 0;
-  const view = zoomView(st.zoom);
+  // Frame of reference (task 0033): the Sun frame turns the camera round the Earth's axis.
+  const frameW = sunFrameWeight(st.frame, st.zoom);
+  const view = framedView(zoomView(st.zoom), frameW);
   const layers = zoomLayers(st.zoom);
   const R = Math.min(w, h) * 0.4;
   const K = R / view.viewRadius;
-  const ox = dot(view.target, cam.r);
-  const oy = dot(view.target, cam.u);
+  const { cam, ox, oy } = framedCamera(
+    userCam,
+    view.target,
+    earthAxis(st.latDeg),
+    sunFrameTurnDeg(frameW, st.hourAngleDeg),
+  );
   const cx = w / 2;
   const cy = h * 0.53;
   const P = (v: Vec3): Pt => [cx + K * (dot(v, cam.r) - ox), cy - K * (dot(v, cam.u) - oy)];
@@ -105,6 +119,10 @@ export function drawSky(
     layers.earth,
     layers.earthLabels,
   );
+  // Sun frame (task 0033): your place turns to the far side of the Earth –
+  // then the globe hides your sky where they overlap on screen.
+  ctx.save();
+  if (frameW > 0 && layers.earth > 0 && behindEarth(cam)) clipOutsideGlobe(ctx, P, K, w, h);
   if (layers.bubble > 0) {
     // Outline of the (enlarged) celestial sphere around the observer
     const o = P([0, 0, 0]);
@@ -259,6 +277,7 @@ export function drawSky(
   }
   sunDot(marks, 0, st.hourAngleDeg, c.cyan);
   sunDot(marks, d, st.hourAngleDeg, c.rose);
+  ctx.restore();
 
   earthLabels();
   if (layers.skyLabels > 0) {
