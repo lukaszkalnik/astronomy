@@ -30,6 +30,13 @@ test.describe("@visual sunset", () => {
     await expect(page.locator("#sky")).toHaveScreenshot("sky-midnight-sun.png");
   });
 
+  test("sky: Earth in space (zoomed out, task 0031)", async ({ page }) => {
+    await open(page);
+    await page.locator("#zoom").fill("0");
+    await page.clock.runFor(100);
+    await expect(page.locator("#sky")).toHaveScreenshot("sky-earth.png");
+  });
+
   const SEASONS = [
     ["Frühlingspunkt", "spring"],
     ["Sommersonnenwende", "summer"],

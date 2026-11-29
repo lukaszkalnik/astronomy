@@ -129,11 +129,12 @@ export function drawAngleInset(
     ctx.lineTo(end[0], end[1]);
     ctx.stroke();
     ctx.lineWidth = 1;
-    ctx.globalAlpha = 0.75;
+    const alpha = ctx.globalAlpha; // < 1 while the figure zooms (task 0031)
+    ctx.globalAlpha = alpha * 0.75;
     ctx.beginPath();
     ctx.arc(vx, vy, ray.rad, -ray.a, 0);
     ctx.stroke();
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = alpha;
   }
 
   // Values: next to their arc, clear of every line and of each other (task 0024).

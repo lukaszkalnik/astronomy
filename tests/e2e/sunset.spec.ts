@@ -101,8 +101,47 @@ test("play/pause toggles the animation", async ({ page }) => {
   await expect(clock).not.toHaveText(paused ?? "");
 });
 
+test("zoom: slider and buttons fly between the Earth and the sky (task 0031)", async ({ page }) => {
+  const problems = trackProblems(page);
+  await pauseClock(page);
+  await page.goto("de/sunset.html");
+  await page.locator("#play").click(); // stop the suns, so only the zoom changes the sky
+  await page.clock.runFor(100);
+  const zoom = page.locator("#zoom");
+  await expect(zoom).toHaveValue("100");
+  const sky = await canvasData(page, "#sky");
+
+  await zoom.fill("0");
+  expect(await canvasData(page, "#sky")).not.toBe(sky);
+  const earth = await canvasData(page, "#sky");
+
+  // "Dein Himmel" flies back step by step; the slider follows.
+  await page.getByRole("button", { name: "Dein Himmel" }).click();
+  await page.clock.runFor(300);
+  const mid = Number(await zoom.inputValue());
+  expect(mid).toBeGreaterThan(0);
+  expect(mid).toBeLessThan(100);
+  await page.clock.runFor(4000);
+  await expect(zoom).toHaveValue("100");
+  expect(await canvasData(page, "#sky")).toBe(sky);
+
+  await page.getByRole("button", { name: "Erde im All" }).click();
+  await page.clock.runFor(4000);
+  await expect(zoom).toHaveValue("0");
+  expect(await canvasData(page, "#sky")).toBe(earth);
+  await expect(page.locator("#sky")).toHaveAttribute("aria-label", /Erde im All/);
+  expectNoProblems(problems);
+});
+
 test.describe("with prefers-reduced-motion", () => {
   test.use({ reducedMotion: "reduce" });
+
+  test("zoom buttons jump without animation", async ({ page }) => {
+    await pauseClock(page);
+    await page.goto("de/sunset.html");
+    await page.getByRole("button", { name: "Erde im All" }).click();
+    await expect(page.locator("#zoom")).toHaveValue("0");
+  });
 
   test("nothing autoplays", async ({ page }) => {
     await pauseClock(page);

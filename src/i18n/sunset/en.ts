@@ -92,4 +92,19 @@ export default {
   earthFigPolarCircleSouth: "Antarctic Circle 66.56° S",
   earthFigCaption:
     "The Earth around 21 June, seen from the side; the right half is in night. Because the axis is tilted by ε, the Sun stands directly overhead at noon on the Tropic of Cancer, and around 21 December on the Tropic of Capricorn. That is why the tropics lie at 23.44° latitude. North of the Arctic Circle (66.56° = 90° − 23.44°) the Sun does not set at all on this day.",
+
+  // Zoom from the Earth in space (task 0031)
+  skyAria:
+    "Celestial sphere around you, the observer, with the Sun’s daily paths. Drag to turn the view; the zoom slider below zooms out to the whole Earth in space.",
+  zoomLabel: "Zoom",
+  zoomEarth: "Earth in space",
+  zoomSky: "Your sky",
+  earthAxis: "EARTH’S AXIS",
+  earthEquator: "EQUATOR",
+  earthYou: "YOU",
+  earthNight: "NIGHT",
+  earthSunlight: "SUNLIGHT",
+  earthScaleNote: "CELESTIAL SPHERE NOT TO SCALE",
+  zoomCaption:
+    "Zoomed out (“Earth in space”): the small sphere sits on the Earth where you stand (mark “YOU”, at latitude φ). Your horizon is the plane that touches the Earth at that point. The celestial axis is parallel to the Earth’s axis, and the celestial equator parallel to the plane of the Earth’s equator – that is why the celestial axis stands exactly φ above your horizon. Light and shadow are those of the selected day. The picture turns with the Earth, so here the sunlight moves round the Earth: as soon as your place reaches the night side, the Sun sets for you. The celestial sphere is drawn far too small – in reality it is infinitely far away and the same for every place on Earth.",
 } satisfies SunsetCatalog;

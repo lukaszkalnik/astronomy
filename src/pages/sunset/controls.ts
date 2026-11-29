@@ -8,6 +8,14 @@ import { sceneOf } from "./scene";
 import { CAM_EL_MAX_DEG, CAM_EL_MIN_DEG, type SunsetState } from "./state";
 import type { Theme } from "./theme";
 
+/** The zoom slider runs 0…ZOOM_SLIDER_MAX (integer steps). */
+export const ZOOM_SLIDER_MAX = 100;
+
+/** Move the zoom slider to the state's zoom. */
+export function showZoom(el: Elements, st: SunsetState): void {
+  el.zoom.value = String(Math.round(st.zoom * ZOOM_SLIDER_MAX));
+}
+
 function showPlaying(play: HTMLButtonElement, playing: boolean, tx: Text): void {
   play.textContent = tx.t(playing ? "pause" : "play");
   play.setAttribute("aria-pressed", String(playing));
@@ -49,6 +57,26 @@ export function wireControls(
   el.again.addEventListener("click", () => {
     st.raceMin = 0;
   });
+
+  // Zoom between the Earth in space and the observer's sky (task 0031)
+  const redrawSky = (): void => drawSky(el.sky, st, sceneOf(st), c, tx);
+  el.zoom.addEventListener("input", () => {
+    st.zoom = Number(el.zoom.value) / ZOOM_SLIDER_MAX;
+    st.zoomTarget = null;
+    redrawSky();
+  });
+  const flyTo = (target: number): void => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      st.zoom = target;
+      st.zoomTarget = null;
+      showZoom(el, st);
+      redrawSky();
+    } else {
+      st.zoomTarget = target; // the animation loop flies there
+    }
+  };
+  el.zoomEarth.addEventListener("click", () => flyTo(0));
+  el.zoomSky.addEventListener("click", () => flyTo(1));
 
   // Rotate the celestial sphere
   let drag: { x: number; y: number; azDeg: number; elDeg: number } | null = null;

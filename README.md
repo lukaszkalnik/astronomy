@@ -16,7 +16,7 @@ Sprachen: Deutsch, Englisch, Französisch, Polnisch – unter `/de/`, `/en/`, `/
 
 ## Sonnenuntergang
 
-`/{lang}/sunset.html` zeigt, warum der Sonnenuntergang je nach Jahreszeit und Breitengrad unterschiedlich lange dauert: Erdbahn (ziehbar), drehbare Himmelskugel mit Winkellupe für den Schnittwinkel γ und ein Horizontblick, in dem zwei Sonnen gleichzeitig untergehen. Code unter `src/pages/sunset/` (Canvas-Zeichnungen, Animation, Bedienung) und `src/lib/astro/` (`solarDeclinationDeg()`, `sunsetGeometry()`: Schnittwinkel, Höhenrate und Dauer des Untergangs, rein geometrisch ohne Refraktion).
+`/{lang}/sunset.html` zeigt, warum der Sonnenuntergang je nach Jahreszeit und Breitengrad unterschiedlich lange dauert: Erdbahn (ziehbar), drehbare Himmelskugel mit Winkellupe für den Schnittwinkel γ (mit Zoom von der ganzen Erde im All bis zum Himmel des Beobachters) und ein Horizontblick, in dem zwei Sonnen gleichzeitig untergehen. Code unter `src/pages/sunset/` (Canvas-Zeichnungen, Animation, Bedienung) und `src/lib/astro/` (`solarDeclinationDeg()`, `sunsetGeometry()`: Schnittwinkel, Höhenrate und Dauer des Untergangs, rein geometrisch ohne Refraktion).
 
 ## Development
 

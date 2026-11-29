@@ -14,6 +14,10 @@ export interface SunsetState {
   playing: boolean;
   /** Elapsed minutes of the sunset race in the horizon view. */
   raceMin: number;
+  /** Zoom of the sky figure: 0 = Earth in space, 1 = the observer's sky (task 0031). */
+  zoom: number;
+  /** Zoom the figure is flying to, or null when it is not flying. */
+  zoomTarget: number | null;
 }
 
 /** Camera elevation limits for dragging the sphere, degrees. */
@@ -29,5 +33,7 @@ export function createState(reducedMotion: boolean): SunsetState {
     hourAngleDeg: 40,
     playing: !reducedMotion,
     raceMin: 0,
+    zoom: 1,
+    zoomTarget: null,
   };
 }

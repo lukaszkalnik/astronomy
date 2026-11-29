@@ -156,6 +156,43 @@ canvas {
   cursor: grabbing;
 }
 
+/* ---------- sky zoom (task 0031) ---------- */
+.zoom {
+  padding: 12px 18px 4px;
+  border-top: 1px solid var(--line);
+}
+.zoom-lbl {
+  display: block;
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.zoom-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.zoom-row input {
+  flex: 1 1 auto;
+  min-width: 60px;
+}
+.zoom-row .chip {
+  flex: 0 0 auto;
+}
+@media (max-width: 520px) {
+  .zoom-row {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .zoom-row input {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
+
 /* ---------- controls ---------- */
 .ctl {
   margin-bottom: 22px;
@@ -418,6 +455,10 @@ input[type="range"]:focus-visible {
   border-top: 1px solid var(--line);
   font-size: 13px;
   color: var(--text-muted);
+}
+.panel-cap + .panel-cap {
+  border-top: none;
+  padding-top: 0;
 }
 .earth-fig {
   margin: 14px 0 18px;

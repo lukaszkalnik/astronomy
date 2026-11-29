@@ -39,9 +39,18 @@
             <span class="hint" data-i18n="sunset.sphereHint"></span>
           </div>
           <div class="panel-bd flush">
-            <canvas id="sky"></canvas>
+            <canvas id="sky" role="img" data-i18n-aria-label="sunset.skyAria"></canvas>
+          </div>
+          <div class="zoom">
+            <label class="zoom-lbl" for="zoom" data-i18n="sunset.zoomLabel"></label>
+            <div class="zoom-row">
+              <button class="chip" id="zoomEarth" data-i18n="sunset.zoomEarth"></button>
+              <input type="range" id="zoom" min="0" max="100" step="1" value="100" />
+              <button class="chip" id="zoomSky" data-i18n="sunset.zoomSky"></button>
+            </div>
           </div>
           <p class="panel-cap" data-i18n="sunset.sphereCaption"></p>
+          <p class="panel-cap" data-i18n="sunset.zoomCaption"></p>
         </section>
 
         <!-- CONTROLS -->

@@ -1,15 +1,6 @@
 /** Figure 1: the celestial sphere with both daily paths, seen from a draggable camera. */
 
-import {
-  dot,
-  normalize,
-  RAD_PER_DEG,
-  scale,
-  sunPathTangent,
-  sunVector,
-  type SunsetGeometry,
-  type Vec3,
-} from "../../../lib/astro";
+import { dot, RAD_PER_DEG, scale, sunVector, type Vec3 } from "../../../lib/astro";
 import { FULL_CIRCLE, fitCanvas, setMonoFont } from "../../../lib/canvas";
 import type { Text } from "../i18n";
 import type { Scene } from "../scene";
@@ -26,6 +17,9 @@ import {
   type PlacedLabel,
 } from "./skyLabels";
 import { camera, eachSegment, visibleRuns } from "./skyGeometry";
+import { drawEarth } from "./skyEarth";
+import { angleArc, sunDot } from "./skyMarks";
+import { zoomCamera, zoomLayers, zoomView } from "../zoomGeometry";
 
 type Pt = readonly [number, number];
 
@@ -57,11 +51,18 @@ export function drawSky(
   ctx.fillStyle = c.ink2;
   ctx.fillRect(0, 0, w, h);
 
-  const cam = camera(st.camAzDeg, st.camElDeg);
+  // Zoom (task 0031): at st.zoom = 1 the view is radius 1 around the observer.
+  const camDeg = zoomCamera(st.camAzDeg, st.camElDeg, st.zoom);
+  const cam = camera(camDeg.azDeg, camDeg.elDeg);
+  const view = zoomView(st.zoom);
+  const layers = zoomLayers(st.zoom);
   const R = Math.min(w, h) * 0.4;
+  const K = R / view.viewRadius;
+  const ox = dot(view.target, cam.r);
+  const oy = dot(view.target, cam.u);
   const cx = w / 2;
   const cy = h * 0.53;
-  const P = (v: Vec3): Pt => [cx + R * dot(v, cam.r), cy - R * dot(v, cam.u)];
+  const P = (v: Vec3): Pt => [cx + K * (dot(v, cam.r) - ox), cy - K * (dot(v, cam.u) - oy)];
   const depth = (v: Vec3): number => dot(v, cam.f);
   const line = (p1: Pt, p2: Pt): void => {
     ctx.beginPath();
@@ -85,6 +86,27 @@ export function drawSky(
   }
   ctx.restore();
 
+  const v = { P, K, cam, w, h };
+  const earthLabels = drawEarth(
+    ctx,
+    v,
+    scene,
+    st.hourAngleDeg,
+    c,
+    tx,
+    layers.earth,
+    layers.earthLabels,
+  );
+  if (layers.bubble > 0) {
+    // Outline of the (enlarged) celestial sphere around the observer
+    const o = P([0, 0, 0]);
+    ctx.strokeStyle = c.alpha(c.ivory, 0.35 * layers.bubble);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(o[0], o[1], K, 0, FULL_CIRCLE);
+    ctx.stroke();
+  }
+
   /** Sample a daily path and draw its part below the horizon dashed. */
   function track(dd: number, col: string): Vec3[] {
     const pts: Vec3[] = [];
@@ -93,7 +115,7 @@ export function drawSky(
     eachSegment(pts, (a, b) => {
       if (!(a[2] < 0 && b[2] < 0)) return;
       ctx.strokeStyle = col;
-      ctx.globalAlpha = 0.22;
+      ctx.globalAlpha = 0.22 * layers.belowHorizon;
       ctx.setLineDash([3, 4]);
       line(P(a), P(b));
     });
@@ -166,7 +188,9 @@ export function drawSky(
     const text = tx.t(key);
     taken.push(middleTextRect(p[0], p[1], ctx.measureText(text).width, COMPASS_PX));
     ctx.fillStyle = key === "compassW" ? c.brass : c.dim;
+    ctx.globalAlpha = layers.compass;
     ctx.fillText(text, p[0], p[1]);
+    ctx.globalAlpha = 1;
   }
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
@@ -175,7 +199,9 @@ export function drawSky(
     if (!l) return;
     taken.push(l.rect);
     ctx.fillStyle = col;
+    ctx.globalAlpha = layers.skyLabels;
     ctx.fillText(l.text, l.rect.x, baseline(l));
+    ctx.globalAlpha = 1;
   };
   drawLabel(placeAxisLabel(ctx, tx.t("skyAxis"), [a2, a1], w * 0.45, obstacles()), c.brass);
 
@@ -216,72 +242,18 @@ export function drawSky(
     );
   }
 
-  /** Mark the setting point and the (projected) angle between path and horizon. */
-  function angleArc(dd: number, g: SunsetGeometry, col: string): void {
-    if (g.state !== "ok") return;
-    const H0 = g.hourAngleSetDeg;
-    const p0 = sunVector(phi, dd, H0);
-    const t = sunPathTangent(phi, dd, H0);
-    // Horizon tangent in the same direction of travel
-    let hgt = normalize([-p0[1], p0[0], 0]);
-    if (dot(hgt, t) < 0) hgt = [-hgt[0], -hgt[1], 0];
-    // Arc from the horizon to the path
-    const rr = 0.2;
-    const steps = 18;
-    ctx.strokeStyle = col;
-    ctx.lineWidth = 1.2;
-    ctx.globalAlpha = 0.9;
-    ctx.beginPath();
-    for (let i = 0; i <= steps; i++) {
-      const f = i / steps;
-      const v = normalize([
-        hgt[0] + (t[0] - hgt[0]) * f,
-        hgt[1] + (t[1] - hgt[1]) * f,
-        hgt[2] + (t[2] - hgt[2]) * f,
-      ]);
-      const q = P([p0[0] + v[0] * rr, p0[1] + v[1] * rr, p0[2] + v[2] * rr]);
-      if (i) ctx.lineTo(q[0], q[1]);
-      else ctx.moveTo(q[0], q[1]);
-    }
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    const sp = P(p0);
-    ctx.fillStyle = col;
-    ctx.beginPath();
-    ctx.arc(sp[0], sp[1], 2.6, 0, FULL_CIRCLE);
-    ctx.fill();
-  }
-  angleArc(0, scene.eq, c.cyan);
-  if (scene.showSel) angleArc(d, scene.sel, c.rose);
+  const marks = { ctx, P, phi, c };
+  angleArc(marks, 0, scene.eq, c.cyan);
+  if (scene.showSel) angleArc(marks, d, scene.sel, c.rose);
+  sunDot(marks, 0, st.hourAngleDeg, c.cyan);
+  sunDot(marks, d, st.hourAngleDeg, c.rose);
 
-  /** One of the two moving suns; faded while below the horizon. */
-  function sunDot(dd: number, col: string): void {
-    const v = sunVector(phi, dd, st.hourAngleDeg);
-    const p = P(v);
-    const up = v[2] >= 0;
-    ctx.globalAlpha = up ? 1 : 0.28;
-    if (up) {
-      const gr = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 13);
-      gr.addColorStop(0, c.alpha(c.sun, 0.55));
-      gr.addColorStop(1, c.alpha(c.sun, 0));
-      ctx.fillStyle = gr;
-      ctx.beginPath();
-      ctx.arc(p[0], p[1], 13, 0, FULL_CIRCLE);
-      ctx.fill();
-    }
-    ctx.fillStyle = up ? c.sun : col;
-    ctx.beginPath();
-    ctx.arc(p[0], p[1], 4.2, 0, FULL_CIRCLE);
-    ctx.fill();
-    ctx.strokeStyle = col;
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
+  earthLabels();
+  if (layers.skyLabels > 0) {
+    ctx.globalAlpha = layers.skyLabels;
+    drawAngleInset(ctx, inset, scene, c, tx);
     ctx.globalAlpha = 1;
   }
-  sunDot(0, c.cyan);
-  sunDot(d, c.rose);
-
-  drawAngleInset(ctx, inset, scene, c, tx);
 
   // Caption inside the figure
   setMonoFont(ctx, CAPTION_PX, 400);

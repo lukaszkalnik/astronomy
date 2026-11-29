@@ -105,4 +105,19 @@ export default {
   earthFigPolarCircleSouth: "Polarkreis 66,56° S",
   earthFigCaption:
     "Die Erde um den 21. Juni, von der Seite gesehen; rechts ist Nacht. Weil die Achse um ε geneigt ist, steht die Sonne mittags senkrecht über dem nördlichen Wendekreis, um den 21. Dezember über dem südlichen. Die Wendekreise liegen deshalb bei 23,44° Breite. Nördlich des Polarkreises (66,56° = 90° − 23,44°) geht die Sonne an diesem Tag gar nicht unter.",
+
+  // Zoom from the Earth in space (task 0031)
+  skyAria:
+    "Himmelskugel um dich als Beobachter mit den Tagesbahnen der Sonne. Ziehen dreht die Ansicht; der Zoom-Regler darunter zoomt hinaus bis zur ganzen Erde im All.",
+  zoomLabel: "Zoom",
+  zoomEarth: "Erde im All",
+  zoomSky: "Dein Himmel",
+  earthAxis: "ERDACHSE",
+  earthEquator: "ÄQUATOR",
+  earthYou: "DU",
+  earthNight: "NACHT",
+  earthSunlight: "SONNENLICHT",
+  earthScaleNote: "HIMMELSKUGEL NICHT MASSSTÄBLICH",
+  zoomCaption:
+    "Herausgezoomt („Erde im All“): Die kleine Kugel sitzt dort auf der Erde, wo du stehst (Marke „DU“, auf der Breite φ). Dein Horizont ist die Ebene, die die Erde an diesem Punkt berührt. Die Himmelsachse ist parallel zur Erdachse, der Himmelsäquator parallel zur Ebene des Erdäquators – deshalb steht die Himmelsachse bei dir genau um φ über dem Horizont. Licht und Schatten gehören zum gewählten Tag. Das Bild dreht sich mit der Erde mit, darum wandert hier das Sonnenlicht um die Erde: Sobald dein Ort auf die Nachtseite kommt, geht für dich die Sonne unter. Die Himmelskugel ist viel zu klein gezeichnet – in Wirklichkeit ist sie unendlich weit weg und für alle Orte der Erde dieselbe.",
 };

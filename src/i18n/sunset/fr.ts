@@ -93,4 +93,19 @@ export default {
   earthFigPolarCircleSouth: "Cercle antarctique 66,56° S",
   earthFigCaption:
     "La Terre vers le 21 juin, vue de côté ; la moitié droite est dans la nuit. Comme l’axe est incliné de ε, le Soleil passe à midi juste à la verticale du tropique du Cancer, et vers le 21 décembre à la verticale du tropique du Capricorne. C’est pourquoi les tropiques se trouvent à 23,44° de latitude. Au nord du cercle arctique (66,56° = 90° − 23,44°), le Soleil ne se couche pas du tout ce jour-là.",
+
+  // Zoom from the Earth in space (task 0031)
+  skyAria:
+    "Sphère céleste autour de vous, l’observateur, avec les courses diurnes du Soleil. Glissez pour tourner la vue ; le curseur de zoom en dessous recule jusqu’à la Terre entière dans l’espace.",
+  zoomLabel: "Zoom",
+  zoomEarth: "La Terre dans l’espace",
+  zoomSky: "Votre ciel",
+  earthAxis: "AXE DE LA TERRE",
+  earthEquator: "ÉQUATEUR",
+  earthYou: "VOUS",
+  earthNight: "NUIT",
+  earthSunlight: "LUMIÈRE DU SOLEIL",
+  earthScaleNote: "SPHÈRE CÉLESTE PAS À L’ÉCHELLE",
+  zoomCaption:
+    "En reculant (« La Terre dans l’espace ») : la petite sphère est posée sur la Terre là où vous vous trouvez (repère « VOUS », à la latitude φ). Votre horizon est le plan qui touche la Terre en ce point. L’axe du monde est parallèle à l’axe de la Terre, et l’équateur céleste parallèle au plan de l’équateur terrestre – c’est pourquoi l’axe du monde s’élève exactement de φ au-dessus de votre horizon. La lumière et l’ombre sont celles du jour choisi. L’image tourne avec la Terre ; ici, c’est donc la lumière du Soleil qui fait le tour de la Terre : dès que votre lieu passe du côté de la nuit, le Soleil se couche pour vous. La sphère céleste est dessinée bien trop petite – en réalité, elle est infiniment lointaine et la même pour tous les lieux de la Terre.",
 } satisfies SunsetCatalog;
