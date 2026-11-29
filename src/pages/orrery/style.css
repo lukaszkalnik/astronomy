@@ -3,7 +3,8 @@
  * LOOK: the moon path page's night sky (shared token defaults: night blue,
  *   moon silver, sun coral; Outfit for titles, Inter for text), so the 3D
  *   model reads as the same night sky seen from further away.
- * LAYOUT: title, one large full-width 3D figure, its controls below, then text.
+ * LAYOUT: title, one large full-width 3D figure (scale badge on top), its
+ *   readout and time controls below, a legend of the lines, then text.
  * The 3D scene reads its colours from the custom properties below
  * (render/theme.ts); no colour is written in TS.
  */
@@ -13,11 +14,14 @@
 @import "../../styles/fonts/inter.css";
 
 :root {
-  /* 3D scene (task 0025: test sphere) */
+  /* 3D scene (task 0027). Lines need AA contrast (≥ 3:1) against --scene-bg. */
   --scene-bg: #060b16;
-  --sphere: #3f6fb5;
-  --sphere-grid: #b9cdef;
-  --sphere-axis: #ffd27a;
+  --scene-sun: #ffd9a0;
+  --scene-sun-glow: #ffb15c;
+  --scene-moon: #c9ccd3;
+  --scene-earth-axis: #ffd27a;
+  --scene-earth-orbit: #7fa8e8;
+  --scene-moon-orbit: #c7cede;
 }
 * {
   min-width: 0;
@@ -92,11 +96,113 @@ p {
   max-width: none;
   color: var(--text);
 }
-.fig-controls {
+.scale-badge {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  margin: 0;
+  max-width: calc(100% - 2 * var(--space-2));
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgb(6 11 22 / 0.78);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.35;
+  pointer-events: none;
+}
+.scale-badge:empty {
+  display: none;
+}
+
+/* ---------- readout ---------- */
+.readout {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
+  gap: var(--space-2) var(--space-6);
+  margin: var(--space-3) 0 0;
+}
+.readout dt {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.readout dd {
+  margin: 0;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- time controls ---------- */
+.time-controls {
+  margin-top: var(--space-4);
+}
+.time-controls .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  /* Each field gets its own row on phones, so long option names are not cut. */
+  flex: 1 1 220px;
+  max-width: 280px;
+}
+.field label {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+.field select,
+.field input {
+  min-height: var(--tap);
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px;
+}
+.hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* ---------- legend ---------- */
+.legend-heading {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: 17px;
+  font-weight: 600;
+}
+.legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 68ch;
+}
+.legend li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0.3em 0;
+}
+.swatch {
+  flex: 0 0 32px;
+  height: 0;
+  transform: translateY(-0.3em);
+  border-top: 2px solid;
+}
+.swatch-earth-orbit {
+  border-top-color: var(--scene-earth-orbit);
+}
+.swatch-moon-orbit {
+  border-top-style: dashed;
+  border-top-color: var(--scene-moon-orbit);
+}
+.swatch-axis {
+  border-top-color: var(--scene-earth-axis);
 }
 .chip {
   display: inline-flex;

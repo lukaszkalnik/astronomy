@@ -37,17 +37,63 @@
         <div class="wrap">
           <h2 class="visually-hidden" id="figureHeading" data-i18n="orrery.figureHeading"></h2>
           <div class="fig" id="sceneFig">
-            <canvas id="scene" role="img" data-i18n-aria-label="orrery.sceneAriaSpinning"></canvas>
+            <canvas id="scene" role="img" data-i18n-aria-label="orrery.figureHeading"></canvas>
+            <p class="scale-badge" id="scaleBadge"></p>
             <p class="no-webgl" id="noWebgl" hidden data-i18n="orrery.noWebgl"></p>
           </div>
-          <div class="fig-controls">
-            <button
-              class="chip"
-              id="spin"
-              aria-pressed="true"
-              data-i18n="orrery.spinPause"
-            ></button>
+          <dl class="readout" id="readout">
+            <div>
+              <dt data-i18n="orrery.readoutWhen"></dt>
+              <dd id="whenTxt"></dd>
+            </div>
+            <div>
+              <dt data-i18n="orrery.readoutPhase"></dt>
+              <dd id="phaseTxt"></dd>
+            </div>
+          </dl>
+          <div class="time-controls" id="timeControls" role="group" aria-labelledby="timeHeading">
+            <h3 class="visually-hidden" id="timeHeading" data-i18n="orrery.timeHeading"></h3>
+            <div class="row">
+              <button class="chip" id="play" data-i18n="orrery.pause"></button>
+              <button class="chip" id="now" data-i18n="orrery.now"></button>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="speed" data-i18n="orrery.speedLabel"></label>
+                <select id="speed">
+                  <option value="realTime" data-i18n="orrery.speedRealTime"></option>
+                  <option value="hour" data-i18n="orrery.speedHour"></option>
+                  <option value="day" data-i18n="orrery.speedDay"></option>
+                  <option value="week" data-i18n="orrery.speedWeek"></option>
+                  <option value="month" data-i18n="orrery.speedMonth"></option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="date" data-i18n="orrery.dateLabel"></label>
+                <input type="date" id="date" min="1900-01-01" max="2100-12-31" required />
+              </div>
+              <div class="field">
+                <label for="time" data-i18n="orrery.timeLabel"></label>
+                <input type="time" id="time" required />
+              </div>
+            </div>
+            <p class="hint" data-i18n="orrery.timeZoneHint"></p>
           </div>
+          <h3 class="legend-heading" data-i18n="orrery.legendHeading"></h3>
+          <ul class="legend">
+            <li>
+              <span class="swatch swatch-earth-orbit" aria-hidden="true"></span
+              ><span data-i18n="orrery.legendEarthOrbit"></span>
+            </li>
+            <li>
+              <span class="swatch swatch-moon-orbit" aria-hidden="true"></span
+              ><span data-i18n="orrery.legendMoonOrbit"></span>
+            </li>
+            <li>
+              <span class="swatch swatch-axis" aria-hidden="true"></span
+              ><span data-i18n="orrery.legendAxis"></span>
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -56,9 +102,9 @@
           <h2 data-i18n="orrery.statusHeading"></h2>
           <p data-i18n="orrery.statusText"></p>
           <ul class="list">
-            <li data-i18n="orrery.statusSpace"></li>
             <li data-i18n="orrery.statusCamera"></li>
             <li data-i18n="orrery.statusSurface"></li>
+            <li data-i18n="orrery.statusExplain"></li>
           </ul>
         </div>
       </section>

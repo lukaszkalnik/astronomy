@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectNoHorizontalScrollAt360, expectNoProblems, trackProblems } from "./helpers";
 
 /**
- * 3D model page (task 0025: scaffold with a test sphere). A WebGL canvas
+ * 3D model page (tasks 0025, 0027: space view and time controls). A WebGL canvas
  * reads back blank through toDataURL (no preserved drawing buffer), so these
  * checks look at screenshots of the canvas instead.
  */
@@ -53,51 +53,123 @@ async function colourCount(page: Page): Promise<number> {
   }, png);
 }
 
-test("loads without errors and draws the 3D scene", async ({ page }) => {
+/** Wait until the Earth's map has loaded and the scene is drawn with it. */
+async function ready(page: Page): Promise<void> {
+  await expect(page.locator("#sceneFig")).toHaveAttribute("data-ready", "true");
+}
+
+test("loads without errors and draws the space view", async ({ page }) => {
   const problems = trackProblems(page);
   await pauseClock(page);
   await page.goto("de/orrery.html");
   await page.clock.runFor(200);
+  await ready(page);
   await expect(page.locator("h1")).toHaveText("Sonne, Erde, Mond in 3D");
   await expect(page.locator("#scene")).toBeVisible();
   await expect(page.locator("#noWebgl")).toBeHidden();
-  // A blank canvas has one colour; the lit sphere with its grid has many.
-  await expect.poll(() => colourCount(page)).toBeGreaterThan(20);
+  await expect(page.locator("#scaleBadge")).toHaveText(
+    "Nicht maßstabsgetreu – vergrößert: Sonne ×25, Erde und Mond ×1.500, Abstand Erde–Mond ×90",
+  );
+  // Sun, glow, textured Earth, Moon and orbits: many colours.
+  await expect.poll(() => colourCount(page)).toBeGreaterThan(40);
   expectNoProblems(problems);
 });
 
-test("the sphere turns while playing and stops when paused", async ({ page }) => {
+test("time runs one day per second and stops when paused", async ({ page }) => {
   await pauseClock(page);
   await page.goto("de/orrery.html");
   await page.clock.runFor(200);
-  const spin = page.locator("#spin");
-  await expect(spin).toHaveText("Drehung anhalten");
-  await expect(spin).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("#scene")).toHaveAttribute("aria-label", /dreht\.$/);
+  await ready(page);
+  const play = page.locator("#play");
+  const when = page.locator("#whenTxt");
+  await expect(play).toHaveText("Zeit anhalten");
+  await expect(page.locator("#speed")).toHaveValue("day");
+  await expect(page.locator("#scene")).toHaveAttribute("aria-label", /Die Zeit läuft\.$/);
+  await expect(when).toContainText("21. Juni 2026");
 
   const a = await sceneShot(page);
   await page.clock.runFor(1000);
-  const b = await sceneShot(page);
-  expect(a).not.toBe(b);
+  await expect(when).toContainText("22. Juni 2026");
+  // Five more days: the Moon moves on by about 65° – a clearly different picture.
+  await page.clock.runFor(5000);
+  await expect.poll(() => sceneShot(page)).not.toBe(a);
 
-  await spin.click();
-  await expect(spin).toHaveText("Drehung fortsetzen");
-  await expect(spin).toHaveAttribute("aria-pressed", "false");
+  await play.click();
+  await expect(play).toHaveText("Zeit laufen lassen");
   await expect(page.locator("#scene")).toHaveAttribute("aria-label", /angehalten\.$/);
+  const shown = await when.textContent();
   await page.clock.runFor(100);
   const c = await sceneShot(page);
   await page.clock.runFor(1000);
-  const d = await sceneShot(page);
-  expect(c).toBe(d);
+  expect(await sceneShot(page)).toBe(c);
+  await expect(when).toHaveText(shown ?? "");
+  // Pausing keeps the moment in the link.
+  await expect.poll(() => new URL(page.url()).searchParams.get("d")).toMatch(/^2026-06-2\dT/);
+});
+
+test.describe("paused at a linked moment", () => {
+  // Reduced motion: time starts paused, so the shown moment is exactly the link's.
+  test.use({ reducedMotion: "reduce" });
+
+  test("speed, date, time and 'now' change the scene", async ({ page }) => {
+    await pauseClock(page);
+    await page.goto("de/orrery.html?d=2026-03-03T12:00Z");
+    await ready(page);
+    const when = page.locator("#whenTxt");
+    const phase = page.locator("#phaseTxt");
+    await expect(when).toHaveText("Dienstag, 3. März 2026, 13:00");
+    // 3 March 2026: full moon (USNO: 3 March 2026, 11:38 UTC, a total lunar eclipse).
+    await expect(phase).toHaveText("Vollmond");
+
+    // Date and time inputs (device time, Europe/Berlin in the tests).
+    const before = await sceneShot(page);
+    await page.locator("#date").fill("2026-03-19");
+    await page.locator("#time").fill("02:23");
+    await expect(when).toHaveText("Donnerstag, 19. März 2026, 02:23");
+    // 19 March 2026, 01:23 UTC: new moon (USNO).
+    await expect(phase).toHaveText("Neumond");
+    expect(await sceneShot(page)).not.toBe(before);
+    // The address bar is written by a throttled timer (paused clock: run it).
+    await page.clock.runFor(500);
+    await expect.poll(() => new URL(page.url()).searchParams.get("d")).toBe("2026-03-19T01:23Z");
+
+    // A week per second.
+    await page.locator("#speed").selectOption("week");
+    await page.locator("#play").click();
+    await page.clock.runFor(1000);
+    await page.locator("#play").click();
+    // About a week later (the first frame after resuming is a zero step).
+    await expect(when).toContainText(/2[56]\. März 2026/);
+
+    // "Now" goes back to the (fake) clock's time.
+    await page.locator("#now").click();
+    await expect(when).toContainText("21. Juni 2026");
+  });
+
+  test("new and full moon: the Moon between the Earth and the Sun / behind the Earth", async ({
+    page,
+  }) => {
+    // The scene differs between the two phases (the geometry itself is unit-tested in scene.test.ts).
+    await pauseClock(page);
+    await page.goto("de/orrery.html?d=2026-03-19T01:23Z");
+    await ready(page);
+    await expect(page.locator("#phaseTxt")).toHaveText("Neumond");
+    const newMoon = await sceneShot(page);
+    await page.goto("de/orrery.html?d=2026-03-03T11:38Z");
+    await ready(page);
+    await expect(page.locator("#phaseTxt")).toHaveText("Vollmond");
+    expect(await sceneShot(page)).not.toBe(newMoon);
+  });
 });
 
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("starts paused (no autoplay)", async ({ page }) => {
+  test("starts paused (no autoplay) and adds nothing to the address bar", async ({ page }) => {
     await page.goto("de/orrery.html");
-    await expect(page.locator("#spin")).toHaveText("Drehung fortsetzen");
-    await expect(page.locator("#spin")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("#play")).toHaveText("Zeit laufen lassen");
+    await ready(page);
+    expect(new URL(page.url()).search).toBe("");
   });
 });
 
@@ -124,7 +196,7 @@ test("without WebGL the page explains why instead of showing an empty figure", a
   await expect(page.locator("#noWebgl")).toBeVisible();
   await expect(page.locator("#noWebgl")).toContainText("WebGL");
   await expect(page.locator("#scene")).toBeHidden();
-  await expect(page.locator("#spin")).toBeHidden();
+  await expect(page.locator("#timeControls")).toBeHidden();
   expectNoProblems(problems);
 });
 

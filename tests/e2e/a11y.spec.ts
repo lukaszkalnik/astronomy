@@ -37,7 +37,7 @@ for (const lang of LANGS) {
 
   test(`${lang}/orrery.html has no axe violations`, async ({ page }) => {
     await page.goto(`${lang}/orrery.html`);
-    await expect(page.locator("#spin")).not.toBeEmpty();
+    await expect(page.locator("#play")).not.toBeEmpty();
     await page.evaluate(() => document.fonts.ready);
     await expectNoAxeViolations(page);
   });

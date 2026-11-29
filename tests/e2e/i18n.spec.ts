@@ -6,7 +6,7 @@ const LANGS = ["de", "en", "fr", "pl"] as const;
 const PAGES = [
   { path: "", ready: "#sky *", filled: "#when" },
   { path: "sunset.html", ready: "#durSel", filled: "#latVal" },
-  { path: "orrery.html", ready: "#scene", filled: "#spin" },
+  { path: "orrery.html", ready: "#scene", filled: "#play" },
 ] as const;
 const NOW = new Date("2026-03-15T21:00:00+01:00");
 

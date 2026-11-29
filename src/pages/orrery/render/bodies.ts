@@ -1,0 +1,154 @@
+/**
+ * The Sun, the Earth and the Moon as three.js objects (task 0027). Each is a
+ * unit sphere scaled to its radius in the scene (scale.ts), so the scale
+ * blend only changes `scale`, never the geometry. Positions and rotations are
+ * set by the renderer from the pure layout (scene.ts, frame.ts).
+ */
+import {
+  AdditiveBlending,
+  BufferGeometry,
+  CanvasTexture,
+  Float32BufferAttribute,
+  Group,
+  LineBasicMaterial,
+  LineSegments,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  MeshLambertMaterial,
+  SphereGeometry,
+  Sprite,
+  SpriteMaterial,
+  SRGBColorSpace,
+  TextureLoader,
+  type Texture,
+} from "three";
+import type { Mat3 } from "../../../lib/astro";
+import type { SceneTheme } from "./theme";
+
+/** Sphere tessellation: smooth at the sizes the space view shows; 96 × 48 cost ~20 % fps on a throttled phone. */
+const SEGMENTS_W = 64;
+const SEGMENTS_H = 32;
+/** The glow sprite's size, in Sun radii (its gradient fades out before the edge). */
+const GLOW_SIZE_RADII = 7;
+/** The axis line reaches this many Earth radii beyond the centre on each side. */
+const AXIS_LENGTH_RADII = 1.6;
+
+export interface Body {
+  /** Add this to the scene; position it in the render frame. */
+  readonly object: Group;
+  /** Radius in scene units (AU). */
+  setRadius(radiusAu: number): void;
+  dispose(): void;
+}
+
+export interface EarthBody extends Body {
+  /** Tilt and spin: rotation (row-major, render frame) of the Earth-fixed axes. */
+  setRotation(m: Mat3): void;
+}
+
+/** A radial glow (bright centre fading to transparent) drawn once into a small canvas. */
+function glowTexture(color: string): Texture {
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    g.addColorStop(0, color);
+    g.addColorStop(0.2, color);
+    g.addColorStop(1, "transparent");
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const tex = new CanvasTexture(canvas);
+  tex.colorSpace = SRGBColorSpace;
+  return tex;
+}
+
+/** The Sun: a self-luminous sphere (not lit by anything) with a soft glow around it. */
+export function createSun(theme: SceneTheme): Body {
+  const geo = new SphereGeometry(1, SEGMENTS_W, SEGMENTS_H);
+  const mat = new MeshBasicMaterial({ color: theme.sun });
+  const glowTex = glowTexture(theme.sunGlow);
+  const glowMat = new SpriteMaterial({
+    map: glowTex,
+    blending: AdditiveBlending,
+    depthWrite: false,
+    transparent: true,
+  });
+  const glow = new Sprite(glowMat);
+  glow.scale.setScalar(GLOW_SIZE_RADII);
+  const object = new Group();
+  object.add(glow, new Mesh(geo, mat));
+  return {
+    object,
+    setRadius: (r) => object.scale.setScalar(r),
+    dispose() {
+      for (const d of [geo, mat, glowTex, glowMat]) d.dispose();
+    },
+  };
+}
+
+/**
+ * The Earth: a sphere with the day map `textureUrl` (equirectangular,
+ * longitude −180° at the left), lit by the Sun so the night side is dark,
+ * and its axis as a line through the poles. `onTexture` runs once the map
+ * has loaded (draw again).
+ */
+export function createEarth(
+  theme: SceneTheme,
+  textureUrl: string,
+  onTexture: () => void,
+): EarthBody {
+  const geo = new SphereGeometry(1, SEGMENTS_W, SEGMENTS_H);
+  const mat = new MeshLambertMaterial({ color: "#ffffff" });
+  const map = new TextureLoader().load(textureUrl, (tex) => {
+    tex.colorSpace = SRGBColorSpace;
+    mat.map = tex;
+    mat.needsUpdate = true;
+    onTexture();
+  });
+  const axisGeo = new BufferGeometry();
+  axisGeo.setAttribute(
+    "position",
+    new Float32BufferAttribute([0, -AXIS_LENGTH_RADII, 0, 0, AXIS_LENGTH_RADII, 0], 3),
+  );
+  const axisMat = new LineBasicMaterial({ color: theme.earthAxis });
+  // `turned` carries tilt and spin (sphere y = North Pole); `object` only position and size.
+  const turned = new Group();
+  turned.matrixAutoUpdate = false;
+  turned.add(new Mesh(geo, mat), new LineSegments(axisGeo, axisMat));
+  const object = new Group();
+  object.add(turned);
+  const m4 = new Matrix4();
+  return {
+    object,
+    setRadius: (r) => object.scale.setScalar(r),
+    setRotation(m) {
+      m4.set(...m[0], 0, ...m[1], 0, ...m[2], 0, 0, 0, 0, 1);
+      turned.matrix.copy(m4);
+    },
+    dispose() {
+      for (const d of [geo, mat, map, axisGeo, axisMat]) d.dispose();
+    },
+  };
+}
+
+/** The Moon: a grey sphere lit only by the Sun, so its phase follows from where it stands. */
+export function createMoon(theme: SceneTheme): Body {
+  const geo = new SphereGeometry(1, SEGMENTS_W, SEGMENTS_H);
+  const mat = new MeshLambertMaterial({ color: theme.moon });
+  const object = new Group();
+  object.add(new Mesh(geo, mat));
+  return {
+    object,
+    setRadius: (r) => object.scale.setScalar(r),
+    dispose() {
+      geo.dispose();
+      mat.dispose();
+    },
+  };
+}

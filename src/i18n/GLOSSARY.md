@@ -34,6 +34,9 @@ source. Add a row when a new term appears in more than one message.
 | refraction | Refraktion / Lichtbrechung | refraction | réfraction | refrakcja / załamanie światła |
 | full moon | Vollmond | full moon | pleine lune | pełnia |
 | Moon phases | Neumond, Zunehmende Sichel, Zunehmender Halbmond, Zunehmender Mond, … | new moon, waxing crescent, first quarter, waxing gibbous, … | nouvelle lune, premier croissant, premier quartier, gibbeuse croissante, … | nów, sierp przybywający, pierwsza kwadra, Księżyc przybywający, … |
+| orbit of the Earth / of the Moon (3D model) | Bahn der Erde (um die Sonne) / Bahn des Mondes (um die Erde) | the Earth’s / the Moon’s orbit | orbite de la Terre / de la Lune | orbita Ziemi / Księżyca |
+| Earth’s axis | Erdachse | Earth’s axis | axe de la Terre | oś Ziemi |
+| not to scale (enlarged ×N) | nicht maßstabsgetreu (vergrößert ×N) | not to scale (enlarged ×N) | pas à l’échelle (agrandi ×N) | nie w skali (powiększenie ×N) |
 | compass N NE E SE S SW W NW | N NO O SO S SW W NW | N NE E SE S SW W NW | N NE E SE S SO O NO | Pn PnW W PdW Pd PdZ Z PnZ |
 
 Style: German addresses the reader with *du*, French with *vous*, Polish with

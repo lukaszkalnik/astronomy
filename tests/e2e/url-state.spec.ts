@@ -155,3 +155,30 @@ test.describe("sunset", () => {
     expect(new URL(copied).search).toBe("?lat=59.3&day=80");
   });
 });
+
+test.describe("orrery", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(NOW);
+  });
+
+  test("opens at the moment of the URL and the address bar follows a chosen moment", async ({
+    page,
+  }) => {
+    const problems = trackProblems(page);
+    await page.goto("de/orrery.html?d=2026-12-15T20:00Z");
+    await expect(page.locator("#whenTxt")).toHaveText("Dienstag, 15. Dezember 2026, 21:00");
+    await page.locator("#time").fill("23:30");
+    await expect.poll(() => search(page)).toBe("?d=2026-12-15T22%3A30Z");
+    expectNoProblems(problems);
+  });
+
+  test("ignores malicious parameters and renders them inert", async ({ page }) => {
+    const dialogs = trackDialogs(page);
+    await page.goto(`de/orrery.html${MALICIOUS}`);
+    await expect(page.locator("#whenTxt")).toHaveText("Sonntag, 15. März 2026, 21:00");
+    expect(dialogs).toEqual([]);
+    await expect(page.locator("img")).toHaveCount(0);
+  });
+});

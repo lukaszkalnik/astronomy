@@ -1,30 +1,48 @@
 import { describe, expect, it } from "vitest";
+import { MS_PER_DAY } from "../../lib/astro";
 import {
   advance,
+  clampTime,
   createState,
   DEFAULT_SPEED,
   MAX_FRAME_MS,
-  SIDEREAL_DAY_MS,
-  spinAngleRad,
+  MAX_T_MS,
+  MIN_T_MS,
+  parseSpeed,
+  SPEED_KEYS,
+  SPEEDS,
 } from "./state";
 
 const T0 = Date.UTC(2026, 5, 21, 12);
 
 describe("createState", () => {
-  it("starts now, playing unless reduced motion is preferred", () => {
+  it("starts at the given time, playing unless reduced motion is preferred", () => {
     expect(createState(T0, false)).toMatchObject({ tMs: T0, playing: true, speed: DEFAULT_SPEED });
     expect(createState(T0, true).playing).toBe(false);
+  });
+
+  it("keeps the time within the model's range", () => {
+    expect(createState(Date.UTC(1800, 0, 1), false).tMs).toBe(MIN_T_MS);
+    expect(createState(Date.UTC(2200, 0, 1), false).tMs).toBe(MAX_T_MS);
   });
 });
 
 describe("advance", () => {
   it("moves simulated time by real time × speed", () => {
     const st = advance(createState(T0, false), 16);
-    expect(st.tMs).toBe(T0 + 16 * DEFAULT_SPEED);
+    expect(st.tMs).toBe(T0 + 16 * SPEEDS[DEFAULT_SPEED]);
+  });
+
+  it("runs one day per second at the default speed", () => {
+    let st = createState(T0, false);
+    for (let i = 0; i < 10; i++) st = advance(st, 100);
+    expect(st.tMs - T0).toBeCloseTo(MS_PER_DAY, 6);
   });
 
   it("clamps long frame gaps", () => {
-    expect(advance(createState(T0, false), 5000).tMs).toBe(T0 + MAX_FRAME_MS * DEFAULT_SPEED);
+    expect(advance(createState(T0, false), 5000).tMs).toBe(
+      T0 + MAX_FRAME_MS * SPEEDS[DEFAULT_SPEED],
+    );
   });
 
   it("does nothing while paused or for non-positive / invalid steps", () => {
@@ -33,19 +51,34 @@ describe("advance", () => {
     const playing = createState(T0, false);
     for (const dt of [0, -5, Number.NaN]) expect(advance(playing, dt)).toBe(playing);
   });
+
+  it("stops at the end of the time range", () => {
+    const st = advance({ ...createState(MAX_T_MS - 1000, false), speed: "month" }, 100);
+    expect(st.tMs).toBe(MAX_T_MS);
+    expect(st.playing).toBe(false);
+  });
 });
 
-describe("spinAngleRad", () => {
-  it("turns once per sidereal day and stays in [0, 2π)", () => {
-    expect(spinAngleRad(0)).toBe(0);
-    expect(spinAngleRad(SIDEREAL_DAY_MS / 4)).toBeCloseTo(Math.PI / 2, 12);
-    expect(spinAngleRad(SIDEREAL_DAY_MS * 3 + SIDEREAL_DAY_MS / 2)).toBeCloseTo(Math.PI, 9);
-    const neg = spinAngleRad(-SIDEREAL_DAY_MS / 4);
-    expect(neg).toBeCloseTo((3 * Math.PI) / 2, 12);
+describe("speeds", () => {
+  it("are ordered from slow to fast", () => {
+    const values = SPEED_KEYS.map((k) => SPEEDS[k]);
+    expect(values).toEqual([...values].sort((a, b) => a - b));
+    expect(SPEEDS.realTime).toBe(1);
+    expect(SPEEDS.hour).toBe(3600);
   });
 
-  it("is one hour of rotation (15.04°) per second at the default speed", () => {
-    const deg = (spinAngleRad(1000 * DEFAULT_SPEED) * 180) / Math.PI;
-    expect(deg).toBeCloseTo(15.04, 2);
+  it("parses only known keys", () => {
+    expect(parseSpeed("week")).toBe("week");
+    for (const bad of ["", "fast", "constructor", 3, null, undefined]) {
+      expect(parseSpeed(bad)).toBeNull();
+    }
+  });
+});
+
+describe("clampTime", () => {
+  it("limits to 1900–2100 and maps NaN to the start", () => {
+    expect(clampTime(T0)).toBe(T0);
+    expect(clampTime(Number.NaN)).toBe(MIN_T_MS);
+    expect(clampTime(Number.POSITIVE_INFINITY)).toBe(MAX_T_MS);
   });
 });

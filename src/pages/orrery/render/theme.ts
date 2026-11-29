@@ -4,9 +4,12 @@
  */
 const TOKENS = {
   background: "--scene-bg",
-  sphere: "--sphere",
-  grid: "--sphere-grid",
-  axis: "--sphere-axis",
+  sun: "--scene-sun",
+  sunGlow: "--scene-sun-glow",
+  moon: "--scene-moon",
+  earthAxis: "--scene-earth-axis",
+  earthOrbit: "--scene-earth-orbit",
+  moonOrbit: "--scene-moon-orbit",
 } as const;
 
 export type SceneTheme = Readonly<Record<keyof typeof TOKENS, string>>;

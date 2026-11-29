@@ -39,6 +39,18 @@ zooms smoothly from outside the Earth's orbit down to just above the Earth.
 5. Camera state is part of the page state and, with the time state, goes
    into the URL parameters from 0010 (validated like the other pages').
 
+6. **Leftovers from 0027:**
+   - Replace the stop-gap `fitDistanceAu()` in `render/renderer.ts` (the
+     camera backs off on narrow canvases so the whole orbit fits) with the
+     real camera; on a 360 px phone the Earth is then only ~10 px wide, so
+     the default view there should frame the Earth's surroundings better
+     (or the "Earth" preset should be one tap away).
+   - The scale blend's distances (`SCHEMATIC_FROM_AU`, `TRUE_WITHIN_AU` in
+     `scale.ts`) are first guesses; tune them with the real zoom. The badge
+     (`#scaleBadge`) already follows `s`.
+   - `loop.ts` runs only while time plays: add "while the camera moves /
+     damps" to its `shouldRun`.
+
 ## Out of scope
 Landing on the surface and the observer's view (0029).
 

@@ -35,6 +35,17 @@ visitor what they see and what to try; it is accessible and fast.
    `npm run thumbnails`); README lists the new explainer;
    Roadmap epic marked done.
 
+Leftovers from 0027 (to decide / do here):
+- Optional switch to exaggerate the Moon's 5.1° orbital inclination, so the
+  nodes (eclipses) become visible – decided against in 0027 (directions stay
+  true); reconsider with the explanations. If added, the badge says so.
+- In the space view the Moon's distance is enlarged ×90, so the phase angle
+  in the scene differs from the real one by up to ≈ 13° (at the quarters);
+  the readout uses the real phase. Mention in the "not to scale" explanation.
+- At "1 week / 30 days per second" the Earth turns 7–30 times per second,
+  faster than the frame rate: its spin looks random (stroboscope effect).
+  Explain, or freeze / blur the spin above some speed.
+
 ## Acceptance criteria
 - [ ] Text review in de, en (+ en-US), fr, pl (Workflow 7)
 - [ ] Screenshot review: space view, Earth view, surface by day / night, at

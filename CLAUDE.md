@@ -16,7 +16,9 @@ French, Polish (task 0014), each under its own path prefix `/de/ /en/ /fr/ /pl/`
 - `/{lang}/sunset.html` – **Sonnenuntergang**: why sunsets last longer or shorter
   depending on season and latitude.
 - `/{lang}/orrery.html` – **Sonne, Erde, Mond in 3D** (epic, tasks 0025–0030):
-  3D Sun–Earth–Moon model with three.js; so far a scaffold with a test sphere.
+  3D Sun–Earth–Moon model with three.js; so far the space view (real
+  positions, orbits, enlarged sizes with a "not to scale" badge) and time
+  controls (task 0027).
   Shared design of the epic (frames, scale blend, camera) in task 0025.
 - `/index.html` sends visitors to their browser language (English fallback);
   `/404.html` shows "not found" in all languages.
@@ -95,8 +97,9 @@ src/
   pages/
     moon-path/              # page.html (template), main.ts, i18n.ts, state.ts, url.ts, update.ts, controls.ts, data.ts, render/*.ts, style.css
     sunset/                 # page.html, main.ts, i18n.ts, state.ts, url.ts, scene.ts, update.ts, animation.ts, controls.ts, theme.ts, render/*.ts
-    orrery/                 # page.html, main.ts, i18n.ts, state.ts, frame.ts (world ↔ three.js frame), loop.ts,
-                            #   render/*.ts (three.js wrapped: renderer, bodies, theme; pure geometry tested)
+    orrery/                 # page.html, main.ts, i18n.ts, state.ts, url.ts, timeInput.ts, controls.ts, loop.ts,
+                            #   frame.ts (world ↔ three.js frame), scale.ts (scale blend), scene.ts (layout, orbits),
+                            #   render/*.ts (three.js wrapped: renderer, bodies, orbits, theme), assets/ (Earth map + LICENSES/)
     shared/                 # DOM wiring used by several pages (shareLink.ts: address bar + "copy link")
     language-select/        # page.html + main.ts of the root redirect
     not-found/              # page.html + style.css of 404.html
@@ -376,7 +379,8 @@ visitor privacy. Background and review findings: task 0016.
   refraction yet (see roadmap). Document any change in accuracy on the page.
 - The Moon-phase icon is mirrored on the southern hemisphere (`lat < 0`).
 - **URL state (task 0010):** moon path `?d=<UTC, YYYY-MM-DDTHH:MMZ>&place=<slug>`
-  or `&lat=…&lon=…`; sunset `?lat=<0…72>&day=<1…366>`. Codecs in
+  or `&lat=…&lon=…`; sunset `?lat=<0…72>&day=<1…366>`; orrery `?d=…`
+  (written once the visitor picks a moment or pauses). Codecs in
   `src/pages/*/url.ts` (built on `src/lib/urlState.ts`); priority URL >
   `localStorage` > default. The address bar follows user changes only
   (`createUrlSync`, `replaceState`, throttled); opening a page never adds
@@ -402,7 +406,10 @@ visitor privacy. Background and review findings: task 0016.
   `toDataURL`, so E2E checks screenshot it (`tests/e2e/orrery.spec.ts`);
   headless Chromium renders with SwiftShader, which is deterministic for
   `@visual`. Every three.js bump (Dependabot) is checked against the visual
-  baselines.
+  baselines. The Earth map loads asynchronously; `#sceneFig[data-ready]` marks
+  the first frame with it, and tests wait for that. Sizes in the scene come
+  only from `scale.ts` (Earth's distance from the Sun is always true,
+  directions are never changed); positions only from `scene.ts`.
 - `[hidden]` always hides (`display: none !important` in `base.css`), so
   `el.hidden = true` works on elements with a `display` rule.
 
