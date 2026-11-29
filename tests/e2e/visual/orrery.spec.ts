@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { settle, visualSetup } from "./visual";
 
 /**
- * Screenshots of the 3D scene (tasks 0025, 0027, 0028). Headless Chromium renders
+ * Screenshots of the 3D scene (tasks 0025, 0027–0029). Headless Chromium renders
  * WebGL with SwiftShader (CPU), which is deterministic for a fixed time:
  * reduced motion starts paused, and the link fixes the moment.
  */
@@ -30,4 +30,32 @@ test.describe("@visual orrery", () => {
     await settle(page);
     await expect(page.locator("#sceneFig")).toHaveScreenshot("scene-earth-close-up.png");
   });
+
+  // Surface view (task 0029): the camera on the ground, from a link.
+  const GROUND = "dist=0.00013&az=40&el=10&desc=1";
+  for (const [name, query] of [
+    // 21 June 2026, 11:00 in Cologne: the Sun 50° high in the south-east.
+    ["scene-surface-day.png", `d=2026-06-21T09:00Z&${GROUND}&laz=118&lalt=20&fov=70&place=cologne`],
+    // 21 Dec. 2026, 20:30 in Cologne: night, the waxing gibbous Moon 57° high, enlarged ×5.
+    [
+      "scene-surface-night-moon.png",
+      `d=2026-12-21T19:30Z&${GROUND}&laz=135&lalt=52&fov=30&place=cologne&big=1`,
+    ],
+    // 26 March 2026, 20:00 in Sydney: the Moon after first quarter in the north, lit from the
+    // west – on the left, mirrored compared with the northern hemisphere.
+    [
+      "scene-surface-south.png",
+      `d=2026-03-26T09:00Z&${GROUND}&laz=355&lalt=20&fov=50&place=sydney&big=1`,
+    ],
+  ] as const) {
+    test(`scene: ${name}`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date("2026-06-21T12:00:00+02:00"));
+      await page.goto(`de/orrery.html?${query}`);
+      await expect(page.locator("#sceneFig")).toHaveAttribute("data-ready", "true");
+      await expect(page.locator("#skyLabels")).toBeVisible();
+      await page.mouse.move(1, 1);
+      await settle(page);
+      await expect(page.locator("#sceneFig")).toHaveScreenshot(name);
+    });
+  }
 });

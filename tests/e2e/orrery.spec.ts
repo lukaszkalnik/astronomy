@@ -18,12 +18,15 @@ async function pauseClock(page: Page): Promise<void> {
  * so the spec needs no Node Buffer type (the projects are Chromium only).
  */
 async function sceneShot(page: Page): Promise<string> {
+  await page.locator("#scene").scrollIntoViewIfNeeded();
   const box = await page.locator("#scene").boundingBox();
   if (!box) throw new Error("#scene is not visible");
+  // The clip is in page coordinates; the box in the viewport's.
+  const scroll = await page.evaluate(() => ({ x: window.scrollX, y: window.scrollY }));
   const cdp = await page.context().newCDPSession(page);
   const { data } = await cdp.send("Page.captureScreenshot", {
     format: "png",
-    clip: { ...box, scale: 1 },
+    clip: { ...box, x: box.x + scroll.x, y: box.y + scroll.y, scale: 1 },
   });
   await cdp.detach();
   return data;
@@ -271,7 +274,8 @@ test.describe("camera", () => {
     expect((await cameraParams(page)).dist).toBeCloseTo(start / 1.5, 5);
     await page.keyboard.press("-");
     await page.keyboard.press("-");
-    expect((await cameraParams(page)).dist).toBeCloseTo(start * 1.5, 4);
+    // (At most 6 AU, the farthest the camera goes.)
+    expect((await cameraParams(page)).dist).toBeCloseTo(Math.min(start * 1.5, 6), 4);
     // Arrow keys do not scroll the page while the figure has the focus.
     expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
   });
@@ -316,6 +320,181 @@ test.describe("camera", () => {
     expect(await sceneShot(page)).not.toBe(before);
     const p = await cameraParams(page);
     expect(p.az).not.toBe(-100);
+  });
+});
+
+/** The descent / surface part of the address bar (task 0029; throttled: run the timer first). */
+async function surfaceParams(page: Page): Promise<Record<string, string | null>> {
+  await page.clock.runFor(500);
+  const p = new URL(page.url()).searchParams;
+  return Object.fromEntries(
+    ["desc", "laz", "lalt", "fov", "place", "big"].map((k) => [k, p.get(k)]),
+  );
+}
+
+/** A two-finger pinch via the DevTools protocol: the fingers move apart by `spreadPx`. */
+async function pinch(page: Page, c: { x: number; y: number }, spreadPx: number): Promise<void> {
+  const cdp = await page.context().newCDPSession(page);
+  const points = (d: number): { x: number; y: number; id: number }[] => [
+    { x: c.x - d, y: c.y, id: 1 },
+    { x: c.x + d, y: c.y, id: 2 },
+  ];
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points(40) });
+  for (let i = 1; i <= 8; i++) {
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: points(40 + (spreadPx / 2) * (i / 8)),
+    });
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await cdp.detach();
+}
+
+test.describe("surface view (task 0029)", () => {
+  test.use({ reducedMotion: "reduce" });
+  // 21 Dec. 2026, 20:30 in Cologne: night, the Moon 57° high in the south-east.
+  const CLOSE = "de/orrery.html?d=2026-12-21T19:30Z&dist=0.00013&az=40&el=10&place=cologne";
+
+  test("the wheel zooms on down to the ground and back out again", async ({ page, isMobile }) => {
+    test.skip(isMobile, "wheel: desktop project");
+    const problems = trackProblems(page);
+    await pauseClock(page);
+    await page.goto(CLOSE);
+    await ready(page);
+    const scene = page.locator("#scene");
+    await expect(scene).toHaveAttribute("aria-label", /die Erde mit geneigter Achse aus der Nähe/);
+    await expect(page.locator("#skyLabels")).toBeHidden();
+    const c = await sceneCentre(page);
+    await page.mouse.move(c.x, c.y);
+    // Four steps of about 0.6 e-folds each: the descent takes 2, the rest narrows the view.
+    let prev = await sceneShot(page);
+    for (let i = 0; i < 4; i++) {
+      await page.mouse.wheel(0, -400);
+      await page.clock.runFor(100);
+      if (i === 0) await expect(scene).toHaveAttribute("aria-label", /auf dem Weg hinunter/);
+      const shot = await sceneShot(page);
+      expect(shot).not.toBe(prev);
+      prev = shot;
+    }
+    await expect(scene).toHaveAttribute("aria-label", /vom Boden in Köln gesehen, Blick nach/);
+    await expect(page.locator("#skyLabels")).toBeVisible();
+    await expect(page.locator("#scaleBadge")).toHaveText("Maßstabsgetreu");
+    const landed = await surfaceParams(page);
+    expect(landed).toMatchObject({ desc: "1", place: "cologne" });
+    expect(Number(landed["fov"])).toBeLessThan(70);
+
+    // The same way back: into orbit, at the closest distance again.
+    for (let i = 0; i < 4; i++) {
+      await page.mouse.wheel(0, 400);
+      await page.clock.runFor(100);
+    }
+    await expect(scene).toHaveAttribute("aria-label", /die Erde mit geneigter Achse aus der Nähe/);
+    expect((await surfaceParams(page))["desc"]).toBeNull();
+    expect((await cameraParams(page)).dist).toBeCloseTo(0.00013, 6);
+    expectNoProblems(problems);
+  });
+
+  test("the keyboard lands and looks around", async ({ page }) => {
+    await pauseClock(page);
+    await page.goto(CLOSE);
+    await ready(page);
+    const scene = page.locator("#scene");
+    await scene.focus();
+    // `+` zooms by 1.5: five presses (2.03 e-folds) complete the descent.
+    for (let i = 0; i < 5; i++) await page.keyboard.press("+");
+    await expect(scene).toHaveAttribute("aria-label", /vom Boden in Köln gesehen/);
+    const before = await surfaceParams(page);
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowUp");
+    const after = await surfaceParams(page);
+    expect(Number(after["laz"])).toBeCloseTo((Number(before["laz"]) + 355) % 360, 0);
+    expect(Number(after["lalt"])).toBeCloseTo(Number(before["lalt"]) + 5, 1);
+    for (let i = 0; i < 5; i++) await page.keyboard.press("-");
+    await expect(scene).toHaveAttribute("aria-label", /aus der Nähe/);
+  });
+
+  test("“Stand on the Earth”: readout, enlarge switch, place, link", async ({ page, isMobile }) => {
+    const problems = trackProblems(page);
+    await pauseClock(page);
+    await page.goto("de/orrery.html?d=2026-12-21T19:30Z");
+    await ready(page);
+    const scene = page.locator("#scene");
+    const surface = page.getByRole("button", { name: "Auf der Erde stehen" });
+    const enlarge = page.getByRole("button", { name: "Sonne und Mond vergrößern" });
+    await expect(enlarge).toBeHidden();
+    await expect(surface).toHaveAttribute("aria-pressed", "false");
+    // The readout gives the place's sky in any view (Cologne by default; moon path page: same values).
+    await expect(page.locator("#moonTxt")).toHaveText("57° über dem Horizont, Azimut 135° (SO)");
+    await expect(page.locator("#sunTxt")).toHaveText("37° unter dem Horizont, Azimut 277° (W)");
+
+    await surface.click();
+    await expect(surface).toHaveAttribute("aria-pressed", "true");
+    // The Sun is down, so the view turns to the Moon.
+    await expect(scene).toHaveAttribute(
+      "aria-label",
+      /vom Boden in Köln gesehen, Blick nach Südosten, Nacht: Sonne 37° unter dem Horizont/,
+    );
+    expect(Number((await surfaceParams(page))["laz"])).toBeCloseTo(135, 0);
+    await expect(page.locator("#skyLabels")).toContainText("SO");
+
+    // Enlarge: the badge says so, the link keeps it.
+    await expect(enlarge).toBeVisible();
+    const box = await enlarge.boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    const trueSize = await sceneShot(page);
+    await enlarge.click();
+    await expect(enlarge).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#scaleBadge")).toHaveText(
+      "Nicht maßstabsgetreu – Sonne und Mond ×5 vergrößert",
+    );
+    expect(await sceneShot(page)).not.toBe(trueSize);
+    expect((await surfaceParams(page))["big"]).toBe("1");
+
+    // Another place: the sky, the link and the stored place follow.
+    await page.locator("#place").selectOption({ label: "Sydney" });
+    await expect(scene).toHaveAttribute("aria-label", /vom Boden in Sydney gesehen/);
+    expect((await surfaceParams(page))["place"]).toBe("sydney");
+    expect(await page.evaluate(() => localStorage.getItem("site.location"))).toBe(
+      '{"lat":-33.87,"lon":151.21}',
+    );
+
+    if (!isMobile) {
+      // A drag on the sky turns the look (the sky follows the mouse: drag right → look left).
+      const lazBefore = Number((await surfaceParams(page))["laz"]);
+      const c = await sceneCentre(page);
+      await page.mouse.move(c.x, c.y);
+      await page.mouse.down();
+      await page.mouse.move(c.x + 100, c.y, { steps: 5 });
+      await page.mouse.up();
+      await page.clock.runFor(100);
+      const lazAfter = Number((await surfaceParams(page))["laz"]);
+      expect((lazBefore - lazAfter + 360) % 360).toBeGreaterThan(3);
+      expect((lazBefore - lazAfter + 360) % 360).toBeLessThan(30);
+    }
+
+    // The link opens the same sky.
+    const label = await scene.getAttribute("aria-label");
+    await page.goto(page.url());
+    await ready(page);
+    await expect(scene).toHaveAttribute("aria-label", label ?? "");
+    await expect(page.getByRole("button", { name: "Sonne und Mond vergrößern" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expectNoProblems(problems);
+  });
+
+  test("touch: a pinch narrows the view on the ground", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "touch: mobile project (Pixel 7)");
+    await pauseClock(page);
+    await page.goto(`${CLOSE}&desc=1&laz=135&lalt=20&fov=70`);
+    await ready(page);
+    await page.locator("#scene").scrollIntoViewIfNeeded();
+    const before = await sceneShot(page);
+    await pinch(page, await sceneCentre(page), 120);
+    await page.clock.runFor(100);
+    expect(await sceneShot(page)).not.toBe(before);
+    expect(Number((await surfaceParams(page))["fov"])).toBeLessThan(40);
   });
 });
 

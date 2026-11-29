@@ -30,7 +30,6 @@ export default {
   latValue: "{lat}° N",
   placeEquator: "Równik",
   placeNewYork: "Nowy Jork",
-  placeCologne: "Kolonia",
   placeStockholm: "Sztokholm",
   placeTromso: "Tromsø",
 

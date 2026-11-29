@@ -10,10 +10,10 @@ import {
 } from "../../lib/astro";
 import type { Elements } from "./elements";
 import type { Text } from "./i18n";
-import { PLACES } from "./places";
 import { timeAt } from "./render/cycle";
 import { dayAt } from "./render/year";
-import { saveLocation, type MoonPathState } from "./state";
+import { fillPlaces as fillPlaceMenu, placeFromMenu, saveLocation } from "../shared/location";
+import type { MoonPathState } from "./state";
 import type { Layouts } from "./update";
 
 const PLAY_INTERVAL_MS = 160;
@@ -36,10 +36,7 @@ const toSliderGrid = (tMs: number): number => Math.round(tMs / 300_000) * 300_00
 
 /** Fill the place menu: presets plus a disabled "custom latitude" entry. */
 export function fillPlaces(select: HTMLSelectElement, tx: Text): void {
-  const options = PLACES.map((p, i) => new Option(tx.t(p.nameKey), String(i)));
-  const custom = new Option(tx.t("customLatitude"), "x");
-  custom.disabled = true;
-  select.replaceChildren(...options, custom);
+  fillPlaceMenu(select, (key) => tx.t(key), tx.t("customLatitude"));
 }
 
 export function wireControls(
@@ -64,7 +61,7 @@ export function wireControls(
   };
 
   el.place.addEventListener("change", () => {
-    const p = PLACES[Number(el.place.value)];
+    const p = placeFromMenu(el.place.value);
     if (p) setLocation(p.latDeg, p.lonDeg);
   });
   // Latitude slider keeps the longitude of the current place (as before).

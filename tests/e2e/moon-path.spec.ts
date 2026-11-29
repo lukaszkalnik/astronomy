@@ -81,7 +81,7 @@ test("chosen location survives a reload", async ({ page }) => {
 
 test("an invalid stored location falls back to Köln", async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem("moonPath.location", '{"lat":"<img src=x onerror=alert(1)>","lon":1}');
+    localStorage.setItem("site.location", '{"lat":"<img src=x onerror=alert(1)>","lon":1}');
   });
   const problems = trackProblems(page);
   page.on("dialog", (d) => problems.push(`dialog: ${d.message()}`));

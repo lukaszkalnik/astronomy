@@ -45,7 +45,7 @@ test.describe("moon path", () => {
   test("a shared location is not stored as one's own place", async ({ page }) => {
     await page.goto("de/?place=rome");
     await expect(page.locator("#latLbl")).toHaveText("41,9° Nord");
-    expect(await page.evaluate(() => localStorage.getItem("moonPath.location"))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem("site.location"))).toBeNull();
   });
 
   test("malicious values are ignored: defaults, nothing injected, no dialog", async ({ page }) => {

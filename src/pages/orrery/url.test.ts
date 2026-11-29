@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { orrerySearch, parseOrreryUrl } from "./url";
+import type { OrbitCamera } from "./state";
+import { orrerySearch as search, parseOrreryUrl, viewFromUrl, type OrreryLink } from "./url";
+import { orbitView, surfaceView } from "./view";
+
+const NONE: OrreryLink = { tMs: null, view: null, location: null, enlargeSky: false };
+const orrerySearch = (tMs: number | null, camera?: OrbitCamera): string =>
+  search({ ...NONE, tMs, view: camera ? orbitView(camera) : null });
 
 describe("orrery URL state", () => {
   it("round-trips a moment to the minute", () => {
@@ -62,5 +68,66 @@ describe("orrery URL camera", () => {
     ]) {
       expect(parseOrreryUrl(q)).toEqual({});
     }
+  });
+});
+
+describe("orrery URL surface view, place and sky size (task 0029)", () => {
+  const orbit = { distance: 0.00013, azimuthDeg: 40, elevationDeg: 10 };
+  const look = { lookAzDeg: 135.04, lookAltDeg: 20, fovDeg: 35.55 };
+
+  it("round-trips a surface view with its place", () => {
+    const q = search({
+      tMs: null,
+      view: surfaceView(orbit, look),
+      location: { latDeg: -33.87, lonDeg: 151.21 },
+      enlargeSky: true,
+    });
+    expect(q).toBe("?dist=0.00013&az=40&el=10&desc=1&laz=135&lalt=20&fov=35.6&place=sydney&big=1");
+    const u = parseOrreryUrl(q);
+    expect(u.location).toEqual({ latDeg: -33.87, lonDeg: 151.21 });
+    expect(u.enlargeSky).toBe(true);
+    const v = viewFromUrl(u);
+    expect(v?.descent).toBe(1);
+    expect(v?.look).toEqual({ lookAzDeg: 135, lookAltDeg: 20, fovDeg: 35.6 });
+  });
+
+  it("keeps a small descent and writes free coordinates", () => {
+    const q = search({
+      ...NONE,
+      view: { orbit, descent: 0.0002, look },
+      location: { latDeg: 12.345, lonDeg: -3.5 },
+    });
+    expect(q).toContain("desc=0.001");
+    expect(q).toContain("lat=12.35&lon=-3.5");
+    expect(viewFromUrl(parseOrreryUrl(q))?.descent).toBe(0.001);
+  });
+
+  it("leaves the descent out of an orbit view and without a camera", () => {
+    expect(search({ ...NONE, view: orbitView(orbit) })).not.toContain("desc");
+    expect(parseOrreryUrl("?desc=1&laz=10&lalt=10&fov=30").descent).toBeUndefined();
+    expect(viewFromUrl(parseOrreryUrl("?desc=1&laz=10&lalt=10&fov=30"))).toBeUndefined();
+  });
+
+  it("needs all four descent values, valid and in range", () => {
+    const cam = "?dist=0.00013&az=40&el=10";
+    for (const rest of [
+      "&desc=1&laz=10&lalt=10",
+      "&desc=0&laz=10&lalt=10&fov=30",
+      "&desc=1.5&laz=10&lalt=10&fov=30",
+      "&desc=1&laz=-1&lalt=10&fov=30",
+      "&desc=1&laz=10&lalt=-11&fov=30",
+      "&desc=1&laz=10&lalt=10&fov=71",
+      "&desc=1&laz=10&lalt=10&fov=1",
+      "&desc=1&laz=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E&lalt=10&fov=30",
+    ]) {
+      expect(parseOrreryUrl(cam + rest).descent).toBeUndefined();
+      expect(parseOrreryUrl(cam + rest).camera).toBeDefined();
+    }
+  });
+
+  it("reads big only as 1, and a malicious place not at all", () => {
+    expect(parseOrreryUrl("?big=true").enlargeSky).toBeUndefined();
+    expect(parseOrreryUrl("?place=%3Cscript%3E").location).toBeUndefined();
+    expect(parseOrreryUrl("?lat=50").location).toEqual({ latDeg: 50 });
   });
 });

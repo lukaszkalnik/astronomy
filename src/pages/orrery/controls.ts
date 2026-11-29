@@ -1,18 +1,36 @@
 /**
- * Controls and text output of the 3D model page (tasks 0027, 0028): play /
- * pause, speed, date and time inputs, "now", the view presets and the
- * keyboard on the figure, the readout of the moment and the Moon's phase,
- * the scale badge and the figure's aria-label. Controls only change the
- * state through `update()` / `moveCamera()`; texts are written from the state.
+ * Controls and text output of the 3D model page (tasks 0027–0029): play /
+ * pause, speed, date and time inputs, "now", the view presets, the "enlarge"
+ * switch, the place menu and the keyboard on the figure; the readout of the
+ * moment, the Moon's phase and where the Sun and the Moon stand; the scale
+ * badge and the figure's aria-label. Controls only change the state through
+ * `update()` / `moveCamera()`; texts are written from the state.
  */
 import { byId } from "../../i18n/dom";
-import { earthHeliocentricAu, type MoonPhaseKey } from "../../lib/astro";
-import { cameraAfterKey, earthViewCamera, systemViewCamera, targetBlend } from "./camera";
+import {
+  earthHeliocentricAu,
+  observerFrame,
+  sunMoonPosition,
+  type Horizontal,
+  type MoonPhaseKey,
+} from "../../lib/astro";
+import { fillPlaces, placeFromMenu, placeMenuValue, presetAt } from "../shared/location";
+import { earthViewCamera, systemViewCamera, targetBlend } from "./camera";
+import { compassKey, directionKey } from "./compass";
 import type { Text } from "./i18n";
 import { isTrueScale, scaleForCamera } from "./scale";
 import { moonPhaseAt } from "./scene";
-import { clampTime, parseSpeed, type OrbitCamera, type OrreryState } from "./state";
+import { landingLook, SKY_ENLARGE_FACTOR, skyAt, skyKind, skyLight } from "./sky";
+import { clampTime, parseSpeed, type OrreryState } from "./state";
 import { dateInputValue, parseDateTimeInputs, timeInputValue } from "./timeInput";
+import {
+  onSurface,
+  orbitView,
+  surfaceView,
+  viewAfterKey,
+  type SurfaceLook,
+  type ViewState,
+} from "./view";
 
 const PHASE_KEYS = {
   new: "phaseNew",
@@ -25,6 +43,8 @@ const PHASE_KEYS = {
   waningCrescent: "phaseWaningCrescent",
 } as const satisfies Record<MoonPhaseKey, string>;
 
+const SKY_KEYS = { day: "skyDay", twilight: "skyTwilight", night: "skyNight" } as const;
+
 /** Below this elevation (deg, either side) the figure's label says "seen edge-on". */
 const SIDE_EDGE_DEG = 10;
 
@@ -32,18 +52,18 @@ export interface ControlsDeps {
   tx: Text;
   getState(): OrreryState;
   /**
-   * Apply a change made by the visitor. `timeSet` is true when the visitor
-   * chose a moment (date, time, "now"): the address bar follows it.
+   * Apply a change made by the visitor. `linked` names what the address bar
+   * should carry from now on: the chosen moment (date, time, "now") or place.
    */
-  update(next: OrreryState, timeSet: boolean): void;
+  update(next: OrreryState, linked?: "time" | "place"): void;
   /** Move the camera (chosen by the visitor): `animate` for presets, false for single key steps. */
-  moveCamera(to: OrbitCamera, animate: boolean): void;
+  moveCamera(to: ViewState, animate: boolean): void;
   /** Date.now(), passed in so the page's clock can be faked in tests. */
   now(): number;
 }
 
 export interface Controls {
-  /** Write the readout, badge, button and inputs for the current state (cheap when nothing changed). */
+  /** Write the readout, badge, buttons and inputs for the current state (cheap when nothing changed). */
   show(st: OrreryState): void;
 }
 
@@ -55,6 +75,27 @@ function setAttr(el: Element, name: string, value: string): void {
   if (el.getAttribute(name) !== value) el.setAttribute(name, value);
 }
 
+/** Where the observer would look on landing now (towards the Sun or the Moon, see sky.ts). */
+export function landingFor(st: OrreryState): SurfaceLook {
+  const { latDeg, lonDeg } = st.location;
+  return landingLook(skyAt(st.tMs, observerFrame(st.tMs, latDeg, lonDeg)), latDeg);
+}
+
+/**
+ * "Stand on the Earth": on the surface at the chosen place, looking as on
+ * landing; the orbit camera above the place (for zooming out again).
+ */
+export function standOnEarthView(st: OrreryState): ViewState {
+  const { latDeg, lonDeg } = st.location;
+  const [x, y, z] = observerFrame(st.tMs, latDeg, lonDeg).up;
+  const orbit = {
+    distance: 0,
+    azimuthDeg: (Math.atan2(y, x) * 180) / Math.PI,
+    elevationDeg: (Math.asin(z) * 180) / Math.PI,
+  };
+  return surfaceView(orbit, landingFor(st));
+}
+
 export function wireControls(deps: ControlsDeps): Controls {
   const { tx } = deps;
   const el = {
@@ -62,75 +103,136 @@ export function wireControls(deps: ControlsDeps): Controls {
     badge: byId("scaleBadge", HTMLParagraphElement),
     when: byId("whenTxt", HTMLElement),
     phase: byId("phaseTxt", HTMLElement),
+    sun: byId("sunTxt", HTMLElement),
+    moon: byId("moonTxt", HTMLElement),
     play: byId("play", HTMLButtonElement),
     now: byId("now", HTMLButtonElement),
     speed: byId("speed", HTMLSelectElement),
     date: byId("date", HTMLInputElement),
     time: byId("time", HTMLInputElement),
+    place: byId("place", HTMLSelectElement),
     viewSystem: byId("viewSystem", HTMLButtonElement),
     viewEarth: byId("viewEarth", HTMLButtonElement),
+    viewSurface: byId("viewSurface", HTMLButtonElement),
+    enlarge: byId("enlargeSky", HTMLButtonElement),
   };
+  fillPlaces(el.place, (key) => tx.t(key), tx.t("placeCustom"));
 
-  // View presets (task 0028): the system view fits the figure's current shape.
+  // View presets (tasks 0028, 0029): the system view fits the figure's current shape.
+  const look = (): SurfaceLook => deps.getState().view.look;
   el.viewSystem.addEventListener("click", () => {
     const aspect = el.canvas.clientWidth / Math.max(1, el.canvas.clientHeight);
-    deps.moveCamera(systemViewCamera(aspect), true);
+    deps.moveCamera(orbitView(systemViewCamera(aspect), look()), true);
   });
   el.viewEarth.addEventListener("click", () => {
-    deps.moveCamera(earthViewCamera(earthHeliocentricAu(deps.getState().tMs)), true);
+    const earth = earthHeliocentricAu(deps.getState().tMs);
+    deps.moveCamera(orbitView(earthViewCamera(earth), look()), true);
+  });
+  el.viewSurface.addEventListener("click", () => {
+    deps.moveCamera(standOnEarthView(deps.getState()), true);
+  });
+  el.enlarge.addEventListener("click", () => {
+    const st = deps.getState();
+    deps.update({ ...st, enlargeSky: !st.enlargeSky });
   });
   // Keyboard alternative to dragging and zooming on the focused figure.
   el.canvas.addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    const next = cameraAfterKey(deps.getState().camera, e.key);
+    const st = deps.getState();
+    const next = viewAfterKey(st.view, e.key, landingFor(st));
     if (!next) return;
     e.preventDefault();
     deps.moveCamera(next, false);
   });
 
+  el.place.addEventListener("change", () => {
+    const p = placeFromMenu(el.place.value);
+    if (p)
+      deps.update(
+        { ...deps.getState(), location: { latDeg: p.latDeg, lonDeg: p.lonDeg } },
+        "place",
+      );
+  });
   el.play.addEventListener("click", () => {
     const st = deps.getState();
-    deps.update({ ...st, playing: !st.playing }, false);
+    deps.update({ ...st, playing: !st.playing });
   });
   el.now.addEventListener("click", () => {
-    deps.update({ ...deps.getState(), tMs: clampTime(deps.now()) }, true);
+    deps.update({ ...deps.getState(), tMs: clampTime(deps.now()) }, "time");
   });
   el.speed.addEventListener("change", () => {
     const speed = parseSpeed(el.speed.value);
-    if (speed) deps.update({ ...deps.getState(), speed }, false);
+    if (speed) deps.update({ ...deps.getState(), speed });
   });
   const onDateTime = (): void => {
     const tMs = parseDateTimeInputs(el.date.value, el.time.value);
     // An incomplete or invalid entry (while typing) is left alone until it is valid.
-    if (tMs !== null) deps.update({ ...deps.getState(), tMs: clampTime(tMs) }, true);
+    if (tMs !== null) deps.update({ ...deps.getState(), tMs: clampTime(tMs) }, "time");
   };
   el.date.addEventListener("change", onDateTime);
   el.time.addEventListener("change", onDateTime);
+
+  /** "23° above the horizon, azimuth 145° (SE)" – numbers via Intl. */
+  const bodyText = (p: Horizontal): string =>
+    tx.t(p.altDeg >= 0 ? "bodyAbove" : "bodyBelow", {
+      alt: tx.fmt.deg(Math.abs(p.altDeg)),
+      az: tx.fmt.deg(p.azDeg),
+      dir: tx.t(compassKey(p.azDeg)),
+    });
 
   return {
     show(st) {
       const { t, fmt } = tx;
       const when = t("dateTime", { date: fmt.longDate(st.tMs), time: fmt.time(st.tMs) });
       const phase = t(PHASE_KEYS[moonPhaseAt(st.tMs)]);
-      const sc = scaleForCamera(st.camera);
-      const scale = isTrueScale(sc)
-        ? t("scaleTrue")
-        : t("scaleNotTrue", {
-            sun: fmt.integer(sc.factors.sun),
-            body: fmt.integer(sc.factors.body),
-            distance: fmt.integer(sc.factors.moonDistance),
-          });
+      const { latDeg, lonDeg } = st.location;
+      const pos = sunMoonPosition(st.tMs, latDeg, lonDeg);
+      const sunTxt = bodyText(pos.sun);
+      const moonTxt = bodyText(pos.moon);
+      const v = st.view;
+      const surface = onSurface(v);
+      const sc = scaleForCamera(v.orbit);
+      const enlarged = v.descent > 0 && st.enlargeSky;
+      const scale = enlarged
+        ? t("scaleSkyEnlarged", { factor: fmt.integer(SKY_ENLARGE_FACTOR) })
+        : isTrueScale(sc)
+          ? t("scaleTrue")
+          : t("scaleNotTrue", {
+              sun: fmt.integer(sc.factors.sun),
+              body: fmt.integer(sc.factors.body),
+              distance: fmt.integer(sc.factors.moonDistance),
+            });
       setText(el.when, when);
       setText(el.phase, phase);
+      setText(el.sun, sunTxt);
+      setText(el.moon, moonTxt);
       setText(el.badge, scale);
       setText(el.play, t(st.playing ? "pause" : "play"));
-      const el0 = st.camera.elevationDeg;
-      const side = t(
-        el0 >= SIDE_EDGE_DEG ? "sideAbove" : el0 <= -SIDE_EDGE_DEG ? "sideBelow" : "sideEdge",
-      );
-      const view = t(targetBlend(st.camera.distance) >= 0.5 ? "viewAriaEarth" : "viewAriaSystem", {
-        side,
-      });
+      el.enlarge.hidden = v.descent === 0;
+      setAttr(el.enlarge, "aria-pressed", String(st.enlargeSky));
+      setAttr(el.viewSurface, "aria-pressed", String(surface));
+      const place = presetAt(st.location);
+      const placeName = place ? t(place.nameKey) : t("placeCustom");
+      let view: string;
+      if (surface) {
+        view = t("viewAriaSurface", {
+          place: placeName,
+          direction: t(directionKey(v.look.lookAzDeg)),
+          sky: t(SKY_KEYS[skyKind(skyLight(pos.sun.altDeg))]),
+          sun: sunTxt,
+          moon: moonTxt,
+        });
+      } else if (v.descent > 0) {
+        view = t("viewAriaDescent", { place: placeName });
+      } else {
+        const e = v.orbit.elevationDeg;
+        const side = t(
+          e >= SIDE_EDGE_DEG ? "sideAbove" : e <= -SIDE_EDGE_DEG ? "sideBelow" : "sideEdge",
+        );
+        view = t(targetBlend(v.orbit.distance) >= 0.5 ? "viewAriaEarth" : "viewAriaSystem", {
+          side,
+        });
+      }
       setAttr(
         el.canvas,
         "aria-label",
@@ -143,6 +245,8 @@ export function wireControls(deps: ControlsDeps): Controls {
         }),
       );
       if (el.speed.value !== st.speed) el.speed.value = st.speed;
+      const placeValue = placeMenuValue(st.location);
+      if (el.place.value !== placeValue) el.place.value = placeValue;
       // Leave an input alone while the visitor is typing in it.
       const focused = document.activeElement;
       const date = dateInputValue(st.tMs);

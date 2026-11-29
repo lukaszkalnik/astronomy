@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { cross, earthOrientation, mulMat3Vec3, type Vec3 } from "../../lib/astro";
-import { fromRenderFrame, renderPixelRatio, rotationToRenderFrame, toRenderFrame } from "./frame";
+import {
+  fromRenderFrame,
+  localToRenderFrame,
+  renderPixelRatio,
+  rotationToRenderFrame,
+  toRenderFrame,
+} from "./frame";
 
 const close = (a: Vec3, b: Vec3): void => {
   a.forEach((v, i) => expect(v).toBeCloseTo(b[i] ?? Number.NaN, 12));
@@ -53,5 +59,18 @@ describe("renderPixelRatio", () => {
     expect(renderPixelRatio(2.625)).toBe(2);
     expect(renderPixelRatio(0.5)).toBe(1);
     expect(renderPixelRatio(Number.NaN)).toBe(1);
+  });
+});
+
+describe("localToRenderFrame", () => {
+  it("maps east, north, up to x, −z, y and stays right-handed", () => {
+    close(localToRenderFrame([1, 0, 0]), [1, 0, 0]);
+    close(localToRenderFrame([0, 1, 0]), [0, 0, -1]);
+    close(localToRenderFrame([0, 0, 1]), [0, 1, 0]);
+    // east × north = up in both frames.
+    close(
+      cross(localToRenderFrame([1, 0, 0]), localToRenderFrame([0, 1, 0])),
+      localToRenderFrame([0, 0, 1]),
+    );
   });
 });

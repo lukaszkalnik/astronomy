@@ -76,7 +76,7 @@ describe("catalogs", () => {
 describe("lookupMessage", () => {
   it("finds namespaced keys", () => {
     expect(lookupMessage("pl", "common.compassN")).toBe("Pn");
-    expect(lookupMessage("en", "moonPath.placeCologne")).toBe("Cologne");
+    expect(lookupMessage("en", "common.placeCologne")).toBe("Cologne");
   });
 
   it("throws for bad, unknown and inherited keys", () => {

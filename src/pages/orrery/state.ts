@@ -1,11 +1,13 @@
 /**
- * Page state of the 3D model (orrery, tasks 0025, 0027, 0028). One typed object;
+ * Page state of the 3D model (orrery, tasks 0025, 0027–0029). One typed object;
  * the animation loop advances it with `advance()`, controls change it, and
  * the renderer only reads it. Pure: time is always passed in.
  */
 import { MS_PER_DAY, MS_PER_HOUR } from "../../lib/astro";
 import { URL_MAX_YEAR, URL_MIN_YEAR } from "../../lib/urlState";
-import { clampCamera, SYSTEM_VIEW } from "./camera";
+import { SYSTEM_VIEW } from "./camera";
+import { DEFAULT_LOCATION, type Location } from "../shared/location";
+import { clampView, orbitView, type ViewState } from "./view";
 
 /** Longest real frame step taken into account (ms); longer gaps (tab switch, debugger) are clamped. */
 export const MAX_FRAME_MS = 100;
@@ -52,7 +54,12 @@ export interface OrreryState {
   speed: SpeedKey;
   /** Whether simulated time runs. */
   playing: boolean;
-  camera: OrbitCamera;
+  /** Camera: orbit, descent and the observer's look (view.ts). */
+  view: ViewState;
+  /** The observer's place (surface view, readout). */
+  location: Location;
+  /** Surface view: Sun and Moon drawn enlarged (the badge says so). */
+  enlargeSky: boolean;
 }
 
 /** `tMs` limited to the model's time range (NaN → the start of the range). */
@@ -61,21 +68,30 @@ export function clampTime(tMs: number): number {
   return Math.min(tMs, MAX_T_MS);
 }
 
+/** Optional parts of the start state (from the link, storage or the figure's shape). */
+export interface StartOptions {
+  view?: ViewState;
+  location?: Location;
+  enlargeSky?: boolean;
+}
+
 /**
- * Start state at `tMs`, default speed, seen by `camera` (default: the "whole
- * system" view, camera.ts); time stands still when the visitor prefers
- * reduced motion.
+ * Start state at `tMs`, default speed, seen as `opts.view` says (default: the
+ * "whole system" view, camera.ts), at `opts.location` (default Cologne);
+ * time stands still when the visitor prefers reduced motion.
  */
 export function createState(
   tMs: number,
   reducedMotion: boolean,
-  camera: OrbitCamera = SYSTEM_VIEW,
+  opts: StartOptions = {},
 ): OrreryState {
   return {
     tMs: clampTime(tMs),
     speed: DEFAULT_SPEED,
     playing: !reducedMotion,
-    camera: clampCamera(camera),
+    view: clampView(opts.view ?? orbitView(SYSTEM_VIEW)),
+    location: opts.location ?? { ...DEFAULT_LOCATION },
+    enlargeSky: opts.enlargeSky ?? false,
   };
 }
 

@@ -13,6 +13,14 @@ export default {
   compassSW: "SW",
   compassW: "W",
   compassNW: "NW",
+  /** Preset places of the place menus (src/pages/shared/location.ts). */
+  placeCologne: "Köln",
+  placeGliwice: "Gliwice",
+  placeNorthCape: "Nordkap",
+  placeRome: "Rom",
+  placeCairo: "Kairo",
+  placeQuito: "Äquator (Quito)",
+  placeSydney: "Sydney",
   /** Root page (language choice) and 404 page. */
   chooseLanguage: "Sprache wählen",
   notFoundTitle: "Seite nicht gefunden",

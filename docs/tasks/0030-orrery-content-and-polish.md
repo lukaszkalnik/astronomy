@@ -58,6 +58,23 @@ Leftovers from 0028 (to decide / do here):
 - The "how to move the view" help (list under the time controls) and the
   scale sentence are first drafts; fold them into the final explanations.
 
+Leftovers from 0029 (to decide / do here):
+- The orrery chunk is 599 kB minified (150 kB gzip), right at the 600 kB
+  warning limit: part of the performance budget (e.g. split the surface
+  scene, or raise the limit with a reason).
+- On phones the preset chips cover the lower part of the figure, where the
+  compass letters on the horizon often are; the HTML horizon labels do not
+  avoid the chips, the Sun / Moon or each other (use the label rules of
+  requirement 2).
+- The descent is a first version: the Earth's map is blurry close up, and
+  while the surface scene fades in, its horizon and the space scene's limb
+  (seen from 10–40 km, 64 × 32 sphere) do not quite meet. Check how it feels
+  with the final texts; maybe a short "landing" hint.
+- The surface aria-label is long (place, direction, sky, Sun, Moon) and
+  updates every frame while time runs (requirement 3: throttle).
+- Sky colours (day / twilight / night gradient, twilight glow) and ground
+  colours are first drafts; no stars yet (out of scope of 0029).
+
 ## Acceptance criteria
 - [ ] Text review in de, en (+ en-US), fr, pl (Workflow 7)
 - [ ] Screenshot review: space view, Earth view, surface by day / night, at

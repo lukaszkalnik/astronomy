@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { MS_PER_DAY } from "../../lib/astro";
+import { DEFAULT_LOCATION } from "../shared/location";
 import { MAX_DISTANCE_AU, SYSTEM_VIEW } from "./camera";
+import { orbitView, SURFACE_FOV_MIN_DEG } from "./view";
 import {
   advance,
   clampTime,
@@ -84,10 +86,27 @@ describe("clampTime", () => {
   });
 });
 
-describe("createState camera", () => {
-  it("starts with the whole-system view, or a given camera within the limits", () => {
-    expect(createState(T0, false).camera).toEqual(SYSTEM_VIEW);
-    const c = createState(T0, false, { distance: 99, azimuthDeg: 190, elevationDeg: 0 }).camera;
-    expect(c).toEqual({ distance: MAX_DISTANCE_AU, azimuthDeg: -170, elevationDeg: 0 });
+describe("createState view, place and sky size", () => {
+  it("starts with the whole-system view, or a given view within the limits", () => {
+    const st = createState(T0, false);
+    expect(st.view.orbit).toEqual(SYSTEM_VIEW);
+    expect(st.view.descent).toBe(0);
+    const v = createState(T0, false, {
+      view: orbitView({ distance: 99, azimuthDeg: 190, elevationDeg: 0 }),
+    }).view;
+    expect(v.orbit).toEqual({ distance: MAX_DISTANCE_AU, azimuthDeg: -170, elevationDeg: 0 });
+    const s = createState(T0, false, {
+      view: { orbit: SYSTEM_VIEW, descent: 3, look: { lookAzDeg: 400, lookAltDeg: 0, fovDeg: 1 } },
+    }).view;
+    expect(s.descent).toBe(1);
+    expect(s.look).toEqual({ lookAzDeg: 40, lookAltDeg: 0, fovDeg: SURFACE_FOV_MIN_DEG });
+  });
+
+  it("starts in Cologne with true sizes unless told otherwise", () => {
+    expect(createState(T0, false).location).toEqual(DEFAULT_LOCATION);
+    expect(createState(T0, false).enlargeSky).toBe(false);
+    const st = createState(T0, false, { location: { latDeg: -33, lonDeg: 18 }, enlargeSky: true });
+    expect(st.location).toEqual({ latDeg: -33, lonDeg: 18 });
+    expect(st.enlargeSky).toBe(true);
   });
 });

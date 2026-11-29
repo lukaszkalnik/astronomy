@@ -28,6 +28,9 @@ Users can use their own location instead of the fixed `PLACES` list.
 ## Acceptance criteria
 - [ ] The orrery surface view (task 0029, built before this task) gets the
       same location choice via the shared module 0029 extracted
+      (`src/pages/shared/location.ts`: presets, `site.location` storage,
+      `place` / `lat` / `lon` URL codec, place menu; the orrery has the menu
+      only, no latitude slider – add the new inputs to both pages)
 - [ ] Works with permission denied / unavailable (clear, localized message)
 - [ ] Location persists (localStorage) and is reflected in the URL (0010)
 - [ ] Malicious manual input / city name test: rendered inert

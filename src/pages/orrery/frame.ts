@@ -45,3 +45,11 @@ export function renderPixelRatio(devicePixelRatio: number): number {
   if (!Number.isFinite(devicePixelRatio) || devicePixelRatio < 1) return 1;
   return Math.min(devicePixelRatio, MAX_PIXEL_RATIO);
 }
+
+/**
+ * Local frame of the surface view (east, north, up; sky.ts) → the render
+ * frame of the surface scene (y-up): render = (east, up, −north), right-handed.
+ */
+export function localToRenderFrame([e, n, u]: Vec3): Vec3 {
+  return [e, u, -n];
+}

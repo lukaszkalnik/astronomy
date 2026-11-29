@@ -36,14 +36,6 @@ export default {
   customLatitude: "Własna szerokość",
   when: "{date}, godz. {time}",
 
-  placeCologne: "Kolonia",
-  placeGliwice: "Gliwice",
-  placeNorthCape: "Przylądek Północny",
-  placeRome: "Rzym",
-  placeCairo: "Kair",
-  placeQuito: "Równik (Quito)",
-  placeSydney: "Sydney",
-
   phaseAria: "Faza Księżyca",
   moonMaxCaption: "Najwyższe położenie Księżyca tego dnia",
   moonMaxAt: "o godz. {time}",

@@ -27,7 +27,9 @@ third-party requests.
     that visitor IP addresses are logged for security purposes, and the
     site operator cannot switch that off. The policy should say exactly this:
     we collect nothing, the host does;
-  - `index.html` stores the chosen location in `localStorage` (`moonPath.location`). It stays on
+  - The moon path page and the orrery (task 0029) store the chosen location in
+    `localStorage` (`site.location`, one entry for the whole site; renamed from
+    `moonPath.location` in 0029). It stays on
     the device and is never transmitted. Under § 25 (2) Nr. 2 TDDDG it is
     strictly necessary for a function the user explicitly asks for, so no
     consent is needed. Say so in the policy;
@@ -36,7 +38,7 @@ third-party requests.
     to describe Google Fonts.
   - Shareable links (task 0010): the address bar and a copied link carry the
     shown date/time and place (`?d=…&place=…` / `lat`, `lon`; sunset: `lat`,
-    `day`). Nothing is sent by the page; the visitor decides whether to share
+    `day`; orrery: `d`, the camera and, on the way down to the ground, the place). Nothing is sent by the page; the visitor decides whether to share
     the link (and the host then sees the query string in its logs like any
     URL). A location opened from a link is not stored in `localStorage`
     until the visitor changes it. Say so in the policy;

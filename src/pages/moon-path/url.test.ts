@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PLACES } from "./places";
+import { PLACES } from "../shared/location";
 import { moonPathSearch, parseMoonPathUrl } from "./url";
 
 describe("parseMoonPathUrl", () => {

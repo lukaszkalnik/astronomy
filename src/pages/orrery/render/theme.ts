@@ -10,6 +10,18 @@ const TOKENS = {
   earthAxis: "--scene-earth-axis",
   earthOrbit: "--scene-earth-orbit",
   moonOrbit: "--scene-moon-orbit",
+  observer: "--scene-observer",
+  skyDayZenith: "--sky-day-zenith",
+  skyDayHorizon: "--sky-day-horizon",
+  skyTwilightZenith: "--sky-twilight-zenith",
+  skyTwilightHorizon: "--sky-twilight-horizon",
+  skyTwilightGlow: "--sky-twilight-glow",
+  skyNightZenith: "--sky-night-zenith",
+  skyNightHorizon: "--sky-night-horizon",
+  groundDay: "--ground-day",
+  groundNight: "--ground-night",
+  horizonLine: "--sky-horizon-line",
+  gridLine: "--sky-grid-line",
 } as const;
 
 export type SceneTheme = Readonly<Record<keyof typeof TOKENS, string>>;

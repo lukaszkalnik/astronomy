@@ -56,15 +56,6 @@ export default {
   /** Date and time above the controls. */
   when: "{date}, {time} Uhr",
 
-  // Places (preset menu)
-  placeCologne: "Köln",
-  placeGliwice: "Gliwice",
-  placeNorthCape: "Nordkap",
-  placeRome: "Rom",
-  placeCairo: "Kairo",
-  placeQuito: "Äquator (Quito)",
-  placeSydney: "Sydney",
-
   // Readouts
   phaseAria: "Mondphase",
   moonMaxCaption: "Höchster Mondstand an diesem Tag",

@@ -41,6 +41,16 @@ for (const lang of LANGS) {
     await page.evaluate(() => document.fonts.ready);
     await expectNoAxeViolations(page);
   });
+
+  test(`${lang}/orrery.html on the ground (task 0029) has no axe violations`, async ({ page }) => {
+    // Surface view with its horizon labels, the enlarge switch shown and pressed.
+    await page.goto(
+      `${lang}/orrery.html?d=2026-12-21T19:30Z&dist=0.00013&az=40&el=10&desc=1&laz=135&lalt=20&fov=70&place=sydney&big=1`,
+    );
+    await expect(page.locator("#enlargeSky")).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await expectNoAxeViolations(page);
+  });
 }
 
 test("404 page has no axe violations", async ({ page }) => {

@@ -10,7 +10,7 @@ export default {
   eyebrow: "Model 3D · w budowie",
   heading: "Słońce, Ziemia i Księżyc w 3D",
   standfirst:
-    "Słońce, Ziemia i Księżyc stoją tu tam, gdzie naprawdę są w wybranej chwili. Puść czas: Ziemia się obraca, Księżyc krąży wokół Ziemi, a oba ciała wędrują wokół Słońca.",
+    "Słońce, Ziemia i Księżyc stoją tu tam, gdzie naprawdę są w wybranej chwili. Puść czas: Ziemia się obraca, Księżyc krąży wokół Ziemi, a oba ciała wędrują wokół Słońca. Przybliż aż do powierzchni Ziemi, a zobaczysz, jak Słońce i Księżyc wędrują po niebie nad twoim miejscem.",
 
   figureHeading: "Słońce, Ziemia i Księżyc w przestrzeni",
   sceneAria: "Model 3D w chwili: {when}, {view} Faza Księżyca: {phase}. {scale} {motion}",
@@ -38,10 +38,12 @@ export default {
   viewSystem: "Cały układ",
   viewEarth: "Ziemia z bliska",
   viewHintDrag: "Przeciąganie (myszą lub palcem): obracanie i przechylanie widoku",
-  viewHintZoom: "Kółko myszy lub dwa palce: przybliżanie i oddalanie",
+  viewHintZoom:
+    "Kółko myszy lub dwa palce: przybliżanie i oddalanie – tuż przy Ziemi zjeżdżasz dalej, aż na jej powierzchnię",
   viewHintKeys:
-    "Klawiatura, gdy obraz jest zaznaczony: strzałki obracają, + i − przybliżają i oddalają",
-  viewHintPresets: "Przyciski na dole obrazu: powrót do całego układu albo zbliżenie do Ziemi",
+    "Klawiatura, gdy obraz jest zaznaczony: strzałki obracają (na Ziemi: rozglądanie się), + i − przybliżają i oddalają",
+  viewHintPresets:
+    "Przyciski na dole obrazu: cały układ, Ziemia z bliska albo stanie na Ziemi w twoim miejscu obserwacji",
   viewHintScale:
     "Im bliżej Ziemi, tym bardziej rozmiary zbliżają się do prawdziwej skali – etykieta w lewym górnym rogu obrazu pokazuje, jak bardzo są powiększone.",
 
@@ -73,7 +75,47 @@ export default {
   phaseWaningCrescent: "Sierp ubywający",
 
   statusHeading: "Co jeszcze powstanie",
-  statusText: "To objaśnienie jest w budowie. W kolejnych krokach:",
-  statusSurface: "Widok nieba z wybranego miejsca na Ziemi.",
-  statusExplain: "Objaśnienia i podpisy do tego, co pokazuje model.",
+  statusText:
+    "To objaśnienie jest w budowie. W kolejnym kroku: objaśnienia i podpisy do tego, co pokazuje model.",
+
+  // Surface view (task 0029)
+  viewSurface: "Stań na Ziemi",
+  enlargeSky: "Powiększ Słońce i Księżyc",
+  viewHintSurface:
+    "Na Ziemi: przeciągnij, żeby się rozejrzeć; przybliżanie i oddalanie zmienia wycinek nieba, a dalsze oddalanie zabiera cię z powrotem w kosmos.",
+  viewAriaDescent: "w drodze w dół do miejsca obserwacji: {place}.",
+  viewAriaSurface:
+    "widok z ziemi w miejscu {place}, spojrzenie na {direction}, {sky}: Słońce {sun}; Księżyc {moon}.",
+  dirN: "północ",
+  dirNE: "północny wschód",
+  dirE: "wschód",
+  dirSE: "południowy wschód",
+  dirS: "południe",
+  dirSW: "południowy zachód",
+  dirW: "zachód",
+  dirNW: "północny zachód",
+  skyDay: "w dzień",
+  skyTwilight: "o świcie lub zmierzchu",
+  skyNight: "w nocy",
+  scaleSkyEnlarged: "Nie w skali – Słońce i Księżyc powiększone ×{factor}",
+  readoutSun: "Słońce",
+  readoutMoon: "Księżyc",
+  bodyAbove: "{alt} nad horyzontem, azymut {az} ({dir})",
+  bodyBelow: "{alt} pod horyzontem, azymut {az} ({dir})",
+  placeLabel: "Miejsce obserwacji",
+  placeCustom: "Inne miejsce",
+  placeHint:
+    "Miejsce określa widok z ziemi i położenie Słońca i Księżyca. Zapisuje się w twojej przeglądarce i obowiązuje też na stronie o drodze Księżyca.",
+  termsHeading: "Co oznaczają te kąty",
+  termAltitude: "Wysokość",
+  termAltitudeDef:
+    "Kąt między Słońcem lub Księżycem a horyzontem: 0° leży na horyzoncie, 90° dokładnie nad tobą. Pod horyzontem ciała nie widać z twojego miejsca.",
+  termAzimuth: "Azymut",
+  termAzimuthDef:
+    "Kierunek świata liczony zgodnie z ruchem wskazówek zegara od północy: północ 0°, wschód 90°, południe 180°, zachód 270°.",
+  refractionNote:
+    "Słońce i Księżyc są tu pokazane w swoim położeniu geometrycznym, bez załamania światła w powietrzu (refrakcji): przy horyzoncie w rzeczywistości widać je mniej więcej pół stopnia wyżej.",
+  legendObserver: "Czerwona kropka na Ziemi: twoje miejsce obserwacji",
+  legendHorizon: "Na Ziemi: horyzont z kierunkami świata",
+  legendGrid: "Na Ziemi: linie na wysokości 30° i 60°",
 } satisfies OrreryCatalog;

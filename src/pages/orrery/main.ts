@@ -5,39 +5,55 @@ import earthTextureUrl from "./assets/earth.webp";
 import { byId } from "../../i18n/dom";
 import { orreryLoaders } from "../../i18n/orrery";
 import { initPageI18n } from "../../i18n/page";
+import { loadLocation, saveLocation } from "../shared/location";
 import { createUrlSync } from "../shared/shareLink";
-import { interpolateCamera, PRESET_ANIMATION_MS, systemViewCamera } from "./camera";
+import { PRESET_ANIMATION_MS, systemViewCamera } from "./camera";
 import { wireControls } from "./controls";
 import type { Text } from "./i18n";
 import { startLoop } from "./loop";
 import { createSceneRenderer } from "./render/renderer";
 import { readSceneTheme } from "./render/theme";
-import { advance, createState, MAX_FRAME_MS, type OrbitCamera, type OrreryState } from "./state";
-import { orrerySearch, parseOrreryUrl } from "./url";
+import { createSkyLabels } from "./skyLabels";
+import { advance, createState, MAX_FRAME_MS, type OrreryState } from "./state";
+import { orrerySearch, parseOrreryUrl, viewFromUrl } from "./url";
+import { interpolateView, orbitView, zoomDepth, type ViewState } from "./view";
 
 const tx: Text = await initPageI18n("orrery", orreryLoaders);
 const canvas = byId("scene", HTMLCanvasElement);
 const fig = byId("sceneFig", HTMLDivElement);
 
-// A moment and a view from the link win; otherwise "now", seen as the whole system (task 0010).
+// A moment, a view and a place from the link win; otherwise "now", seen as the
+// whole system, at the stored place (task 0010). A place from a link is not stored.
 const fromUrl = parseOrreryUrl(location.search);
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
-let st: OrreryState = createState(
-  fromUrl.tMs ?? Date.now(),
-  reducedMotion,
-  fromUrl.camera ?? systemViewCamera(aspect),
-);
+const urlLocation = fromUrl.location;
+const stored = loadLocation();
+let st: OrreryState = createState(fromUrl.tMs ?? Date.now(), reducedMotion, {
+  view: viewFromUrl(fromUrl) ?? orbitView(systemViewCamera(aspect)),
+  location: {
+    latDeg: urlLocation?.latDeg ?? stored.latDeg,
+    lonDeg: urlLocation?.lonDeg ?? stored.lonDeg,
+  },
+  enlargeSky: fromUrl.enlargeSky ?? false,
+});
 // The address bar carries `d` only once the visitor has chosen a moment (or the link had one),
-// and the camera only once the visitor has moved it (task 0028).
+// the camera once the visitor has moved it (task 0028), the place once chosen – and with
+// any view on the way down, whose sky depends on it (task 0029).
 let linkedTime = fromUrl.tMs !== undefined;
 let linkedCamera = fromUrl.camera !== undefined;
+let linkedPlace = urlLocation !== undefined;
 const urlSync = createUrlSync(() =>
-  orrerySearch(linkedTime ? st.tMs : null, linkedCamera ? st.camera : null),
+  orrerySearch({
+    tMs: linkedTime ? st.tMs : null,
+    view: linkedCamera ? st.view : null,
+    location: linkedPlace || (linkedCamera && st.view.descent > 0) ? st.location : null,
+    enlargeSky: st.enlargeSky,
+  }),
 );
 
-/** A camera move to a preset in progress (task 0028). */
-let flight: { from: OrbitCamera; to: OrbitCamera; elapsedMs: number } | null = null;
+/** A camera move to a preset in progress (tasks 0028, 0029). */
+let flight: { from: ViewState; to: ViewState; elapsedMs: number; durationMs: number } | null = null;
 const cameraChosen = (): void => {
   linkedCamera = true;
   urlSync.schedule();
@@ -62,15 +78,17 @@ const renderer = createSceneRenderer(
     onInput: () => loop?.wake(),
   },
 );
+const labels = createSkyLabels(byId("skyLabels", HTMLDivElement), tx);
 
-/** Draw the state; a drag or zoom of the visitor comes back as a new camera. */
+/** Draw the state; a drag or zoom of the visitor comes back as a new view. */
 function draw(): void {
   if (!renderer) return;
-  const cam = renderer.render(st);
-  if (cam !== st.camera) {
-    st = { ...st, camera: cam };
+  const drawn = renderer.render(st);
+  if (drawn.view !== st.view) {
+    st = { ...st, view: drawn.view };
     cameraChosen();
   }
+  labels.update(drawn);
   controls?.show(st);
 }
 
@@ -83,8 +101,8 @@ const loop = renderer
         st = advance(st, dtMs);
         if (flight) {
           flight.elapsedMs += Math.min(dtMs, MAX_FRAME_MS);
-          const u = flight.elapsedMs / PRESET_ANIMATION_MS;
-          st = { ...st, camera: interpolateCamera(flight.from, flight.to, u) };
+          const u = flight.elapsedMs / flight.durationMs;
+          st = { ...st, view: interpolateView(flight.from, flight.to, u) };
           if (u >= 1) flight = null;
         }
         draw();
@@ -97,25 +115,40 @@ const loop = renderer
     )
   : null;
 
+/**
+ * Preset flights take `PRESET_ANIMATION_MS` for an ordinary move and up to
+ * twice that for the long way from the whole system down to the surface.
+ */
+function flightMs(from: ViewState, to: ViewState): number {
+  const span = Math.abs(zoomDepth(to) - zoomDepth(from));
+  return PRESET_ANIMATION_MS * Math.min(2, Math.max(1, span / 6));
+}
+
 const controls = renderer
   ? wireControls({
       tx,
       getState: () => st,
       now: () => Date.now(),
-      update(next, timeSet) {
+      update(next, linked) {
         const paused = st.playing && !next.playing;
+        const enlargeToggled = next.enlargeSky !== st.enlargeSky;
         st = next;
-        // The link follows a chosen moment, and the moment where the visitor paused.
-        if (timeSet || paused) {
-          linkedTime = true;
-          urlSync.schedule();
+        if (linked === "place") {
+          linkedPlace = true;
+          saveLocation(st.location);
         }
+        // The link follows a chosen moment, and the moment where the visitor paused.
+        if (linked === "time" || paused) linkedTime = true;
+        if (linked !== undefined || paused || enlargeToggled) urlSync.schedule();
         draw();
         loop?.wake();
       },
       moveCamera(to, animate) {
-        flight = animate && !reducedMotion ? { from: st.camera, to, elapsedMs: 0 } : null;
-        if (!flight) st = { ...st, camera: to };
+        flight =
+          animate && !reducedMotion
+            ? { from: st.view, to, elapsedMs: 0, durationMs: flightMs(st.view, to) }
+            : null;
+        if (!flight) st = { ...st, view: to };
         cameraChosen();
         draw();
         loop?.wake();
@@ -126,7 +159,14 @@ const controls = renderer
 if (!renderer) {
   // No WebGL: a short explanation instead of an empty figure (task 0025).
   canvas.hidden = true;
-  for (const id of ["scaleBadge", "readout", "viewControls", "timeControls", "viewHelp"]) {
+  for (const id of [
+    "scaleBadge",
+    "readout",
+    "viewControls",
+    "timeControls",
+    "placeControls",
+    "viewHelp",
+  ]) {
     byId(id, HTMLElement).hidden = true;
   }
   byId("noWebgl", HTMLParagraphElement).hidden = false;

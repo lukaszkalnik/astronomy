@@ -10,7 +10,7 @@ import {
 } from "../../lib/astro";
 import type { Elements } from "./elements";
 import { latitudeText, PHASE_KEYS, type Text } from "./i18n";
-import { PLACES } from "./places";
+import { placeMenuValue } from "../shared/location";
 import { drawCycle, type CycleLayout } from "./render/cycle";
 import { moonIcon } from "./render/phaseIcon";
 import { drawSky } from "./render/sky";
@@ -42,8 +42,7 @@ export function update(el: Elements, st: MoonPathState, layouts: Layouts, tx: Te
   el.lat.setAttribute("aria-valuetext", el.latLbl.textContent);
   // Day of the year: read out as the date it stands for (task 0009).
   el.doy.setAttribute("aria-valuetext", fmt.date(st.tMs));
-  const placeIndex = PLACES.findIndex((p) => p.latDeg === st.latDeg && p.lonDeg === st.lonDeg);
-  el.place.value = placeIndex < 0 ? "x" : String(placeIndex);
+  el.place.value = placeMenuValue(st);
   el.when.textContent = t("when", { date: fmt.longDate(st.tMs), time: fmt.time(st.tMs) });
 
   const sky = drawSky(el.sky, st, tx);

@@ -20,7 +20,9 @@ French, Polish (task 0014), each under its own path prefix `/de/ /en/ /fr/ /pl/`
   positions, orbits, enlarged sizes with a "not to scale" badge), time
   controls (task 0027) and the camera: drag / wheel / pinch / keys, presets
   "whole system" and "Earth", continuous zoom with Sun → Earth target
-  hand-over (task 0028).
+  hand-over (task 0028), and the surface view: zooming on down lands at the
+  chosen place – sky, horizon, Sun and Moon at true altitude / azimuth
+  (task 0029).
   Shared design of the epic (frames, scale blend, camera) in task 0025.
 - `/index.html` sends visitors to their browser language (English fallback);
   `/404.html` shows "not found" in all languages.
@@ -102,9 +104,13 @@ src/
     orrery/                 # page.html, main.ts, i18n.ts, state.ts, url.ts, timeInput.ts, controls.ts, loop.ts,
                             #   frame.ts (world ↔ three.js frame), scale.ts (scale blend), scene.ts (layout, orbits),
                             #   camera.ts (orbit camera: limits, target hand-over, keys, presets, flight),
-                            #   render/*.ts (three.js wrapped: renderer, cameraRig (OrbitControls), bodies, orbits, theme),
+                            #   view.ts (whole camera: orbit → descent → look, one zoom path), pose.ts (camera pose,
+                            #   projection), sky.ts (observer's sky, sky colours), compass.ts, skyLabels.ts (horizon labels),
+                            #   render/*.ts (three.js wrapped: renderer, cameraRig (OrbitControls + own zoom / look),
+                            #   bodies, orbits, sky (surface scene), theme),
                             #   assets/ (Earth map + LICENSES/)
-    shared/                 # DOM wiring used by several pages (shareLink.ts: address bar + "copy link")
+    shared/                 # used by several pages: shareLink.ts (address bar + "copy link"),
+                            #   location.ts (place presets, site.location storage, place/lat/lon URL codec, place menu)
     language-select/        # page.html + main.ts of the root redirect
     not-found/              # page.html + style.css of 404.html
   styles/
@@ -385,16 +391,19 @@ visitor privacy. Background and review findings: task 0016.
 - **URL state (task 0010):** moon path `?d=<UTC, YYYY-MM-DDTHH:MMZ>&place=<slug>`
   or `&lat=…&lon=…`; sunset `?lat=<0…72>&day=<1…366>`; orrery `?d=…` (written once the
   visitor picks a moment or pauses) `&dist=<AU>&az=<deg>&el=<deg>` (written
-  once the visitor moves the camera). Codecs in
+  once the visitor moves the camera) `&desc=<0…1>&laz=&lalt=&fov=` (on the way
+  down / on the ground, task 0029) `&place=…` (once chosen, or with a
+  descent) `&big=1` (Sun and Moon enlarged). Codecs in
   `src/pages/*/url.ts` (built on `src/lib/urlState.ts`); priority URL >
   `localStorage` > default. The address bar follows user changes only
   (`createUrlSync`, `replaceState`, throttled); opening a page never adds
   parameters, and a URL location is not saved to `localStorage`. A new
   control that changes what a link should show gets a parameter, a round-trip
   test and an E2E check (`tests/e2e/url-state.spec.ts`).
-- The moon path page persists the chosen location in `localStorage` key
-  `moonPath.location` (`{"lat":…,"lon":…}`, parsed by `parseStoredLocation` in
-  `src/pages/moon-path/state.ts`).
+- The moon path page and the orrery share the chosen location: `localStorage`
+  key `site.location` (`{"lat":…,"lon":…}`, parsed by `parseStoredLocation`),
+  presets and URL codec in `src/pages/shared/location.ts` (task 0029); place
+  names are `common.place…` keys.
 - Polar day/night: `sunsetGeometry()` (`src/lib/astro/sunsetGeometry.ts`) returns a
   discriminated union `{ state: "ok", … } | { state: "night" } | { state: "midnight" }`;
   every consumer must handle all three states.
@@ -411,10 +420,17 @@ visitor privacy. Background and review findings: task 0016.
   `toDataURL`, so E2E checks screenshot it (`tests/e2e/orrery.spec.ts`);
   headless Chromium renders with SwiftShader, which is deterministic for
   `@visual`. Every three.js bump (Dependabot) is checked against the visual
-  baselines. The camera state (`OrbitCamera` in `state.ts`) is ours:
-  `render/cameraRig.ts` lets three.js `OrbitControls` turn input into camera
-  moves and reads the state back each frame; limits, the Sun → Earth target
-  hand-over, keyboard steps and presets live in the pure `camera.ts`. The
+  baselines. The camera state (`ViewState` in `view.ts`: orbit camera,
+  descent, look) is ours: `render/cameraRig.ts` lets three.js `OrbitControls`
+  turn drags into orbit moves (its zoom is off), handles wheel / pinch along
+  the one zoom path of `view.ts` and the look drag on the ground, and reads
+  the state back each frame; limits, the Sun → Earth target hand-over,
+  keyboard steps and presets live in the pure `camera.ts` / `view.ts`, the
+  descent's camera pose in `pose.ts`. The surface view is its own small
+  scene in the observer's local frame (`render/sky.ts`, conversion
+  `localToRenderFrame()` in `frame.ts`), drawn over the space scene and
+  faded in at the end of the descent; its Sun / Moon directions come from
+  `sky.ts` and match `sunMoonPosition()` within 0.1° (`sky.test.ts`). The
   Earth map loads asynchronously; `#sceneFig[data-ready]` marks
   the first frame with it, and tests wait for that. Sizes in the scene come
   only from `scale.ts` (Earth's distance from the Sun is always true,

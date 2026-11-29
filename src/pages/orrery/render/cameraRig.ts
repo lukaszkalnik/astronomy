@@ -1,37 +1,43 @@
 /**
- * The three.js camera and its mouse / touch input (task 0028). three.js
- * `OrbitControls` turns drags into turning and wheel / pinch into zooming
- * (with damping and limits); the page's own state (`OrbitCamera`, camera.ts)
- * stays the source of truth: each frame the rig places the camera from the
- * state when the page changed it (preset, keyboard, link), moves the target
- * as camera.ts says (Sun → Earth hand-over), lets the controls apply the
- * visitor's input, and reads the state back.
+ * The three.js camera and its mouse / touch input (tasks 0028, 0029).
+ * three.js `OrbitControls` turns drags into turning the orbit camera (with
+ * damping and limits). Zoom is the page's own: wheel and pinch move along
+ * the one zoom path of view.ts (orbit distance → descent → field of view),
+ * and on the way down and on the surface a drag turns the observer's look.
+ * The page's own state (`ViewState`) stays the source of truth: each frame
+ * the rig places the camera from the state when the page changed it
+ * (preset, keyboard, link), lets the controls and the pending input change
+ * it, and returns the view as drawn with its pose (pose.ts).
  */
 import { PerspectiveCamera, Vector3 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { RAD_PER_DEG, type Vec3 } from "../../../lib/astro";
+import { RAD_PER_DEG, type ObserverFrame, type Vec3 } from "../../../lib/astro";
 import {
   cameraFromOffsetWorld,
-  cameraOffsetWorld,
   cameraTargetAu,
-  camerasClose,
   FOV_DEG,
   MAX_DISTANCE_AU,
   MAX_ELEVATION_DEG,
   MIN_DISTANCE_AU,
 } from "../camera";
 import { fromRenderFrame, toRenderFrame } from "../frame";
-import type { OrbitCamera } from "../state";
+import { viewPose, type CameraPose } from "../pose";
+import { lookAfterDrag, viewsClose, zoomView, type SurfaceLook, type ViewState } from "../view";
 
 /** Near and far clipping planes (AU); the logarithmic depth buffer copes with the ratio. */
 const NEAR_AU = 1e-6;
 const FAR_AU = 50;
+/** Nearest the near plane comes during the descent (AU, ≈ 150 m). */
+const MIN_NEAR_AU = 1e-9;
 /**
- * Wheel: one notch (deltaY 100) zooms by 0.95^ZOOM_SPEED ≈ 14 %, so the
- * whole range (≈ 4.7 decades) takes about 70 notches; a pinch to twice the
- * finger distance zooms by 2^ZOOM_SPEED ≈ 8×.
+ * Wheel: one notch (deltaY 100) zooms by 0.95^ZOOM_SPEED ≈ 14 % (as three.js
+ * OrbitControls did in task 0028); a pinch to twice the finger distance zooms
+ * by 2^ZOOM_SPEED ≈ 8×.
  */
 const ZOOM_SPEED = 3;
+/** Wheel deltas in lines / pages are scaled to pixels like OrbitControls does. */
+const LINE_PX = 16;
+const PAGE_PX = 100;
 /** Inertia after a drag (fraction of the remaining turn applied per frame). */
 const DAMPING_FACTOR = 0.1;
 
@@ -44,15 +50,24 @@ export interface CameraRigOptions {
   onInput(): void;
 }
 
+/** What the rig needs to know about the moment being drawn. */
+export interface RigContext {
+  earthAu: Vec3;
+  /** The observer's frame at that moment. */
+  frame: ObserverFrame;
+  /** The look on landing, if a zoom starts the descent (sky.ts `landingLook`). */
+  landing: SurfaceLook;
+}
+
 export interface CameraRig {
   readonly camera: PerspectiveCamera;
   setAspect(aspect: number): void;
   /**
-   * Bring the three.js camera up to date for the Earth at `earthAu` and return
-   * the camera state as drawn: `cam` itself when nothing moved, a new object
-   * when the visitor's input or the controls' damping moved the view.
+   * Bring the three.js camera up to date and return the view as drawn: `view`
+   * itself when nothing moved, a new object when the visitor's input or the
+   * controls' damping moved it, with its pose.
    */
-  update(cam: OrbitCamera, earthAu: Vec3): OrbitCamera;
+  update(view: ViewState, ctx: RigContext): { view: ViewState; pose: CameraPose };
   /** Whether the view may still move (drag held, damping) or input waits to be drawn. */
   moving(): boolean;
 }
@@ -62,11 +77,11 @@ const toRender = (v: Vec3): Vec3 => toRenderFrame(v);
 export function createCameraRig(canvas: HTMLCanvasElement, opts: CameraRigOptions): CameraRig {
   const camera = new PerspectiveCamera(FOV_DEG, 1, NEAR_AU, FAR_AU);
   const controls = new OrbitControls(camera, canvas);
-  // The target is ours (camera.ts): no panning it away with the right button or two fingers.
+  // The target is ours (camera.ts), and so is the zoom (view.ts): the controls only turn.
   controls.enablePan = false;
+  controls.enableZoom = false;
   controls.enableDamping = opts.damping;
   controls.dampingFactor = DAMPING_FACTOR;
-  controls.zoomSpeed = ZOOM_SPEED;
   controls.minDistance = MIN_DISTANCE_AU;
   controls.maxDistance = MAX_DISTANCE_AU;
   // Polar angle from the render frame's up axis (= the ecliptic north pole).
@@ -77,33 +92,114 @@ export function createCameraRig(canvas: HTMLCanvasElement, opts: CameraRigOption
   let moved = false;
   /** Input arrived since the last frame (it may have started and ended between two frames). */
   let pending = false;
-  let last: OrbitCamera | null = null;
-  const nextTarget = new Vector3();
+  let last: ViewState | null = null;
+  /** Zoom factor and look drag (px) collected since the last frame. */
+  let zoomFactor = 1;
+  let dragX = 0;
+  let dragY = 0;
+  /** Whether a drag turns the look (on the way down / on the surface) rather than the orbit. */
+  let looking = false;
+
+  const inputStart = (): void => {
+    pending = true;
+    opts.onInputStart();
+  };
+  const input = (): void => {
+    pending = true;
+    opts.onInput();
+  };
 
   controls.addEventListener("start", () => {
     interacting = true;
-    pending = true;
-    opts.onInputStart();
+    inputStart();
   });
   controls.addEventListener("end", () => {
     interacting = false;
     opts.onInput();
   });
-  // OrbitControls applies a drag inside its own pointermove handler; the page draws it next frame.
-  canvas.addEventListener("pointermove", () => {
-    if (!interacting) return;
-    pending = true;
-    opts.onInput();
-  });
 
-  /** Put the camera where `cam` says, dropping any inertia left from a drag. */
-  const place = (cam: OrbitCamera, earthAu: Vec3): void => {
-    const damping = controls.enableDamping;
-    controls.enableDamping = false;
-    controls.update(); // applies and clears what is left of the last drag
-    controls.enableDamping = damping;
-    controls.target.set(...toRender(cameraTargetAu(cam.distance, earthAu)));
-    camera.position.set(...toRender(cameraOffsetWorld(cam))).add(controls.target);
+  // Wheel and trackpad pinch (ctrl + wheel): zoom along the whole path.
+  canvas.addEventListener(
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      const px = e.deltaY * (e.deltaMode === 1 ? LINE_PX : e.deltaMode === 2 ? PAGE_PX : 1);
+      const f = 0.95 ** (ZOOM_SPEED * Math.abs(px) * 0.01);
+      zoomFactor *= px < 0 ? f : 1 / f;
+      inputStart();
+    },
+    { passive: false },
+  );
+
+  // Pointers: two fingers pinch (zoom); one pointer drags the look while `looking`.
+  const pointers = new Map<number, { x: number; y: number }>();
+  const spread = (): number => {
+    const [a, b] = [...pointers.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  };
+  canvas.addEventListener("pointerdown", (e) => {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size >= 2) controls.enableRotate = false;
+    if (looking || pointers.size >= 2) {
+      canvas.setPointerCapture(e.pointerId);
+      interacting = true;
+      inputStart();
+    }
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    const p = pointers.get(e.pointerId);
+    if (!p) {
+      if (interacting) input();
+      return;
+    }
+    const before = spread();
+    if (pointers.size === 1 && looking) {
+      dragX += e.clientX - p.x;
+      dragY += e.clientY - p.y;
+    }
+    p.x = e.clientX;
+    p.y = e.clientY;
+    const after = spread();
+    if (pointers.size >= 2 && before > 0 && after > 0) zoomFactor *= (before / after) ** ZOOM_SPEED;
+    if (interacting) input();
+  });
+  const release = (e: PointerEvent): void => {
+    if (!pointers.delete(e.pointerId)) return;
+    if (pointers.size < 2) controls.enableRotate = true;
+    if (pointers.size === 0 && looking) {
+      interacting = false;
+      opts.onInput();
+    }
+  };
+  canvas.addEventListener("pointerup", release);
+  canvas.addEventListener("pointercancel", release);
+
+  /** The orbit camera as the controls left it. */
+  const readOrbit = (): ViewState["orbit"] => {
+    const o = camera.position.clone().sub(controls.target);
+    return cameraFromOffsetWorld(fromRenderFrame([o.x, o.y, o.z]));
+  };
+
+  const lookAt = new Vector3();
+  /** Copy a pose into the three.js camera (and the controls' target in orbit). */
+  const apply = (v: ViewState, pose: CameraPose, earthAu: Vec3): void => {
+    camera.position.set(...toRender(pose.positionAu));
+    if (v.descent > 0) {
+      camera.up.set(...toRender(pose.up));
+      camera.lookAt(lookAt.set(...toRender(pose.forward)).add(camera.position));
+    } else {
+      // As OrbitControls does it: up is the render frame's y (ecliptic north).
+      camera.up.set(0, 1, 0);
+      controls.target.set(...toRender(cameraTargetAu(v.orbit.distance, earthAu)));
+      camera.lookAt(controls.target);
+    }
+    const near =
+      v.descent > 0 ? Math.min(NEAR_AU, Math.max(MIN_NEAR_AU, pose.altitudeAu / 2)) : NEAR_AU;
+    if (camera.fov !== pose.fovDeg || camera.near !== near) {
+      camera.fov = pose.fovDeg;
+      camera.near = near;
+      camera.updateProjectionMatrix();
+    }
   };
 
   return {
@@ -112,23 +208,39 @@ export function createCameraRig(canvas: HTMLCanvasElement, opts: CameraRigOption
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
     },
-    update(cam, earthAu) {
+    update(view, ctx) {
       pending = false;
-      if (cam !== last) {
-        place(cam, earthAu);
-      } else {
-        // Follow the target (the Earth moves; the hand-over follows the distance), keeping the offset.
-        const distance = camera.position.distanceTo(controls.target);
-        nextTarget.set(...toRender(cameraTargetAu(distance, earthAu)));
-        camera.position.add(nextTarget).sub(controls.target);
-        controls.target.copy(nextTarget);
+      let v = view;
+      if (v !== last) {
+        // The page moved the camera: drop any inertia left from a drag, then place it.
+        const damping = controls.enableDamping;
+        controls.enableDamping = false;
+        controls.update();
+        controls.enableDamping = damping;
+        apply(v, viewPose(v, ctx.earthAu, ctx.frame), ctx.earthAu);
       }
-      controls.update();
-      const o = camera.position.clone().sub(controls.target);
-      const drawn = cameraFromOffsetWorld(fromRenderFrame([o.x, o.y, o.z]));
-      moved = !camerasClose(drawn, cam);
-      last = moved ? drawn : cam;
-      return last;
+      if (v.descent === 0) {
+        controls.enabled = true;
+        controls.update();
+        v = { ...v, orbit: readOrbit() };
+      }
+      if (zoomFactor !== 1) {
+        v = zoomView(v, zoomFactor, ctx.landing);
+        zoomFactor = 1;
+      }
+      if ((dragX !== 0 || dragY !== 0) && v.descent > 0) {
+        const fov = viewPose(v, ctx.earthAu, ctx.frame).fovDeg;
+        v = { ...v, look: lookAfterDrag(v.look, dragX, dragY, canvas.clientHeight, fov) };
+      }
+      dragX = 0;
+      dragY = 0;
+      moved = !viewsClose(v, view);
+      last = moved ? v : view;
+      looking = last.descent > 0;
+      controls.enabled = !looking;
+      const pose = viewPose(last, ctx.earthAu, ctx.frame);
+      apply(last, pose, ctx.earthAu);
+      return { view: last, pose };
     },
     moving: () => interacting || moved || pending,
   };

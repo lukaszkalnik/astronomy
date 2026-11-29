@@ -23,7 +23,7 @@ import {
   TextureLoader,
   type Texture,
 } from "three";
-import type { Mat3 } from "../../../lib/astro";
+import { RAD_PER_DEG, type Mat3 } from "../../../lib/astro";
 import type { SceneTheme } from "./theme";
 
 /** Sphere tessellation: smooth at the sizes the space view shows; 96 × 48 cost ~20 % fps on a throttled phone. */
@@ -33,6 +33,8 @@ const SEGMENTS_H = 32;
 const GLOW_SIZE_RADII = 7;
 /** The axis line reaches this many Earth radii beyond the centre on each side. */
 const AXIS_LENGTH_RADII = 1.6;
+/** Radius of the observer's dot, in Earth radii. */
+const OBSERVER_DOT_RADII = 0.03;
 
 export interface Body {
   /** Add this to the scene; position it in the render frame. */
@@ -45,6 +47,8 @@ export interface Body {
 export interface EarthBody extends Body {
   /** Tilt and spin: rotation (row-major, render frame) of the Earth-fixed axes. */
   setRotation(m: Mat3): void;
+  /** Where the observer stands (task 0029): a small dot on the surface; hidden when `visible` is false. */
+  setObserver(latDeg: number, lonDeg: number, visible: boolean): void;
 }
 
 /** A radial glow (bright centre fading to transparent) drawn once into a small canvas. */
@@ -120,7 +124,10 @@ export function createEarth(
   // `turned` carries tilt and spin (sphere y = North Pole); `object` only position and size.
   const turned = new Group();
   turned.matrixAutoUpdate = false;
-  turned.add(new Mesh(geo, mat), new LineSegments(axisGeo, axisMat));
+  const dotGeo = new SphereGeometry(OBSERVER_DOT_RADII, 16, 8);
+  const dotMat = new MeshBasicMaterial({ color: theme.observer });
+  const dot = new Mesh(dotGeo, dotMat);
+  turned.add(new Mesh(geo, mat), new LineSegments(axisGeo, axisMat), dot);
   const object = new Group();
   object.add(turned);
   const m4 = new Matrix4();
@@ -131,8 +138,15 @@ export function createEarth(
       m4.set(...m[0], 0, ...m[1], 0, ...m[2], 0, 0, 0, 0, 1);
       turned.matrix.copy(m4);
     },
+    setObserver(latDeg, lonDeg, visible) {
+      // Sphere axes: x → longitude 0°, −z → 90° E, y → North Pole (frame.ts).
+      const p = latDeg * RAD_PER_DEG;
+      const l = lonDeg * RAD_PER_DEG;
+      dot.position.set(Math.cos(p) * Math.cos(l), Math.sin(p), -Math.cos(p) * Math.sin(l));
+      dot.visible = visible;
+    },
     dispose() {
-      for (const d of [geo, mat, map, axisGeo, axisMat]) d.dispose();
+      for (const d of [geo, mat, map, axisGeo, axisMat, dotGeo, dotMat]) d.dispose();
     },
   };
 }

@@ -1,0 +1,177 @@
+import { describe, expect, it } from "vitest";
+import {
+  cross,
+  DEG_PER_RAD,
+  dot,
+  observerFrame,
+  RAD_PER_DEG,
+  sunMoonPosition,
+} from "../../lib/astro";
+import { SYSTEM_VIEW } from "./camera";
+import { projectDirection, viewPose } from "./pose";
+import { landingLook, skyAt, skyKind, skyLight, toLocal } from "./sky";
+import { surfaceView } from "./view";
+
+/** Angle between two (alt, az) directions, deg. */
+function separationDeg(
+  a: { altDeg: number; azDeg: number },
+  b: { altDeg: number; azDeg: number },
+): number {
+  const [h1, h2] = [a.altDeg * RAD_PER_DEG, b.altDeg * RAD_PER_DEG];
+  const dAz = (a.azDeg - b.azDeg) * RAD_PER_DEG;
+  const c = Math.sin(h1) * Math.sin(h2) + Math.cos(h1) * Math.cos(h2) * Math.cos(dAz);
+  return Math.acos(Math.min(1, Math.max(-1, c))) * DEG_PER_RAD;
+}
+
+/** Dates and places for the accuracy check (both hemispheres, day and night, Moon up and down). */
+const CASES = [
+  ["Köln, winter evening", "2026-12-21T19:30Z", 50.94, 6.96],
+  ["Köln, summer noon", "2026-06-21T11:30Z", 50.94, 6.96],
+  ["Sydney, full moon night", "2026-03-03T13:00Z", -33.87, 151.21],
+  ["Quito, morning", "2026-09-23T12:00Z", -0.18, -78.47],
+  ["North Cape, midnight sun", "2026-06-21T22:00Z", 71.17, 25.78],
+  ["Cairo, 2031", "2031-01-10T03:00Z", 30.04, 31.24],
+] as const;
+
+describe("surface sky matches sunMoonPosition() (task 0029, ±0.1°)", () => {
+  it.each(CASES)("%s", (_, iso, latDeg, lonDeg) => {
+    const tMs = Date.parse(iso);
+    const ref = sunMoonPosition(tMs, latDeg, lonDeg);
+    const frame = observerFrame(tMs, latDeg, lonDeg);
+    const sky = skyAt(tMs, frame);
+    expect(separationDeg(sky.sun, ref.sun)).toBeLessThan(0.1);
+    expect(separationDeg(sky.moon, ref.moon)).toBeLessThan(0.1);
+    // The local direction agrees with its own alt / az.
+    expect(Math.asin(sky.moon.dir[2]) * DEG_PER_RAD).toBeCloseTo(sky.moon.altDeg, 9);
+  });
+
+  it.each(CASES)(
+    "%s: the surface camera looking at the Sun / Moon has it in the middle",
+    (_, iso, latDeg, lonDeg) => {
+      const tMs = Date.parse(iso);
+      const ref = sunMoonPosition(tMs, latDeg, lonDeg);
+      const frame = observerFrame(tMs, latDeg, lonDeg);
+      const sky = skyAt(tMs, frame);
+      for (const [bodyRef, bodySky] of [
+        [ref.sun, sky.sun],
+        [ref.moon, sky.moon],
+      ] as const) {
+        const lookAltDeg = Math.max(-10, bodyRef.altDeg);
+        const pose = viewPose(
+          surfaceView(SYSTEM_VIEW, { lookAzDeg: bodyRef.azDeg, lookAltDeg, fovDeg: 40 }),
+          [1, 0, 0],
+          frame,
+        );
+        // The sky scene uses the pose in the local frame, as the renderer does.
+        const local = {
+          forward: toLocal(frame, pose.forward),
+          up: toLocal(frame, pose.up),
+          fovDeg: pose.fovDeg,
+        };
+        const p = projectDirection(local, bodySky.dir, 1.5);
+        expect(p).not.toBeNull();
+        // Within 0.1° of the centre (40° view: 0.1° = 0.0025 of the height), unless clamped below −10°.
+        const tol = (0.1 / 40) * 1;
+        if (bodyRef.altDeg >= -10) {
+          expect(Math.abs((p?.y ?? 0) - 0.5)).toBeLessThan(tol);
+          expect(Math.abs((p?.x ?? 0) - 0.5)).toBeLessThan(tol / 1.5);
+        }
+      }
+    },
+  );
+
+  it("covers day, night, both hemispheres and the Moon above and below the horizon", () => {
+    const refs = CASES.map(([, iso, lat, lon]) => sunMoonPosition(Date.parse(iso), lat, lon));
+    expect(Math.max(...refs.map((r) => r.sun.altDeg))).toBeGreaterThan(30);
+    expect(Math.min(...refs.map((r) => r.sun.altDeg))).toBeLessThan(-18);
+    expect(Math.max(...refs.map((r) => r.moon.altDeg))).toBeGreaterThan(30);
+    expect(Math.min(...refs.map((r) => r.moon.altDeg))).toBeLessThan(0);
+  });
+
+  it("gives true angular sizes (about 0.26° radius for both)", () => {
+    const tMs = Date.parse("2026-12-21T19:30Z");
+    const sky = skyAt(tMs, observerFrame(tMs, 50.94, 6.96));
+    expect(sky.sun.radiusDeg).toBeGreaterThan(0.26);
+    expect(sky.sun.radiusDeg).toBeLessThan(0.274);
+    expect(sky.moon.radiusDeg).toBeGreaterThan(0.24);
+    expect(sky.moon.radiusDeg).toBeLessThan(0.285);
+  });
+
+  it("lights the Moon from the Sun: full moon lit from behind the observer, new moon from beyond", () => {
+    // 3 March 2026 full moon, 19 March 2026 new moon (USNO).
+    const full = Date.parse("2026-03-03T11:38Z");
+    const skyF = skyAt(full, observerFrame(full, 50.94, 6.96));
+    expect(dot(skyF.moonToSun, skyF.moon.dir)).toBeLessThan(-0.99);
+    const nw = Date.parse("2026-03-19T01:23Z");
+    const skyN = skyAt(nw, observerFrame(nw, 50.94, 6.96));
+    expect(dot(skyN.moonToSun, skyN.moon.dir)).toBeGreaterThan(0.99);
+  });
+
+  it("mirrors the lit side on the southern hemisphere", () => {
+    // First quarter (25 March 2026): sunlight from the west of the Moon. In the
+    // north that is its right side seen facing south; in the south (facing north) its left.
+    const tMs = Date.parse("2026-03-26T19:00Z");
+    for (const [latDeg, lonDeg, sign] of [
+      [50.94, 6.96, 1],
+      [-33.92, 18.42, -1],
+    ] as const) {
+      const frame = observerFrame(tMs, latDeg, lonDeg);
+      const sky = skyAt(tMs, frame);
+      // Screen-right of a camera looking at the Moon with the zenith up.
+      const pose = viewPose(
+        surfaceView(SYSTEM_VIEW, {
+          lookAzDeg: sky.moon.azDeg,
+          lookAltDeg: sky.moon.altDeg,
+          fovDeg: 20,
+        }),
+        [1, 0, 0],
+        frame,
+      );
+      const right = cross(toLocal(frame, pose.forward), toLocal(frame, pose.up));
+      expect(Math.sign(dot(sky.moonToSun, right))).toBe(sign);
+    }
+  });
+});
+
+describe("landingLook", () => {
+  it("looks at the Sun by day, else the Moon, else towards the equator", () => {
+    const day = Date.parse("2026-06-21T11:30Z");
+    const skyD = skyAt(day, observerFrame(day, 50.94, 6.96));
+    expect(landingLook(skyD, 50.94).lookAzDeg).toBeCloseTo(skyD.sun.azDeg, 9);
+    // The Sun at 62°: the view is raised to keep it in sight.
+    expect(skyD.sun.altDeg).toBeGreaterThan(60);
+    expect(landingLook(skyD, 50.94).lookAltDeg).toBeCloseTo(skyD.sun.altDeg - 30, 9);
+    const night = Date.parse("2026-12-21T19:30Z");
+    const skyN = skyAt(night, observerFrame(night, 50.94, 6.96));
+    expect(skyN.sun.altDeg).toBeLessThan(0);
+    expect(skyN.moon.altDeg).toBeGreaterThan(0);
+    expect(landingLook(skyN, 50.94).lookAzDeg).toBeCloseTo(skyN.moon.azDeg, 9);
+    // The Moon at 57°: 27°; a lower body keeps the view 15° up, the horizon in sight.
+    expect(landingLook(skyN, 50.94).lookAltDeg).toBeCloseTo(skyN.moon.altDeg - 30, 9);
+    const low = { ...skyN, moon: { ...skyN.moon, altDeg: 20 } };
+    expect(landingLook(low, 50.94).lookAltDeg).toBe(15);
+    const down = { ...skyN, moon: { ...skyN.moon, altDeg: -5 } };
+    expect(landingLook(down, 50.94).lookAzDeg).toBe(180);
+    expect(landingLook(down, -33).lookAzDeg).toBe(0);
+  });
+});
+
+describe("skyLight", () => {
+  it("runs from day through twilight to night, weights adding up to 1", () => {
+    expect(skyLight(30)).toEqual({ day: 1, twilight: 0, night: 0 });
+    expect(skyLight(-3)).toEqual({ day: 0, twilight: 1, night: 0 });
+    expect(skyLight(-30)).toEqual({ day: 0, twilight: 0, night: 1 });
+    for (let alt = -20; alt <= 10; alt += 0.5) {
+      const l = skyLight(alt);
+      expect(l.day + l.twilight + l.night).toBeCloseTo(1, 12);
+      expect(Math.min(l.day, l.twilight, l.night)).toBeGreaterThanOrEqual(0);
+    }
+    expect(skyLight(NaN)).toEqual({ day: 1, twilight: 0, night: 0 });
+  });
+
+  it("names the sky by the largest weight", () => {
+    expect(skyKind(skyLight(20))).toBe("day");
+    expect(skyKind(skyLight(-2))).toBe("twilight");
+    expect(skyKind(skyLight(-15))).toBe("night");
+  });
+});

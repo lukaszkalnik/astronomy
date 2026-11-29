@@ -36,14 +36,6 @@ export default {
   customLatitude: "Custom latitude",
   when: "{date}, {time}",
 
-  placeCologne: "Cologne",
-  placeGliwice: "Gliwice",
-  placeNorthCape: "North Cape",
-  placeRome: "Rome",
-  placeCairo: "Cairo",
-  placeQuito: "Equator (Quito)",
-  placeSydney: "Sydney",
-
   phaseAria: "Moon phase",
   moonMaxCaption: "The Moon’s highest point on this day",
   moonMaxAt: "at {time}",

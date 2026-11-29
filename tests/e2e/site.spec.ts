@@ -101,6 +101,8 @@ for (const path of ["pl/", "pl/sunset.html", "pl/orrery.html"]) {
       .locator("main button, main input, main select, main [tabindex='0']")
       .evaluateAll((els) =>
         els
+          // Hidden controls (e.g. the orrery's "enlarge" switch off the surface view) are not targets.
+          .filter((e) => e.checkVisibility())
           .map((e) => ({ id: e.id || e.textContent, r: e.getBoundingClientRect() }))
           .filter(({ r }) => r.width < 44 || r.height < 44)
           .map(({ id, r }) => `${id ?? "?"}: ${Math.round(r.width)}×${Math.round(r.height)}`),

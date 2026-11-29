@@ -10,7 +10,7 @@ export default {
   eyebrow: "Maquette 3D · en construction",
   heading: "Soleil, Terre et Lune en 3D",
   standfirst:
-    "Le Soleil, la Terre et la Lune sont placés ici là où ils se trouvent vraiment au moment choisi. Faites avancer le temps : la Terre tourne sur elle-même, la Lune tourne autour de la Terre, et toutes deux font le tour du Soleil.",
+    "Le Soleil, la Terre et la Lune sont placés ici là où ils se trouvent vraiment au moment choisi. Faites avancer le temps : la Terre tourne sur elle-même, la Lune tourne autour de la Terre, et toutes deux font le tour du Soleil. Zoomez jusqu’au sol et regardez le Soleil et la Lune traverser le ciel de votre lieu.",
 
   figureHeading: "Le Soleil, la Terre et la Lune dans l’espace",
   sceneAria: "Maquette 3D le {when}, {view} Phase de la Lune : {phase}. {scale} {motion}",
@@ -40,11 +40,12 @@ export default {
   viewSystem: "Tout le système",
   viewEarth: "La Terre de près",
   viewHintDrag: "Faire glisser (souris ou doigt) : tourner et incliner la vue",
-  viewHintZoom: "Molette de la souris ou deux doigts : zoomer",
+  viewHintZoom:
+    "Molette de la souris ou deux doigts : zoomer – tout près de la Terre, on descend jusqu’au sol",
   viewHintKeys:
-    "Au clavier, une fois l’image sélectionnée : les flèches tournent la vue, + et − zooment",
+    "Au clavier, une fois l’image sélectionnée : les flèches tournent la vue (sur la Terre : regarder autour de soi), + et − zooment",
   viewHintPresets:
-    "Boutons en bas de l’image : revenir à tout le système ou s’approcher de la Terre",
+    "Boutons en bas de l’image : tout le système, la Terre de près, ou se tenir sur la Terre à votre lieu d’observation",
   viewHintScale:
     "Plus vous vous approchez de la Terre, plus les tailles se rapprochent de l’échelle réelle – l’étiquette en haut à gauche de l’image indique de combien elles sont agrandies.",
 
@@ -76,7 +77,47 @@ export default {
   phaseWaningCrescent: "Dernier croissant",
 
   statusHeading: "Ce qui reste à venir",
-  statusText: "Cette explication est en construction. Prochaines étapes :",
-  statusSurface: "La vue du ciel depuis un lieu sur la Terre.",
-  statusExplain: "Des explications et des légendes pour ce que montre la maquette.",
+  statusText:
+    "Cette explication est en construction. Prochaine étape : des explications et des légendes pour ce que montre la maquette.",
+
+  // Surface view (task 0029)
+  viewSurface: "Se tenir sur la Terre",
+  enlargeSky: "Agrandir le Soleil et la Lune",
+  viewHintSurface:
+    "Sur la Terre : faites glisser pour regarder autour de vous, zoomez pour voir plus ou moins de ciel ; en dézoomant encore, vous remontez dans l’espace.",
+  viewAriaDescent: "en descente vers le lieu d’observation : {place}.",
+  viewAriaSurface:
+    "vu depuis le sol à {place}, regard vers {direction}, {sky} : Soleil {sun} ; Lune {moon}.",
+  dirN: "le nord",
+  dirNE: "le nord-est",
+  dirE: "l’est",
+  dirSE: "le sud-est",
+  dirS: "le sud",
+  dirSW: "le sud-ouest",
+  dirW: "l’ouest",
+  dirNW: "le nord-ouest",
+  skyDay: "de jour",
+  skyTwilight: "au crépuscule",
+  skyNight: "de nuit",
+  scaleSkyEnlarged: "Pas à l’échelle – Soleil et Lune agrandis ×{factor}",
+  readoutSun: "Soleil",
+  readoutMoon: "Lune",
+  bodyAbove: "{alt} au-dessus de l’horizon, azimut {az} ({dir})",
+  bodyBelow: "{alt} sous l’horizon, azimut {az} ({dir})",
+  placeLabel: "Lieu d’observation",
+  placeCustom: "Autre lieu",
+  placeHint:
+    "Le lieu détermine la vue depuis le sol et la position du Soleil et de la Lune. Il est enregistré dans votre navigateur et sert aussi sur la page de la course de la Lune.",
+  termsHeading: "Que signifient ces angles ?",
+  termAltitude: "Hauteur",
+  termAltitudeDef:
+    "L’angle entre le Soleil ou la Lune et l’horizon : 0° sur l’horizon, 90° juste au-dessus de vous. Sous l’horizon, l’astre n’est pas visible depuis votre lieu.",
+  termAzimuth: "Azimut",
+  termAzimuthDef:
+    "La direction, comptée dans le sens des aiguilles d’une montre à partir du nord : nord 0°, est 90°, sud 180°, ouest 270°.",
+  refractionNote:
+    "Le Soleil et la Lune sont montrés à leur position géométrique, sans la déviation de la lumière par l’air (réfraction) : près de l’horizon, ils paraissent en réalité environ un demi-degré plus haut.",
+  legendObserver: "Point rouge sur la Terre : votre lieu d’observation",
+  legendHorizon: "Sur la Terre : l’horizon avec les points cardinaux",
+  legendGrid: "Sur la Terre : lignes à 30° et 60° de hauteur",
 } satisfies OrreryCatalog;
