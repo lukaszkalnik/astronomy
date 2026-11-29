@@ -1,0 +1,118 @@
+/*
+ * 3D model of Sun, Earth and Moon (orrery, epic tasks 0025–0030).
+ * LOOK: the moon path page's night sky (shared token defaults: night blue,
+ *   moon silver, sun coral; Outfit for titles, Inter for text), so the 3D
+ *   model reads as the same night sky seen from further away.
+ * LAYOUT: title, one large full-width 3D figure, its controls below, then text.
+ * The 3D scene reads its colours from the custom properties below
+ * (render/theme.ts); no colour is written in TS.
+ */
+@import "../../styles/base.css";
+@import "../../styles/site.css";
+@import "../../styles/fonts/outfit.css";
+@import "../../styles/fonts/inter.css";
+
+:root {
+  /* 3D scene (task 0025: test sphere) */
+  --scene-bg: #060b16;
+  --sphere: #3f6fb5;
+  --sphere-grid: #b9cdef;
+  --sphere-axis: #ffd27a;
+}
+* {
+  min-width: 0;
+}
+body {
+  line-height: 1.55;
+  overflow-x: clip;
+}
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.05;
+  text-wrap: balance;
+  margin: 0 0 0.4em;
+}
+h1 {
+  font-size: clamp(32px, 5vw, 50px);
+}
+h2 {
+  font-size: clamp(24px, 3.2vw, 32px);
+}
+p {
+  margin: 0.4em 0;
+  max-width: 68ch;
+}
+.band {
+  padding: clamp(24px, 4vw, 56px) var(--gutter);
+}
+.band-first {
+  padding-top: 0;
+}
+.wrap {
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+.eyebrow {
+  margin: 0 0 0.6em;
+  color: var(--text-muted);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lede {
+  color: var(--text-muted);
+  font-size: 17px;
+}
+.list {
+  margin: 0.4em 0;
+  padding-left: 1.2em;
+  max-width: 68ch;
+}
+
+/* ---------- 3D figure ---------- */
+.fig {
+  position: relative;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--scene-bg);
+  overflow: hidden;
+}
+#scene {
+  display: block;
+  width: 100%;
+  /* Full width; height follows the width on phones, capped on wide screens. */
+  height: clamp(320px, 62vw, 640px);
+  touch-action: pan-y;
+}
+.no-webgl {
+  margin: 0;
+  padding: var(--space-6) var(--space-5);
+  max-width: none;
+  color: var(--text);
+}
+.fig-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: 4px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+}
+.chip:hover {
+  border-color: var(--accent);
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--accent);
+}

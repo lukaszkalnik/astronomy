@@ -6,6 +6,7 @@
  *   /404.html              "not found", all languages
  *   /{lang}/index.html     moon path page
  *   /{lang}/sunset.html    sunset page
+ *   /{lang}/orrery.html    3D model of Sun, Earth and Moon
  *
  * The generated files are not committed (.gitignore); they are written before
  * Vite reads them, on every build and dev-server start, and again in dev when

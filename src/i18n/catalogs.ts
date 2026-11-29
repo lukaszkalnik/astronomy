@@ -8,6 +8,10 @@ import commonEn from "./common/en.ts";
 import commonFr from "./common/fr.ts";
 import commonPl from "./common/pl.ts";
 import type { Lang } from "./locales.ts";
+import orreryDe from "./orrery/de.ts";
+import orreryEn from "./orrery/en.ts";
+import orreryFr from "./orrery/fr.ts";
+import orreryPl from "./orrery/pl.ts";
 import moonPathDe from "./moonPath/de.ts";
 import moonPathEn from "./moonPath/en.ts";
 import moonPathEnUs from "./moonPath/en-US.ts";
@@ -20,16 +24,16 @@ import sunsetFr from "./sunset/fr.ts";
 import sunsetPl from "./sunset/pl.ts";
 import type { Message } from "./translate.ts";
 
-export const NAMESPACES = ["common", "moonPath", "sunset"] as const;
+export const NAMESPACES = ["common", "moonPath", "sunset", "orrery"] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 
 export type AnyCatalog = Readonly<Record<string, Message>>;
 
 export const CATALOGS: Readonly<Record<Lang, Readonly<Record<Namespace, AnyCatalog>>>> = {
-  de: { common: commonDe, moonPath: moonPathDe, sunset: sunsetDe },
-  en: { common: commonEn, moonPath: moonPathEn, sunset: sunsetEn },
-  fr: { common: commonFr, moonPath: moonPathFr, sunset: sunsetFr },
-  pl: { common: commonPl, moonPath: moonPathPl, sunset: sunsetPl },
+  de: { common: commonDe, moonPath: moonPathDe, sunset: sunsetDe, orrery: orreryDe },
+  en: { common: commonEn, moonPath: moonPathEn, sunset: sunsetEn, orrery: orreryEn },
+  fr: { common: commonFr, moonPath: moonPathFr, sunset: sunsetFr, orrery: orreryFr },
+  pl: { common: commonPl, moonPath: moonPathPl, sunset: sunsetPl, orrery: orreryPl },
 };
 
 /** US-English overrides (partial), applied on top of `en` when the formatting locale is en-US. */

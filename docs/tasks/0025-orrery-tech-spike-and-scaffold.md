@@ -1,6 +1,6 @@
 # 0025 – 3D model: rendering decision, shared design and page scaffold
 
-- **Status:** todo
+- **Status:** done
 - **Phase:** 4
 - **Depends on:** – (Phase 1 done). The epic comes next, before Phase 2 and Maintenance (owner decision, 2026-11-29; previously scheduled last)
 - **Estimate:** M
@@ -119,19 +119,19 @@ Real positions (0026), the scene (0027), camera interaction (0028), surface
 view (0029), explanatory content (0030).
 
 ## Acceptance criteria
-- [ ] three.js spike measurements recorded in "Notes / log" (bundle size,
+- [x] three.js spike measurements recorded in "Notes / log" (bundle size,
       fps, headless rendering); dependency check (version, licence,
       maintenance, `hasInstallScript`) written here; `npm audit` clean
-- [ ] Rendering code wraps three.js behind the page's own modules (scene,
+- [x] Rendering code wraps three.js behind the page's own modules (scene,
       camera, bodies), so math stays pure and testable without the GPU
-- [ ] `/{lang}/orrery.html` builds in all four languages, appears in the nav
-- [ ] E2E smoke: page loads without console errors, canvas non-empty, no
+- [x] `/{lang}/orrery.html` builds in all four languages, appears in the nav
+- [x] E2E smoke: page loads without console errors, canvas non-empty, no
       horizontal scroll at 360 px; WebGL-unavailable fallback tested
-- [ ] `@visual` baseline of the scaffold canvas (or a documented reason why
+- [x] `@visual` baseline of the scaffold canvas (or a documented reason why
       WebGL screenshots are not deterministic and what replaces them)
-- [ ] Texts and screenshots reviewed (Workflow 7)
-- [ ] `npm run check`, build and E2E green
-- [ ] CLAUDE.md layout updated (`src/pages/orrery/`, any new rule for GPU code)
+- [x] Texts and screenshots reviewed (Workflow 7)
+- [x] `npm run check`, build and E2E green
+- [x] CLAUDE.md layout updated (`src/pages/orrery/`, any new rule for GPU code)
 
 ## Open questions
 - Final page name in the four languages (can wait until 0030).
@@ -140,3 +140,56 @@ view (0029), explanatory content (0030).
 - 2026-11-28: Owner chose three.js over hand-written WebGL 2 (reasons in
   requirement 1). Earlier draft said "~150 KB min" – corrected: ~150 KB is
   gzip, ~450–600 KB minified.
+- 2026-11-29: **Spike passed – three.js it is** (no fallback to WebGL 2 needed).
+  - **Dependency check:** `three@0.187.0` (released 2026-10-30), pinned
+    exactly in `dependencies`; `@types/three@0.187.0` (dev, exact). MIT,
+    no dependencies, no install scripts (no `hasInstallScript` for either
+    package in the lockfile; the only one remains `fsevents`), maintained by
+    mrdoob / Mugen87 with monthly releases. `npm audit`: 0 vulnerabilities.
+    Imports: `three` core only (no addons needed yet; `OrbitControls` comes
+    with 0028).
+  - **Bundle:** the orrery page's main chunk is 538 kB minified / 133 kB
+    gzip (estimate was 450–600 / 120–150). The other pages' chunks are
+    unchanged (21.6 kB and 34.0 kB). `chunkSizeWarningLimit: 600` in
+    `vite.config.ts` with a comment.
+  - **Speed:** Pixel 7 emulation in headless Chromium (SwiftShader, i.e. CPU
+    rendering – a harsher case than a real phone GPU): 60 fps, and 60 fps
+    with 4× CPU throttling (`Emulation.setCPUThrottlingRate`). Pixel ratio
+    capped at 2 (`renderPixelRatio`).
+  - **Headless:** WebGL 2 works out of the box in headless Chromium (ANGLE →
+    SwiftShader, no launch flags). The `@visual` baseline is byte-stable
+    over 5 repeated runs; reduced motion + fixed clock fix the rotation.
+    Only console output: a "GPU stall due to ReadPixels" *warning* while
+    Playwright screenshots, not an error.
+  - **CSP:** `'self'` only, no `'unsafe-eval'` needed (site.spec CSP test
+    passes for all four orrery pages).
+  - `logarithmicDepthBuffer` is on from the start (needed for the zoom range).
+- 2026-11-29: Implementation notes.
+  - The page creates the WebGL 2 context itself and passes it to
+    `WebGLRenderer`; without a context it shows `orrery.noWebgl` (three.js
+    would otherwise throw and log a console error).
+  - A WebGL canvas reads back blank via `toDataURL`, so the smoke test
+    counts colours in a CDP screenshot of the canvas (a string, so the spec
+    needs no Node `Buffer` type).
+  - The fallback test found that `hidden` lost against `#scene { display:
+    block }`; `base.css` now has `[hidden] { display: none !important }`
+    (no other page uses `hidden`, no visual change elsewhere).
+  - Default camera looks from the vernal-equinox direction so the 23.44°
+    axis tilt (towards ecliptic longitude 90°) leans sideways on screen; the
+    first try looked along the tilt and the sphere seemed upright.
+  - A play/pause button is part of the scaffold: an auto-moving figure needs
+    a way to stop it (WCAG 2.2.2), and with reduced motion it starts paused.
+  - Nav title: „Sonne, Erde, Mond" / "Sun, Earth, Moon" / « Soleil, Terre,
+    Lune » / „Słońce, Ziemia, Księżyc"; page title „Sonne, Erde, Mond in 3D".
+    Both may change in 0030.
+- 2026-11-29: Review (Workflow 7): screenshots of de/en/fr/pl at 1280 and
+  360 px, paused and spinning, and the no-WebGL message – no overlaps or
+  cut-off text; all texts read in four languages. Findings:
+  - With a third explainer the site nav **wraps to a second row at 360 px**
+    in every language (all links visible, ≥ 44 px, within the width; the
+    mobile full-page baselines of the other pages grew by 44 px and were
+    regenerated and reviewed). This is close to the resume trigger of the
+    parked landing page task 0013 – recorded there for the owner to decide.
+  - Minor: at the sphere's silhouette, short bits of grid line peek past the
+    edge (lines are drawn just above the surface). Irrelevant for the test
+    sphere, which 0027 replaces; 0027 has a requirement for the Earth's grid.

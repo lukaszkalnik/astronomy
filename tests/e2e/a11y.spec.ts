@@ -34,6 +34,13 @@ for (const lang of LANGS) {
     await page.evaluate(() => document.fonts.ready);
     await expectNoAxeViolations(page);
   });
+
+  test(`${lang}/orrery.html has no axe violations`, async ({ page }) => {
+    await page.goto(`${lang}/orrery.html`);
+    await expect(page.locator("#spin")).not.toBeEmpty();
+    await page.evaluate(() => document.fonts.ready);
+    await expectNoAxeViolations(page);
+  });
 }
 
 test("404 page has no axe violations", async ({ page }) => {
@@ -76,7 +83,14 @@ test("figure labels follow the state (task 0009)", async ({ page }) => {
 });
 
 /** WCAG 1.4.10 reflow: 320 CSS px (= 400 % zoom of a 1280 px window), no sideways scroll. */
-for (const path of ["fr/", "fr/sunset.html", "pl/", "pl/sunset.html"]) {
+for (const path of [
+  "fr/",
+  "fr/sunset.html",
+  "fr/orrery.html",
+  "pl/",
+  "pl/sunset.html",
+  "pl/orrery.html",
+]) {
   test(`${path} reflows at 320 px without horizontal scroll`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto(path);

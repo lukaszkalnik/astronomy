@@ -15,6 +15,9 @@ French, Polish (task 0014), each under its own path prefix `/de/ /en/ /fr/ /pl/`
   over a day, a year and the 18.6-year nodal cycle.
 - `/{lang}/sunset.html` – **Sonnenuntergang**: why sunsets last longer or shorter
   depending on season and latitude.
+- `/{lang}/orrery.html` – **Sonne, Erde, Mond in 3D** (epic, tasks 0025–0030):
+  3D Sun–Earth–Moon model with three.js; so far a scaffold with a test sphere.
+  Shared design of the epic (frames, scale blend, camera) in task 0025.
 - `/index.html` sends visitors to their browser language (English fallback);
   `/404.html` shows "not found" in all languages.
 
@@ -33,6 +36,7 @@ accounts. Computation is done client-side with simplified orbital formulas
 | Language      | **TypeScript**, `strict: true`           | The math is full of degrees/radians, ms/days, lat/lon – types catch unit mix-ups. |
 | Build / dev   | **Vite** (multi-page app, vanilla TS)    | Zero-config dev server, static output, one entry per page. |
 | UI            | **No framework.** DOM + SVG via safe builders (`svgEl`) / Canvas 2D | Pages are small; a framework adds weight without benefit. Revisit only via a roadmap task. |
+| 3D            | **three.js** (exact version pinned), orrery page only | Orbit camera, log depth buffer, lighting; reasons and spike in task 0025. The site's only runtime dependency. |
 | Unit tests    | **Vitest**                               | Native to Vite, fast, TS out of the box. |
 | E2E / smoke   | **Playwright**                           | Pages render, no console errors, key interactions work. |
 | Lint          | **ESLint** (flat config) + `typescript-eslint` (type-checked rules) | |
@@ -75,7 +79,7 @@ src/
     canvas.ts  color.ts     # Canvas 2D helpers (fitCanvas, setMonoFont, fitMonoText, fitMonoLines), hex → rgba
     labelLayout.ts          # label placement: candidate spots clear of labels and lines
   i18n/
-    common/ moonPath/ sunset/   # catalogs per namespace: de.ts (source), en.ts, fr.ts, pl.ts,
+    common/ moonPath/ sunset/ orrery/  # catalogs per namespace: de.ts (source), en.ts, fr.ts, pl.ts,
                             #   optional en-US.ts (partial, US spelling), index.ts (type + lazy loaders)
     locales.ts              # LANGS, pickLanguage (root redirect), formatLocale (en-US, de-AT …)
     translate.ts            # t(): {name} interpolation, Intl.PluralRules plurals
@@ -88,6 +92,8 @@ src/
   pages/
     moon-path/              # page.html (template), main.ts, i18n.ts, state.ts, url.ts, update.ts, controls.ts, data.ts, render/*.ts, style.css
     sunset/                 # page.html, main.ts, i18n.ts, state.ts, url.ts, scene.ts, update.ts, animation.ts, controls.ts, theme.ts, render/*.ts
+    orrery/                 # page.html, main.ts, i18n.ts, state.ts, frame.ts (world ↔ three.js frame), loop.ts,
+                            #   render/*.ts (three.js wrapped: renderer, bodies, theme; pure geometry tested)
     shared/                 # DOM wiring used by several pages (shareLink.ts: address bar + "copy link")
     language-select/        # page.html + main.ts of the root redirect
     not-found/              # page.html + style.css of 404.html
@@ -382,6 +388,20 @@ visitor privacy. Background and review findings: task 0016.
   every consumer must handle all three states.
 - Sunset page canvas colours come from the CSS custom properties in
   `src/pages/sunset/style.css` (read by `theme.ts`); never hard-code a hex value in TS.
+  The same holds for the orrery's 3D scene (`src/pages/orrery/render/theme.ts`).
+- **3D / GPU code (orrery, task 0025):** three.js is imported only in
+  `src/pages/orrery/render/`; everything else on the page (state, frames,
+  scale, camera math, geometry) is pure and unit-tested without a GPU. World
+  frame = heliocentric ecliptic, z-up; the conversion to three.js's y-up frame
+  is `toRenderFrame()` in `frame.ts` and nowhere else. The WebGL 2 context is
+  created by the page (`createSceneRenderer` returns `null` without WebGL, and
+  the page shows a message). A WebGL canvas reads back blank via
+  `toDataURL`, so E2E checks screenshot it (`tests/e2e/orrery.spec.ts`);
+  headless Chromium renders with SwiftShader, which is deterministic for
+  `@visual`. Every three.js bump (Dependabot) is checked against the visual
+  baselines.
+- `[hidden]` always hides (`display: none !important` in `base.css`), so
+  `el.hidden = true` works on elements with a `display` rule.
 
 ### Localization (task 0014)
 - **Add a string:** add the key to the German catalog of its namespace

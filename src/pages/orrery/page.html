@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- Template (task 0014): build/i18nPages.ts generates /{lang}/orrery.html from it.
+     Text comes from src/i18n/orrery/*.ts and src/i18n/common/*.ts via data-i18n markers.
+     3D model of Sun, Earth and Moon (epic tasks 0025–0030; shared design in task 0025). -->
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" data-i18n-content="orrery.description" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" data-i18n-content="common.siteName" />
+    <meta property="og:title" data-i18n-content="orrery.ogTitle" />
+    <meta property="og:description" data-i18n-content="orrery.description" />
+    <meta property="og:url" content="{{url}}" />
+    <meta property="og:locale" content="{{ogLocale}}" />
+    {{{alternates}}}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title data-i18n="orrery.title"></title>
+  </head>
+  <body>
+    <!-- site-header -->
+    <main>
+      <header class="band band-head">
+        <div class="wrap">
+          <p class="eyebrow" data-i18n="orrery.eyebrow"></p>
+          <h1 data-i18n="orrery.heading"></h1>
+          <p class="lede" data-i18n="orrery.standfirst"></p>
+        </div>
+      </header>
+
+      <section class="band band-first" aria-labelledby="figureHeading">
+        <div class="wrap">
+          <h2 class="visually-hidden" id="figureHeading" data-i18n="orrery.figureHeading"></h2>
+          <div class="fig" id="sceneFig">
+            <canvas id="scene" role="img" data-i18n-aria-label="orrery.sceneAriaSpinning"></canvas>
+            <p class="no-webgl" id="noWebgl" hidden data-i18n="orrery.noWebgl"></p>
+          </div>
+          <div class="fig-controls">
+            <button
+              class="chip"
+              id="spin"
+              aria-pressed="true"
+              data-i18n="orrery.spinPause"
+            ></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="wrap">
+          <h2 data-i18n="orrery.statusHeading"></h2>
+          <p data-i18n="orrery.statusText"></p>
+          <ul class="list">
+            <li data-i18n="orrery.statusSpace"></li>
+            <li data-i18n="orrery.statusCamera"></li>
+            <li data-i18n="orrery.statusSurface"></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+    <!-- site-footer -->
+
+    <script type="module" src="/src/pages/orrery/main.ts"></script>
+  </body>
+</html>

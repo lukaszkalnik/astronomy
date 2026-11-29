@@ -7,7 +7,7 @@
 
 export interface Explainer {
   /** English page name, also the folder in src/pages/ and the i18n namespace's page. */
-  slug: "moon-path" | "sunset";
+  slug: "moon-path" | "sunset" | "orrery";
   /** File below the language folder (`/{lang}/…`); "" is its index.html. */
   path: string;
   /** Short title in the site navigation (a key of the common catalog). */
@@ -18,4 +18,5 @@ export interface Explainer {
 export const EXPLAINERS: readonly Explainer[] = [
   { slug: "moon-path", path: "", navKey: "common.navMoonPath" },
   { slug: "sunset", path: "sunset.html", navKey: "common.navSunset" },
+  { slug: "orrery", path: "orrery.html", navKey: "common.navOrrery" },
 ];

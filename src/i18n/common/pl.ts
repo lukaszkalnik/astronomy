@@ -19,6 +19,7 @@ export default {
   navLabel: "Objaśnienia",
   navMoonPath: "Droga Księżyca",
   navSunset: "Zachód słońca",
+  navOrrery: "Słońce, Ziemia, Księżyc",
   footerAbout:
     "Uproszczone modele do zrozumienia, nie do nawigacji. Wszystko jest liczone w twojej przeglądarce, bez śledzenia.",
   footerSource: "Kod źródłowy na GitHubie",

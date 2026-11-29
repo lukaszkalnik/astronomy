@@ -5,6 +5,7 @@ import { expectNoProblems, trackProblems } from "./helpers";
 const PAGES = [
   { path: "", nav: "Mondbahn", ready: "#sky *" },
   { path: "sunset.html", nav: "Sonnenuntergang", ready: "#durSel" },
+  { path: "orrery.html", nav: "Sonne, Erde, Mond", ready: "#scene" },
 ] as const;
 
 for (const p of PAGES) {
@@ -13,7 +14,11 @@ for (const p of PAGES) {
   }) => {
     await page.goto(`de/${p.path}`);
     const nav = page.getByRole("navigation", { name: "Erklärstücke" });
-    await expect(nav.getByRole("link")).toHaveText(["Mondbahn", "Sonnenuntergang"]);
+    await expect(nav.getByRole("link")).toHaveText([
+      "Mondbahn",
+      "Sonnenuntergang",
+      "Sonne, Erde, Mond",
+    ]);
     await expect(nav.locator('[aria-current="page"]')).toHaveText(p.nav);
     await expect(nav.locator("[aria-current]")).toHaveCount(1);
     // One banner and one contentinfo landmark (page intros are inside <main>).
@@ -55,7 +60,11 @@ test("nav links are touch-sized and fit at 360 px", async ({ page }) => {
  * <meta>, loads without CSP violations and requests only its own origin.
  */
 const ALL_PAGES = [
-  ...["de", "en", "fr", "pl"].flatMap((lang) => [`${lang}/`, `${lang}/sunset.html`]),
+  ...["de", "en", "fr", "pl"].flatMap((lang) => [
+    `${lang}/`,
+    `${lang}/sunset.html`,
+    `${lang}/orrery.html`,
+  ]),
   "404.html",
   "index.html", // root: redirects to a language
 ] as const;
@@ -83,7 +92,7 @@ for (const path of ALL_PAGES) {
 }
 
 /** Task 0009: every control is a touch target of at least 44 × 44 px. */
-for (const path of ["pl/", "pl/sunset.html"]) {
+for (const path of ["pl/", "pl/sunset.html", "pl/orrery.html"]) {
   test(`${path}: every control is at least 44 px in both directions`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto(path);

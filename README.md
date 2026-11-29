@@ -19,6 +19,10 @@ Sprachen: Deutsch, Englisch, Französisch, Polnisch – unter `/de/`, `/en/`, `/
 
 `/{lang}/sunset.html` zeigt, warum der Sonnenuntergang je nach Jahreszeit und Breitengrad unterschiedlich lange dauert: Erdbahn (ziehbar), drehbare Himmelskugel mit Winkellupe für den Schnittwinkel γ (mit Zoom von der ganzen Erde im All bis zum Himmel des Beobachters und einem „Blick zum Untergangspunkt“, der zeigt, warum der Winkel in der Kugel verkürzt erscheint; die Tagesdrehung lässt sich anhalten, und herausgezoomt wählt man, ob die Erde oder die Sonne im Bild stillsteht) und ein Horizontblick, in dem zwei Sonnen gleichzeitig untergehen. Code unter `src/pages/sunset/` (Canvas-Zeichnungen, Animation, Bedienung) und `src/lib/astro/` (`solarDeclinationDeg()`, `sunsetGeometry()`: Schnittwinkel, Höhenrate und Dauer des Untergangs, rein geometrisch ohne Refraktion).
 
+## Sonne, Erde, Mond in 3D (im Aufbau)
+
+`/{lang}/orrery.html` wird ein 3D-Modell von Sonne, Erde und Mond, in dem man vom Weltall bis auf die Erdoberfläche zoomt (Epic, Tasks 0025–0030). Bis jetzt zeigt es eine beleuchtete Testkugel mit geneigter Achse, die sich anhalten lässt; ohne WebGL erscheint ein kurzer Hinweis. Gezeichnet mit [three.js](https://threejs.org/) (einzige Laufzeitabhängigkeit der Seite, nur von dieser Seite geladen). Code unter `src/pages/orrery/`.
+
 ## Development
 
 Requires Node 22 (LTS, see `.nvmrc`). Setup and everyday commands:

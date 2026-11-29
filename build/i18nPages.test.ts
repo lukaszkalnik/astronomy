@@ -15,12 +15,12 @@ const page = (file: string): string => {
 };
 
 describe("generated pages", () => {
-  it("are the language root, 404 and two pages per language", () => {
+  it("are the language root, 404 and three pages per language", () => {
     expect([...pages.keys()].sort()).toEqual(
       [
         "404.html",
         "index.html",
-        ...LANGS.flatMap((l) => [`${l}/index.html`, `${l}/sunset.html`]),
+        ...LANGS.flatMap((l) => [`${l}/index.html`, `${l}/sunset.html`, `${l}/orrery.html`]),
       ].sort(),
     );
     expect(Object.keys(pageInputs(ROOT))).toHaveLength(pages.size);

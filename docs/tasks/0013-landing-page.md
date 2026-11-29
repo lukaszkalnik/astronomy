@@ -77,3 +77,8 @@ would block it.
   is enough. Resume when the nav can no longer show all explainers (e.g. it
   no longer fits on one line at 360 px); the orrery epic (0025–0030) may be
   what triggers it.
+- 2026-11-29 – Trigger reached with task 0025: with the third explainer
+  ("Sonne, Erde, Mond" / "Słońce, Ziemia, Księżyc") the header nav wraps to
+  a second row at 360 px in all four languages. All links stay visible,
+  ≥ 44 px and inside the width, so nothing is broken. Owner to decide whether
+  to resume this task now or after the orrery epic.

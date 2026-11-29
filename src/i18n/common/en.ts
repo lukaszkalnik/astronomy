@@ -19,6 +19,7 @@ export default {
   navLabel: "Explainers",
   navMoonPath: "Moon path",
   navSunset: "Sunset",
+  navOrrery: "Sun, Earth, Moon",
   footerAbout:
     "Simplified models for understanding, not for navigation. Everything is calculated in your browser, with no tracking.",
   footerSource: "Source code on GitHub",

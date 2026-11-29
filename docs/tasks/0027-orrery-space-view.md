@@ -42,6 +42,12 @@ months and the year pass. (Camera still fixed or minimal; interaction is
    is hidden / canvas off screen.
 7. Readout of the current date and the Moon's phase name (via
    `moonPhaseName()` → catalog).
+8. Replace the scaffold's test sphere (`render/testSphere.ts`). Leftover
+   from 0025: its grid lines are drawn just above the surface and short bits
+   peek past the silhouette; any line drawn on a body (graticule, equator,
+   orbit crossing a body) must not show past the edge (e.g. depth offset /
+   `polygonOffset` instead of a larger radius). `loop.ts` already pauses
+   while hidden / off screen (requirement 6) – extend it for camera motion.
 
 ## Out of scope
 Grab / zoom interaction (0028), surface view (0029), explanatory text and

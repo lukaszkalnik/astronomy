@@ -4,8 +4,9 @@ import { expectNoHorizontalScrollAt360, expectNoProblems, trackProblems } from "
 /** Task 0014: every page in every language, language detection, en-US vs en-GB. */
 const LANGS = ["de", "en", "fr", "pl"] as const;
 const PAGES = [
-  { path: "", ready: "#sky *" },
-  { path: "sunset.html", ready: "#durSel" },
+  { path: "", ready: "#sky *", filled: "#when" },
+  { path: "sunset.html", ready: "#durSel", filled: "#latVal" },
+  { path: "orrery.html", ready: "#scene", filled: "#spin" },
 ] as const;
 const NOW = new Date("2026-03-15T21:00:00+01:00");
 
@@ -23,11 +24,11 @@ for (const lang of LANGS) {
       await page.goto(`${lang}/${p.path}`);
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
       await expect(page.locator(p.ready).first()).toBeAttached();
-      await expect(page.locator("#when, #latVal").first()).not.toBeEmpty();
+      await expect(page.locator(p.filled)).not.toBeEmpty();
 
       const text = await visibleText(page);
       // No catalog key ("moonPath.heading") and no unfilled placeholder ("{deg}").
-      expect(text).not.toMatch(/\b(common|moonPath|sunset)\.[a-zA-Z]+\b/);
+      expect(text).not.toMatch(/\b(common|moonPath|sunset|orrery)\.[a-zA-Z]+\b/);
       expect(text).not.toMatch(/\{\w+\}/);
       const title = await page.title();
       expect(title.length).toBeGreaterThan(5);

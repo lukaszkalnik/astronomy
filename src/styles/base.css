@@ -48,6 +48,12 @@ button {
   outline-offset: 2px;
 }
 
+/* The hidden attribute wins over component display rules (e.g. a canvas set to
+   display: block), so scripts can hide any element with `el.hidden = true`. */
+[hidden] {
+  display: none !important;
+}
+
 /* Hidden visually, still read by screen readers. */
 .visually-hidden {
   position: absolute;

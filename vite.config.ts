@@ -31,9 +31,14 @@ export default defineConfig({
   // Localized pages are generated from src/pages/*/page.html (task 0014).
   plugins: [i18nPages(root), relaxCspInDev()],
   build: {
+    // The 3D page (orrery.html) bundles three.js: ~540 kB minified, ~135 kB
+    // gzip, loaded by that page only (task 0025). The other pages stay far
+    // below Vite's default 500 kB warning.
+    chunkSizeWarningLimit: 600,
     rollupOptions: {
       // index.html (language choice), 404.html (served by GitHub Pages for
-      // every missing path) and /{lang}/index.html, /{lang}/sunset.html.
+      // every missing path) and /{lang}/index.html, /{lang}/sunset.html,
+      // /{lang}/orrery.html.
       input: pageInputs(root),
     },
   },
