@@ -104,7 +104,7 @@ export default {
   earthYou: "YOU",
   earthNight: "NIGHT",
   earthSunlight: "SUNLIGHT",
-  earthScaleNote: "CELESTIAL SPHERE NOT TO SCALE",
+  earthSphereNote: "CELESTIAL SPHERE (SCHEMATIC)",
   zoomCaption:
     "Zoomed out (“Earth in space”): the small sphere sits on the Earth where you stand (mark “YOU”, at latitude φ). Your horizon is the plane that touches the Earth at that point. The celestial axis is parallel to the Earth’s axis, and the celestial equator parallel to the plane of the Earth’s equator – that is why the celestial axis stands exactly φ above your horizon. Light and shadow are those of the selected day. The picture turns with the Earth, so here the sunlight moves round the Earth: as soon as your place reaches the night side, the Sun sets for you. The celestial sphere is drawn far too small – in reality it is infinitely far away and the same for every place on Earth.",
   // Look at the sunset point (task 0032)

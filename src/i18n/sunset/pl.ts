@@ -104,7 +104,7 @@ export default {
   earthYou: "TY",
   earthNight: "NOC",
   earthSunlight: "ŚWIATŁO SŁOŃCA",
-  earthScaleNote: "SFERA NIEBIESKA NIE W SKALI",
+  earthSphereNote: "SFERA NIEBIESKA POGLĄDOWO",
   zoomCaption:
     "Po oddaleniu („Ziemia w kosmosie”): mała kula leży na Ziemi tam, gdzie stoisz (znacznik „TY”, na szerokości φ). Twój horyzont to płaszczyzna, która dotyka Ziemi w tym punkcie. Oś świata jest równoległa do osi Ziemi, a równik niebieski – do płaszczyzny równika Ziemi; dlatego oś świata wznosi się nad twoim horyzontem dokładnie o φ. Światło i cień odpowiadają wybranemu dniowi. Obraz obraca się razem z Ziemią, więc tutaj to światło słoneczne okrąża Ziemię: gdy tylko twoje miejsce znajdzie się po stronie nocnej, Słońce u ciebie zachodzi. Sfera niebieska jest narysowana o wiele za mała – w rzeczywistości jest nieskończenie daleko i taka sama dla każdego miejsca na Ziemi.",
   // Look at the sunset point (task 0032)

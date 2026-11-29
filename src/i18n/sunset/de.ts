@@ -117,7 +117,7 @@ export default {
   earthYou: "DU",
   earthNight: "NACHT",
   earthSunlight: "SONNENLICHT",
-  earthScaleNote: "HIMMELSKUGEL NICHT MASSSTÄBLICH",
+  earthSphereNote: "HIMMELSKUGEL SCHEMATISCH",
   zoomCaption:
     "Herausgezoomt („Erde im All“): Die kleine Kugel sitzt dort auf der Erde, wo du stehst (Marke „DU“, auf der Breite φ). Dein Horizont ist die Ebene, die die Erde an diesem Punkt berührt. Die Himmelsachse ist parallel zur Erdachse, der Himmelsäquator parallel zur Ebene des Erdäquators – deshalb steht die Himmelsachse bei dir genau um φ über dem Horizont. Licht und Schatten gehören zum gewählten Tag. Das Bild dreht sich mit der Erde mit, darum wandert hier das Sonnenlicht um die Erde: Sobald dein Ort auf die Nachtseite kommt, geht für dich die Sonne unter. Die Himmelskugel ist viel zu klein gezeichnet – in Wirklichkeit ist sie unendlich weit weg und für alle Orte der Erde dieselbe.",
   // Look at the sunset point (task 0032)

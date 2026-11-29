@@ -238,7 +238,7 @@ export function drawEarth(
     ctx.globalAlpha = labelAlpha;
     ctx.textBaseline = "middle";
     // First, at a fixed spot: the other labels give way to it.
-    label(tx.t("earthScaleNote"), [14, 18], c.dim, "left", v.w - 28);
+    label(tx.t("earthSphereNote"), [14, 18], c.dim, "left", v.w - 28);
     const north = P(add(EARTH_CENTRE, scale(pole, Re * AXIS_LEN)));
     const south = P(add(EARTH_CENTRE, scale(pole, -Re * AXIS_LEN)));
     const axisEnd = hidden(add(EARTH_CENTRE, scale(pole, Re * AXIS_LEN))) ? south : north;

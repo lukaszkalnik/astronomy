@@ -105,7 +105,7 @@ export default {
   earthYou: "VOUS",
   earthNight: "NUIT",
   earthSunlight: "LUMIÈRE DU SOLEIL",
-  earthScaleNote: "SPHÈRE CÉLESTE PAS À L’ÉCHELLE",
+  earthSphereNote: "SPHÈRE CÉLESTE SCHÉMATIQUE",
   zoomCaption:
     "En reculant (« La Terre dans l’espace ») : la petite sphère est posée sur la Terre là où vous vous trouvez (repère « VOUS », à la latitude φ). Votre horizon est le plan qui touche la Terre en ce point. L’axe du monde est parallèle à l’axe de la Terre, et l’équateur céleste parallèle au plan de l’équateur terrestre – c’est pourquoi l’axe du monde s’élève exactement de φ au-dessus de votre horizon. La lumière et l’ombre sont celles du jour choisi. L’image tourne avec la Terre ; ici, c’est donc la lumière du Soleil qui fait le tour de la Terre : dès que votre lieu passe du côté de la nuit, le Soleil se couche pour vous. La sphère céleste est dessinée bien trop petite – en réalité, elle est infiniment lointaine et la même pour tous les lieux de la Terre.",
   // Look at the sunset point (task 0032)
