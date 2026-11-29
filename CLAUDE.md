@@ -236,6 +236,17 @@ npm audit --audit-level=high  # dependency audit (also runs in CI)
   the German names appear only as UI text. The site has no users yet, so URLs and
   storage keys can still be renamed freely (no redirects or migrations).
 - UI copy is written for lay people: calm, clear, no jargon without explanation.
+- **Structure longer texts** (owner rule, task 0035): no walls of text. A
+  text longer than about three sentences (≈ 60 words) is split into short,
+  titled sections (a real heading `h2`/`h3`/`h4` in the right hierarchy, not
+  bold text), each answering one question ("What do the colours mean?",
+  "What does the button do?"). One idea per paragraph; steps and options as
+  lists. **Terms go into a glossary layout** – a definition list
+  (`<dl>`: term in `<dt>`, one or two plain sentences in `<dd>`) next to the
+  figure that shows them – instead of being defined inline in a running
+  caption. Colour keys are a legend (swatch + label), not prose. Explanations
+  of a control sit next to that control. Check every structured text at 360 px
+  (Workflow 7).
 - **Every angle and variable is defined where it first appears** (owner rule,
   task 0022): in the text (what it measures, where it is counted from, sign or
   direction), or by pointing to the figure/control that shows it – ideally

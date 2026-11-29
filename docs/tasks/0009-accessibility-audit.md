@@ -1,8 +1,8 @@
 # 0009 – Accessibility audit and fixes
 
-- **Status:** todo
+- **Status:** in progress (paused for 0035)
 - **Phase:** 1
-- **Depends on:** 0007
+- **Depends on:** 0007, 0035
 - **Estimate:** M
 
 ## Goal
@@ -33,3 +33,26 @@ Both pages meet WCAG 2.2 AA where reasonably possible for interactive figures.
 - [ ] CSP and same-origin request check re-run on every page (E2E)
 - [ ] Manual keyboard-only walkthrough documented in Notes
 - [ ] Screen reader spot check (VoiceOver or NVDA) documented in Notes
+
+## Notes / log
+- 2026-11-29: started, then paused for task 0035 (owner request), so the
+  audit checks the final text structure.
+- Dependency added: `@axe-core/playwright` 4.14.0 (dev only; MPL-2.0; no
+  install scripts in the lockfile; pulls `axe-core` 4.14.1; `npm audit`
+  clean). Chosen over 4.14.1, which was only five days old.
+- First axe run (desktop; draft spec not committed because it fails):
+  `AxeBuilder.withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa",
+  "best-practice"])` on `{de,en,fr,pl}/` and `/sunset.html` (reduced motion,
+  after `document.fonts.ready`), `404.html`, and the root page with
+  JavaScript disabled (`<noscript>` language list).
+  - Moon path (4 languages) and 404: no violations.
+  - Sunset (4 languages): **critical `label`** – the latitude slider `#lat`
+    has no label (its text is a `<span>` in `.ctl-lbl`; use a `<label for>`).
+  - Root page without JS: test timed out (`frame.evaluate`) – check the
+    `<noscript>` page and the test, not yet analysed.
+- Found while reading the code: `404.html` has no CSP `<meta>` (Req. 8);
+  the sunset `#horizon` canvas has neither `role="img"` nor `aria-label`;
+  `#orbit` has an `aria-label` but no role (keyboard alternative: make it a
+  `role="slider"` with arrow keys, or rely on the season chips); the sky
+  canvas drag has no keyboard alternative yet. Moon path year/cycle clicks
+  have equivalent controls (day-of-year slider, date input).

@@ -70,7 +70,8 @@ Goal: confidence that changes don't break pages; accessible and consistent.
 | 14a | 0033 | [Sunset: pause the rotation; Earth or Sun as frame of reference](tasks/0033-sunset-rotation-pause-and-frame.md) | 0032 | ✅ |
 | 14b | 0034 | [Sunset: Sun frame shows the sunlight running to the right](tasks/0034-sunset-sun-frame-rays-right.md) | 0033 | ✅ |
 | 15 | 0010 | [Shareable state via URL parameters](tasks/0010-url-state.md) | 0004 | ✅ |
-| 16 | 0009 | [Accessibility audit and fixes](tasks/0009-accessibility-audit.md) | 0007 | ⬜ |
+| 15a | 0035 | [Structure long texts: sections, legends, glossary layout](tasks/0035-structure-long-texts.md) | 0034 | ⬜ |
+| 16 | 0009 | [Accessibility audit and fixes](tasks/0009-accessibility-audit.md) | 0007, 0035 | 🟦 started (axe spec drafted) |
 
 Why this order:
 - **0014 first:** every later task adds UI strings; the later localization
@@ -79,6 +80,9 @@ Why this order:
   page's core idea; explaining it comes before the infrastructure tasks.
 - **0010** after the UI structure is settled, so URL parameters cover the
   final controls (and 0012 builds on it).
+- **0035 before 0009** (owner request, 2026-11-29): the sunset captions read
+  as walls of text on phones; restructuring changes headings and layout,
+  which the audit should check in their final form.
 - **0009 last:** audit the finished Phase 1 UI once instead of re-auditing
   after each change. Accessibility rules in CLAUDE.md still apply to every
   task before that.
