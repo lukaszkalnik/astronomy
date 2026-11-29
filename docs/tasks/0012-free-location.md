@@ -26,6 +26,8 @@ Users can use their own location instead of the fixed `PLACES` list.
    the CSP `connect-src` only if such a service is chosen.
 
 ## Acceptance criteria
+- [ ] The orrery surface view (task 0029, built before this task) gets the
+      same location choice via the shared module 0029 extracted
 - [ ] Works with permission denied / unavailable (clear, localized message)
 - [ ] Location persists (localStorage) and is reflected in the URL (0010)
 - [ ] Malicious manual input / city name test: rendered inert

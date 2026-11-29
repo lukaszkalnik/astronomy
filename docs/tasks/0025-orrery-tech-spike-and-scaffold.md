@@ -2,7 +2,7 @@
 
 - **Status:** todo
 - **Phase:** 4
-- **Depends on:** all other open tasks (Phases 1–2: 0015, 0010, 0009, 0011, 0012, 0032; Maintenance 0021; not 0013, parked) – the epic is scheduled last (owner decision)
+- **Depends on:** – (Phase 1 done). The epic comes next, before Phase 2 and Maintenance (owner decision, 2026-11-29; previously scheduled last)
 - **Estimate:** M
 
 Part of the epic **3D Sun–Earth–Moon model** (Roadmap, Phase 3): tasks

@@ -93,44 +93,7 @@ Parked (owner decision, 2026-11-29):
 |---|------|-------------|--------|
 | 0013 | [Landing page with contents index](tasks/0013-landing-page.md) | the site header nav can no longer show all explainers (e.g. no longer fits at 360 px) | ⏸ |
 
-## Phase 2 – Better astronomy
-
-| Step | # | Task | Depends on | Status |
-|------|---|------|------------|--------|
-| 17 | 0011 | [Atmospheric refraction and rise/set times](tasks/0011-refraction-and-rise-set.md) | 0004 | ⬜ |
-| 18 | 0012 | [Free location choice (geolocation + map/coordinates input)](tasks/0012-free-location.md) | 0010 | ⬜ |
-| 19 | 0015 | [Language menu](tasks/0015-language-menu.md) | 0014, 0008 | ⬜ |
-| — | — | Accuracy page: document model, sources, error vs. JPL Horizons | 0011 | idea |
-| — | — | Twilight phases (civil / nautical / astronomical) on the sunset page | 0011 | idea |
-
-0015 (language menu, a Phase 1 task) moved to the end of the current tasks
-(owner decision, 2026-11-29): the header language links and the automatic
-redirect cover the need until then.
-
-## Phase 3 – More content
-
-Ideas, not yet specified (no task files yet). The 3D model epic is planned
-separately as [Phase 4](#phase-4--epic-3d-sunearthmoon-model-orrery), after
-all current tasks.
-
-- Moon phases explained (why the terminator is curved, earthshine)
-- Analemma / equation of time
-- Eclipses: why not every full moon (ties in with the 18.6-year cycle)
-- Planet visibility tonight
-- Physics explainers (the site is physics & astronomy), e.g. pendulum and
-  Foucault pendulum, tides, orbits/Kepler's laws, why the sky is blue
-
-## Maintenance
-
-Tooling upgrades that do not change what users see. Pick up between phase
-tasks.
-
-| # | Task | Depends on | Status |
-|---|------|------------|--------|
-| 0021 | [Upgrade Node 22 → 26 LTS (with @types/node 26, Dependabot #1)](tasks/0021-node-26-lts.md) | – | ⬜ |
-| 0020 | [Upgrade to TypeScript 7 (Dependabot #2)](tasks/0020-typescript-7.md) | typescript-eslint TS 7 support | ⏸ blocked upstream |
-
-## Phase 4 – Epic: 3D Sun–Earth–Moon model (orrery)
+## Phase 4 – Epic: 3D Sun–Earth–Moon model (orrery) – next
 
 A new explainer page (`/{lang}/orrery.html`): a 3D simulation of the
 Sun–Earth–Moon system. The visitor zooms continuously from outside the
@@ -139,16 +102,19 @@ surface (Sun and Moon moving across that place's sky), and tilts / pans the
 camera by grabbing. Shared design (frames, scale blend, camera modes):
 [task 0025](tasks/0025-orrery-tech-spike-and-scaffold.md).
 
-**Starts after all other current tasks** (owner decision, 2026-11-28): the
-open tasks of Phases 1 and 2 (0015, 0010, 0009, 0011, 0012, 0032) and
-Maintenance 0021. Not waited for: 0020 (blocked upstream), 0013 (parked
-until the nav is full; the orrery may be what fills it) and the privacy
-policy part of 0017 (waits for owner data) – but if 0017 is still open when
-the epic starts, 0029's storage change goes into it.
+**Next up – before Phase 2 and Maintenance** (owner decision, 2026-11-29;
+previously scheduled last). Phase 1 is done, so what the epic needs from it
+is in place: URL state (0010) and the accessibility audit (0009) as the
+standard to meet. What is still open is built on later instead: refraction
+(0011) and free location (0012) start with the moon path page's current
+behaviour in the surface view (0029) and are extended to the orrery by 0011
+/ 0012 themselves; the language menu (0015) covers the orrery page like any
+other. If 0017's privacy policy is still open when 0029 lands, 0029's
+storage change goes into it.
 
 | Step | # | Task | Depends on | Status |
 |------|---|------|------------|--------|
-| E1 | 0025 | [three.js setup and spike, shared design, page scaffold](tasks/0025-orrery-tech-spike-and-scaffold.md) | all open tasks of Phases 1–2, 0021 | ⬜ |
+| E1 | 0025 | [three.js setup and spike, shared design, page scaffold](tasks/0025-orrery-tech-spike-and-scaffold.md) | – (Phase 1 done) | ⬜ |
 | E2 | 0026 | [Heliocentric positions and Earth orientation in `src/lib/astro`](tasks/0026-orrery-astro-state-vectors.md) | 0025 | ⬜ |
 | E3 | 0027 | [Space view and time controls](tasks/0027-orrery-space-view.md) | 0025, 0026 | ⬜ |
 | E4 | 0028 | [Grab to tilt / pan, continuous zoom](tasks/0028-orrery-camera-interaction.md) | 0027 | ⬜ |
@@ -165,11 +131,48 @@ Why this order:
 - **0027 → 0028 → 0029:** see the scene, then move around it, then land on
   it; each step is a usable, deployable page.
 - **0030 last:** texts and labels are written once the views are final.
-- **Last on the Roadmap** (owner decision): it builds on what the earlier
-  tasks deliver – URL state (0010) for time and camera, refraction (0011)
-  and free location (0012) in the surface view, the language menu (0015)
-  for site integration, the accessibility audit
-  (0009) as the standard to meet.
+- **Before Phase 2** (owner decision, 2026-11-29): the 3D model is the
+  site's next big explainer; the Phase 2 tasks improve existing pages and
+  carry over to the orrery afterwards (see the requirements in 0011 / 0012).
+
+## Phase 2 – Better astronomy
+
+After the Phase 4 epic (owner decision, 2026-11-29).
+
+| Step | # | Task | Depends on | Status |
+|------|---|------|------------|--------|
+| 17 | 0011 | [Atmospheric refraction and rise/set times](tasks/0011-refraction-and-rise-set.md) | 0004 | ⬜ |
+| 18 | 0012 | [Free location choice (geolocation + map/coordinates input)](tasks/0012-free-location.md) | 0010 | ⬜ |
+| 19 | 0015 | [Language menu](tasks/0015-language-menu.md) | 0014, 0008 | ⬜ |
+| — | — | Accuracy page: document model, sources, error vs. JPL Horizons | 0011 | idea |
+| — | — | Twilight phases (civil / nautical / astronomical) on the sunset page | 0011 | idea |
+
+0015 (language menu, a Phase 1 task) moved to the end of the current tasks
+(owner decision, 2026-11-29): the header language links and the automatic
+redirect cover the need until then.
+
+## Phase 3 – More content
+
+Ideas, not yet specified (no task files yet). The 3D model epic is planned
+separately as [Phase 4](#phase-4--epic-3d-sunearthmoon-model-orrery--next),
+which comes next (before Phase 2).
+
+- Moon phases explained (why the terminator is curved, earthshine)
+- Analemma / equation of time
+- Eclipses: why not every full moon (ties in with the 18.6-year cycle)
+- Planet visibility tonight
+- Physics explainers (the site is physics & astronomy), e.g. pendulum and
+  Foucault pendulum, tides, orbits/Kepler's laws, why the sky is blue
+
+## Maintenance
+
+Tooling upgrades that do not change what users see. Pick up between phase
+tasks (after the Phase 4 epic, owner decision 2026-11-29).
+
+| # | Task | Depends on | Status |
+|---|------|------------|--------|
+| 0021 | [Upgrade Node 22 → 26 LTS (with @types/node 26, Dependabot #1)](tasks/0021-node-26-lts.md) | – | ⬜ |
+| 0020 | [Upgrade to TypeScript 7 (Dependabot #2)](tasks/0020-typescript-7.md) | typescript-eslint TS 7 support | ⏸ blocked upstream |
 
 ## Principles
 

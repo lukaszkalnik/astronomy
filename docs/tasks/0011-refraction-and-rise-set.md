@@ -33,5 +33,7 @@ and matters for the sunset-duration explainer.
    hour labels).
 
 ## Acceptance criteria
+- [ ] Orrery surface view (task 0029, built before this task) uses the same
+      refraction as the moon path page; its 0.1° consistency test updated
 - [ ] Reference tests pass
 - [ ] Polar day/night handled in UI with explanatory text

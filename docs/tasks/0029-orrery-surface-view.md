@@ -23,19 +23,21 @@ moving as time runs – the same sky the moon path page plots.
 3. **Scene on the surface:** ground (opaque below the horizon), horizon line
    with compass letters N/E/S/W (localized, azimuth convention N = 0°
    clockwise), optional altitude grid; sky colour from the Sun's altitude
-   (day, twilight, night – simple gradient); atmospheric refraction as on the
-   moon path page after 0011 (same core function); Sun and Moon at true angular size
+   (day, twilight, night – simple gradient); no atmospheric refraction yet, like
+   the moon path page (0011, which comes after the epic, adds it to both
+   pages with the same core function); Sun and Moon at true angular size
    (with an optional "enlarge" switch, shown in the badge), the Moon lit from
    the Sun so its phase and tilt of the lit side are right (mirrored on the
    southern hemisphere automatically).
-4. **Place:** the same location choice as the moon path page after 0012
-   (place list, geolocation, coordinates; move it to a shared module if
-   needed) with the same storage and validation rules. Any new storage
+4. **Place:** the same location choice as the moon path page has now
+   (place list; move it to a shared module so 0012 – after the epic – can
+   add geolocation and coordinates to both pages at once) with the same
+   storage and validation rules. Any new storage
    updates `privacy.html`.
 5. **Readout:** altitude and azimuth of Sun and Moon as numbers (`tx.fmt`),
    defined in the text where they first appear (owner rule 0022).
 6. **Accuracy:** Sun and Moon in the view match `sunMoonPosition()` within
-   0.1° (with the same refraction setting; test projects the rendered direction / uses the scene math from
+   0.1° (airless until 0011; test projects the rendered direction / uses the scene math from
    0026's consistency test).
 
 ## Out of scope
