@@ -9,7 +9,8 @@ and the task file you are working on in `docs/tasks/`.
 explainers for lay people. UI languages: German (source), English (fallback),
 French, Polish (task 0014), each under its own path prefix `/de/ /en/ /fr/ /pl/`.
 
-- Landing page with a contents index of all explainers (task 0013, planned).
+- Landing page with a contents index of all explainers (task 0013, parked until
+  the header nav can no longer show all explainers).
 - `/{lang}/index.html` – **Mondbahn** (moon path): how high Sun and Moon stand
   over a day, a year and the 18.6-year nodal cycle.
 - `/{lang}/sunset.html` – **Sonnenuntergang**: why sunsets last longer or shorter

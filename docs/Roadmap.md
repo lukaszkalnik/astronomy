@@ -66,23 +66,26 @@ Goal: confidence that changes don't break pages; accessible and consistent.
 | 13b | 0023 | [Explain astronomy terms in text and figures; season chip fix](tasks/0023-explain-astronomy-terms.md) | 0022 | ✅ |
 | 13c | 0024 | [Sunset figure label fixes (leftovers from 0023)](tasks/0024-sunset-figure-label-fixes.md) | 0023 | ✅ |
 | 13d | 0031 | [Sunset sky figure: zoom from the Earth in space to the observer](tasks/0031-sunset-zoom-from-earth.md) | 0024 | ✅ |
-| 13e | 0032 | [Sunset: explain the projected angle γ with a 3D view](tasks/0032-sunset-projected-angle-3d.md) | 0031 | ⬜ |
-| 14 | 0013 | [Landing page with contents index](tasks/0013-landing-page.md) | 0002, 0003 (with/after 0008) | ⬜ |
 | 15 | 0015 | [Language menu](tasks/0015-language-menu.md) | 0014, 0008 | ⬜ |
 | 16 | 0010 | [Shareable state via URL parameters](tasks/0010-url-state.md) | 0004 | ⬜ |
 | 17 | 0009 | [Accessibility audit and fixes](tasks/0009-accessibility-audit.md) | 0007 | ⬜ |
 
 Why this order:
 - **0014 first:** every later task adds UI strings; the later localization
-  comes, the more strings must be retrofitted. 0013's content then ships in
-  all four languages from the start.
-- **0008 → 0013 → 0015:** the landing page uses the shared navigation; the
-  language menu lives in the shared header and needs the catalogs from 0014.
+  comes, the more strings must be retrofitted.
+- **0008 → 0015:** the language menu lives in the shared header and needs
+  the catalogs from 0014.
 - **0010** after the UI structure is settled, so URL parameters cover the
   final controls (and 0012 builds on it).
 - **0009 last:** audit the finished Phase 1 UI once instead of re-auditing
   after each change. Accessibility rules in CLAUDE.md still apply to every
   task before that.
+
+Parked (owner decision, 2026-11-29):
+
+| # | Task | Resume when | Status |
+|---|------|-------------|--------|
+| 0013 | [Landing page with contents index](tasks/0013-landing-page.md) | the site header nav can no longer show all explainers (e.g. no longer fits at 360 px) | ⏸ |
 
 ## Phase 2 – Better astronomy
 
@@ -90,8 +93,12 @@ Why this order:
 |------|---|------|------------|--------|
 | 18 | 0011 | [Atmospheric refraction and rise/set times](tasks/0011-refraction-and-rise-set.md) | 0004 | ⬜ |
 | 19 | 0012 | [Free location choice (geolocation + map/coordinates input)](tasks/0012-free-location.md) | 0010 | ⬜ |
+| 20 | 0032 | [Sunset: explain the projected angle γ with a 3D view](tasks/0032-sunset-projected-angle-3d.md) | 0031 | ⬜ |
 | — | — | Accuracy page: document model, sources, error vs. JPL Horizons | 0011 | idea |
 | — | — | Twilight phases (civil / nautical / astronomical) on the sunset page | 0011 | idea |
+
+0032 (sunset angle explainer) comes after the astronomy improvements (owner
+decision, 2026-11-29); the zoom from 0031 already helps with the projection.
 
 ## Phase 3 – More content
 
@@ -126,8 +133,9 @@ camera by grabbing. Shared design (frames, scale blend, camera modes):
 [task 0025](tasks/0025-orrery-tech-spike-and-scaffold.md).
 
 **Starts after all other current tasks** (owner decision, 2026-11-28): the
-open tasks of Phases 1 and 2 (0013, 0015, 0010, 0009, 0011, 0012) and
-Maintenance 0021. Not waited for: 0020 (blocked upstream) and the privacy
+open tasks of Phases 1 and 2 (0015, 0010, 0009, 0011, 0012, 0032) and
+Maintenance 0021. Not waited for: 0020 (blocked upstream), 0013 (parked
+until the nav is full; the orrery may be what fills it) and the privacy
 policy part of 0017 (waits for owner data) – but if 0017 is still open when
 the epic starts, 0029's storage change goes into it.
 
@@ -152,14 +160,15 @@ Why this order:
 - **0030 last:** texts and labels are written once the views are final.
 - **Last on the Roadmap** (owner decision): it builds on what the earlier
   tasks deliver – URL state (0010) for time and camera, refraction (0011)
-  and free location (0012) in the surface view, the landing page (0013)
-  and language menu (0015) for site integration, the accessibility audit
+  and free location (0012) in the surface view, the language menu (0015)
+  for site integration, the accessibility audit
   (0009) as the standard to meet.
 
 ## Principles
 
-- Every new explainer ships in all four languages and gets an entry on the
-  landing page (thumbnail + one-line description).
+- Every new explainer ships in all four languages and gets an entry in the
+  site navigation (and, once 0013 is resumed, on the landing page with
+  thumbnail + one-line description).
 - Every phase ends in a deployable state.
 - Refactoring (Phase 0) must not change what users see.
 - Prefer depth (explaining one phenomenon well) over breadth.

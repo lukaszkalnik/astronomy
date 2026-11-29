@@ -1,6 +1,6 @@
 # 0013 – Landing page with contents index
 
-- **Status:** todo
+- **Status:** parked – resume when the site header nav can no longer show all explainers (owner decision, 2026-11-29)
 - **Phase:** 1
 - **Depends on:** 0002, 0003 (ideally together with 0008)
 - **Estimate:** M
@@ -71,3 +71,9 @@ would block it.
 - None. Decided: explainer pages keep their distinct styles (see 0008); the
   landing page gets its own neutral style (dark night-sky base, shared tokens)
   in which both thumbnails look at home.
+
+## Notes / log
+- 2026-11-29 – Parked (owner decision): with two explainers the header nav
+  is enough. Resume when the nav can no longer show all explainers (e.g. it
+  no longer fits on one line at 360 px); the orrery epic (0025–0030) may be
+  what triggers it.

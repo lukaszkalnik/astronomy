@@ -29,7 +29,9 @@ visitor what they see and what to try; it is accessible and fast.
    alone; WCAG AA contrast of labels; reduced motion respected everywhere.
 4. **Performance:** budget recorded (JS + texture size, first render time,
    fps on Pixel 7 emulation with CPU throttling); lazy-load the texture.
-5. **Site integration:** landing page card + thumbnail (0013's registry and
+5. **Site integration:** nav entry (`src/content/explainers.ts`); if the
+   header nav can then no longer show all explainers, resume the parked
+   landing page 0013 first (card + thumbnail via its registry and
    `npm run thumbnails`); README lists the new explainer;
    Roadmap epic marked done.
 
