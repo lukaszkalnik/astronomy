@@ -66,6 +66,7 @@ Goal: confidence that changes don't break pages; accessible and consistent.
 | 13b | 0023 | [Explain astronomy terms in text and figures; season chip fix](tasks/0023-explain-astronomy-terms.md) | 0022 | ✅ |
 | 13c | 0024 | [Sunset figure label fixes (leftovers from 0023)](tasks/0024-sunset-figure-label-fixes.md) | 0023 | ✅ |
 | 13d | 0031 | [Sunset sky figure: zoom from the Earth in space to the observer](tasks/0031-sunset-zoom-from-earth.md) | 0024 | ✅ |
+| 13e | 0032 | [Sunset: explain the projected angle γ with a 3D view](tasks/0032-sunset-projected-angle-3d.md) | 0031 | ⬜ |
 | 14 | 0013 | [Landing page with contents index](tasks/0013-landing-page.md) | 0002, 0003 (with/after 0008) | ⬜ |
 | 15 | 0015 | [Language menu](tasks/0015-language-menu.md) | 0014, 0008 | ⬜ |
 | 16 | 0010 | [Shareable state via URL parameters](tasks/0010-url-state.md) | 0004 | ⬜ |
