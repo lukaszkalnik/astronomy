@@ -9,6 +9,8 @@ export default {
   heading: "How high is the Moon today?",
   lede: "The Moon follows almost the same path across the sky as the Sun – only in a month instead of a year. That is why the full moon climbs high in winter and stays low in summer. Set a date and a time and see for yourself.",
 
+  skyAriaNow: "{sky} — {when}: Moon {moon}, Sun {sun}.",
+  phaseAriaNow: "Moon phase: {phase}",
   skyAria:
     "Sky from north through south and back to north, with the daily paths of the Sun and the Moon",
   skyMoonAlt: "Moon {deg}",

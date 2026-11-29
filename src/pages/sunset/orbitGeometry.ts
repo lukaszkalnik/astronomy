@@ -64,3 +64,29 @@ export function sameEclLon(aDeg: number, bDeg: number): boolean {
   const diffDeg = ((((aDeg - bDeg) % 360) + 540) % 360) - 180;
   return Math.abs(diffDeg) < SAME_ECL_LON_TOLERANCE_DEG;
 }
+
+/** Keyboard steps of the orbit figure (task 0009): arrow keys ≈ 5 days, Page keys ≈ a month. */
+export const ORBIT_KEY_STEP_DEG = 5;
+export const ORBIT_PAGE_STEP_DEG = 30;
+
+/**
+ * λ after pressing `key` on the focused orbit figure (a slider, task 0009):
+ * Right/Up move the Earth on in the year, Left/Down back, PageUp/PageDown
+ * by a month, Home to the March equinox. Null for any other key.
+ */
+export function eclLonAfterKey(key: string, eclLonDeg: number): number | null {
+  const step: Record<string, number> = {
+    ArrowRight: ORBIT_KEY_STEP_DEG,
+    ArrowUp: ORBIT_KEY_STEP_DEG,
+    ArrowLeft: -ORBIT_KEY_STEP_DEG,
+    ArrowDown: -ORBIT_KEY_STEP_DEG,
+    PageUp: ORBIT_PAGE_STEP_DEG,
+    PageDown: -ORBIT_PAGE_STEP_DEG,
+  };
+  if (key === "Home") return 0;
+  const d = step[key];
+  if (d === undefined) return null;
+  // Snap to the step grid so that e.g. 92° → 95° and back lands on 90°.
+  const snapped = d > 0 ? Math.floor(eclLonDeg / d) * d : Math.ceil(eclLonDeg / -d) * -d;
+  return normDeg(snapped + d);
+}

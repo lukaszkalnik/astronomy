@@ -1,6 +1,6 @@
 # 0009 – Accessibility audit and fixes
 
-- **Status:** in progress (paused for 0035)
+- **Status:** done (2026-11-29) – except the real screen-reader spot check, which needs the owner (VoiceOver/NVDA are not available in the cloud container)
 - **Phase:** 1
 - **Depends on:** 0007, 0035
 - **Estimate:** M
@@ -36,11 +36,13 @@ Both pages meet WCAG 2.2 AA where reasonably possible for interactive figures.
    "Wie genau ist das?" → h3; moon path: h1 → h2) passes axe `heading-order`.
 
 ## Acceptance criteria
-- [ ] axe checks green in CI
-- [ ] Every control ≥ 44 px touch target (sunset chips)
-- [ ] CSP and same-origin request check re-run on every page (E2E)
-- [ ] Manual keyboard-only walkthrough documented in Notes
-- [ ] Screen reader spot check (VoiceOver or NVDA) documented in Notes
+- [x] axe checks green in CI
+- [x] Every control ≥ 44 px touch target (sunset chips)
+- [x] CSP and same-origin request check re-run on every page (E2E)
+- [x] Manual keyboard-only walkthrough documented in Notes
+- [ ] Screen reader spot check (VoiceOver or NVDA) documented in Notes –
+      substitute done (Chromium accessibility tree, see Notes); the real
+      check with VoiceOver or NVDA is left to the owner
 
 ## Notes / log
 - 2026-11-29: started, then paused for task 0035 (owner request), so the
@@ -64,3 +66,81 @@ Both pages meet WCAG 2.2 AA where reasonably possible for interactive figures.
   `role="slider"` with arrow keys, or rely on the season chips); the sky
   canvas drag has no keyboard alternative yet. Moon path year/cycle clicks
   have equivalent controls (day-of-year slider, date input).
+- 2026-11-29: resumed after 0035 and finished.
+  - **axe** (`tests/e2e/a11y.spec.ts`, WCAG 2.0–2.2 A/AA + best practice):
+    moon path and sunset in de/en/fr/pl, 404, and the root language list.
+    The root page cannot be checked with JavaScript disabled (axe is a
+    script; the old draft timed out in `frame.evaluate`): the test serves it
+    with the redirect script removed and `<noscript>` unwrapped, which is
+    what a visitor without JS sees. Zero violations on desktop and Pixel 7.
+  - **Labels:** sunset `#lat` got a `<label for>` (the critical finding) and
+    `aria-labelledby` on the label text, so the name does not change while
+    sliding; the same for moon path `#time` / `#lat` (their names contained
+    the value). All sliders have `aria-valuetext` ("51,0° N", "16:05",
+    "29. November 2026" for the day of year).
+  - **Keyboard alternatives (Req. 2):** the sunset orbit canvas is a
+    `role="slider"` (Arrow keys ±5° ≈ 5 days, PageUp/Down ±30° snapped to
+    whole months, Home = March equinox; `eclLonAfterKey` in
+    `orbitGeometry.ts`), with `aria-valuenow` and a `aria-valuetext` like
+    "20. Juni, Bahnlänge λ = 90°, Deklination δ = 23,4°". The sky canvas is
+    focusable; arrow keys turn it like a drag (`skyKeyDragPx` in `state.ts`,
+    Shift = 4× step; in the Sun frame up/down tilts), without scrolling the
+    page. The hint, `skyAria` and `orbitAria` mention the arrow keys.
+    Moon path year/cycle clicks already had equivalents (day-of-year slider,
+    date input). `build/hardcodedStrings.test.ts` allows `KeyboardEvent.key`
+    names.
+  - **State in figure labels (Req. 3):** `aria-label` updated on each
+    render, no `aria-live` (it would chatter while sliding): sunset sky
+    (+ "Gezeigt: Breite φ = …, Deklination δ = …"), sunset horizon canvas
+    (now `role="img"`, durations or "kein Sonnenuntergang"), moon path sky
+    (+ date/time, Moon and Sun altitude), moon phase icon (`role="img"`,
+    "Mondphase: Abnehmender Mond, 67 %"). Set via `setAttribute` only.
+    New `fmt.dayMonth()` (full month name, Polish genitive "21 czerwca") for
+    screen-reader text.
+  - **Contrast (Req. 4):** HTML text is covered by axe. Canvas/SVG text
+    computed by hand (WCAG ratio): sunset canvas labels on `--surface` /
+    `--bg` 4.8–14:1 (rose lowest, 4.8); "NACHT" on the night side of the
+    Earth ≈ 4.7:1 (passes); moon path axis labels #9aa6bf on #101724 7.3:1.
+    **Fixed:** moon path altitude labels (30°/60°, white 60 %) and the
+    "Mond 37°" label had no halo and fell to ~2:1 on the light day sky:
+    they now use the dark `LABEL_HALO` of the hour labels.
+  - **Headings / links (Req. 5):** `lang` per page, heading order passes
+    axe `heading-order` (sunset h1 → h2 → h3, moon path h1 → h2); link
+    texts are descriptive.
+  - **Zoom / reflow (Req. 6):** 200 % of 1280 px (= 640 px) and 320 px
+    (WCAG 1.4.10) checked in fr and pl: only `fr/` overflowed at 320 px (the
+    readout `dd` values are `nowrap`; now they wrap below 400 px). E2E
+    reflow test at 320 px for both pages in fr and pl.
+  - **Touch targets (Req. 7):** sunset chips are 44 px tall (inline-flex,
+    centred label, a bit more padding) and the sunset range inputs 44 px
+    (the track stays a 1 px line). Considered invisible hit areas instead,
+    but with 6 px gaps they would overlap the neighbouring chips. E2E test:
+    every control in `main` ≥ 44 × 44 px at 360 px (pl, both pages).
+  - **Security re-check (Req. 8):** `404.html` got the CSP `<meta>`. E2E
+    (`site.spec.ts`): every generated page (both pages × 4 languages, 404,
+    root) has the CSP meta, no violations and only same-origin requests;
+    replaces the former de-only check.
+  - **Layout (Req. 9):** the sphere explanations (glossary + three sections)
+    moved out of the sphere panel into `.sphere-notes`: DOM order sphere →
+    notes → controls (the phone order, unchanged); on desktop grid areas put
+    the notes full width under both panels, glossary left, sections right.
+    The two panels are now about the same height.
+  - **Keyboard walkthrough (Tab order, focus ring visible at every stop):**
+    moon path: skip to nav links (site name, Mondbahn, Sonnenuntergang) →
+    date (day/month/year fields) → place → time → day of year → ‹ Vollmond,
+    Vollmond ›, −1 Tag, +1 Tag, Tage abspielen, Jetzt → latitude → copy
+    link → footer GitHub link. Sunset: nav → sky figure (arrows turn) → Erde
+    im All, zoom slider, Dein Himmel → pause rotation → frame Erde/Sonne →
+    face the sunset point → orbit slider (arrows) → four season chips →
+    latitude → five place chips → copy link → play, again → footer link.
+    Order follows the visual order; nothing is unreachable.
+  - **Screen-reader substitute:** reviewed Playwright `ariaSnapshot()` of
+    both pages (roles, names, pressed states, slider values, figure labels).
+    Found and fixed the moon path slider names that contained the value.
+    A real VoiceOver/NVDA pass is still open for the owner.
+  - Visual baselines regenerated and reviewed: sunset full pages (layout,
+    44 px chips), horizon and mobile orbit (sub-pixel shift only, same
+    picture), moon path sky/page (label halos). Cycle/year baselines
+    differed only by encoder noise and were kept.
+  - Leftover: moon path below-horizon Moon label vs. hour label → task 0011
+    Req. 6.

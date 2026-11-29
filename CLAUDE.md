@@ -211,7 +211,11 @@ npm audit --audit-level=high  # dependency audit (also runs in CI)
   core controls change the output, layout has no horizontal scroll at 360 px.
   Specs in `tests/e2e/` (helpers in `helpers.ts`); time is faked with
   `page.clock` (sunset animation: `install` + `pauseAt`, then `runFor`).
-  A new page or figure gets its smoke test in the same change. If the
+  A new page or figure gets its smoke test in the same change.
+  Accessibility (task 0009): `tests/e2e/a11y.spec.ts` runs axe (WCAG 2.2
+  AA + best practice) on every generated page – zero violations; a new page
+  goes into its list. `site.spec.ts` checks CSP meta, same-origin requests
+  and ≥ 44 px controls on every page. If the
   installed Chromium does not match the Playwright version (e.g. a cloud
   container with `/opt/pw-browsers`), set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`
   instead of running `playwright install` – but **not for `@visual`**: the
@@ -268,8 +272,12 @@ npm audit --audit-level=high  # dependency audit (also runs in CI)
 - Mobile-first: must work at 360 px width, touch targets ≥ 44 px, no horizontal
   page scroll.
 - Respect `prefers-reduced-motion` (no autoplay animation when set).
-- Every figure has `role="img"` and a meaningful `aria-label`; all controls have
-  labels and are keyboard operable; visible `:focus-visible` styles.
+- Every figure has `role="img"` and a meaningful `aria-label` that states
+  what it currently shows (updated on render via `setAttribute`, no
+  `aria-live`); all controls have labels and are keyboard operable; visible
+  `:focus-visible` styles. A draggable figure gets a keyboard alternative
+  (arrow keys on the focused figure, or a `role="slider"`); sliders get
+  `aria-valuetext` and a name without the changing value.
 - Colour contrast WCAG AA for text. Do not encode information by colour alone.
 - Dates, times, numbers and plurals via `Intl` with the active locale
   (`Intl.PluralRules` – Polish has several plural forms); times are shown in the

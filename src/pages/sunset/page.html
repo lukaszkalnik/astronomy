@@ -33,13 +33,13 @@
 
       <div class="stage">
         <!-- SPHERE -->
-        <section class="panel">
+        <section class="panel sphere">
           <div class="panel-hd">
             <h2 data-i18n="sunset.sphereHeading"></h2>
             <span class="hint" data-i18n="sunset.sphereHint"></span>
           </div>
           <div class="panel-bd flush">
-            <canvas id="sky" role="img" data-i18n-aria-label="sunset.skyAria"></canvas>
+            <canvas id="sky" role="img" tabindex="0" data-i18n-aria-label="sunset.skyAria"></canvas>
           </div>
           <div class="zoom">
             <label class="zoom-lbl" for="zoom" data-i18n="sunset.zoomLabel"></label>
@@ -79,7 +79,7 @@
               ></button>
             </div>
           </div>
-          <!-- Explanations (task 0035): legend, glossary, one short section per question -->
+          <!-- Legend of the figure (task 0035) -->
           <div class="legend sphere-legend">
             <span class="lg"
               ><i class="swatch sw-c"></i><span data-i18n="sunset.sphereLegendEquinox"></span
@@ -89,6 +89,12 @@
             ></span>
             <span class="lg" data-i18n="sunset.sphereLegendInset"></span>
           </div>
+        </section>
+
+        <!-- Explanations of the sphere figure (tasks 0035, 0009): glossary and one short
+             section per question. Below the figure on phones; on desktop a full-width
+             row under both panels, so the sphere panel is not much taller than the controls. -->
+        <div class="panel sphere-notes">
           <div class="expl">
             <h3 data-i18n="sunset.termsHeading"></h3>
             <dl class="terms">
@@ -130,13 +136,21 @@
             <p data-i18n="sunset.faceText2"></p>
             <p data-i18n="sunset.faceText3"></p>
           </div>
-        </section>
+        </div>
 
         <!-- CONTROLS -->
-        <section class="panel">
+        <section class="panel controls">
           <div class="panel-hd"><h2 data-i18n="sunset.controlsHeading"></h2></div>
           <div class="panel-bd">
-            <canvas id="orbit" data-i18n-aria-label="sunset.orbitAria"></canvas>
+            <canvas
+              id="orbit"
+              role="slider"
+              tabindex="0"
+              aria-valuemin="0"
+              aria-valuemax="359"
+              aria-valuenow="90"
+              data-i18n-aria-label="sunset.orbitAria"
+            ></canvas>
             <div class="chips" id="seasonChips">
               <button class="chip" data-lam="0" data-i18n="sunset.marchEquinox"></button>
               <button class="chip" data-lam="90" data-i18n="sunset.juneSolstice"></button>
@@ -145,10 +159,19 @@
             </div>
 
             <div class="ctl ctl-lat">
-              <div class="ctl-lbl">
-                <span data-i18n="sunset.latLabel"></span><span class="ctl-val" id="latVal"></span>
-              </div>
-              <input type="range" id="lat" min="0" max="72" step="0.5" value="51" />
+              <label class="ctl-lbl" for="lat">
+                <span id="latName" data-i18n="sunset.latLabel"></span
+                ><span class="ctl-val" id="latVal"></span>
+              </label>
+              <input
+                type="range"
+                id="lat"
+                min="0"
+                max="72"
+                step="0.5"
+                value="51"
+                aria-labelledby="latName"
+              />
               <div class="chips">
                 <button class="chip" data-lat="0" data-i18n="sunset.placeEquator"></button>
                 <button class="chip" data-lat="40.7" data-i18n="sunset.placeNewYork"></button>
@@ -207,7 +230,7 @@
           <span class="hint" id="clock"></span>
         </div>
         <div class="panel-bd">
-          <canvas id="horizon"></canvas>
+          <canvas id="horizon" role="img" data-i18n-aria-label="sunset.raceHeading"></canvas>
           <div class="legend">
             <span class="lg"
               ><i class="swatch sw-c"></i><span data-i18n="sunset.legendEquinoxPath"></span

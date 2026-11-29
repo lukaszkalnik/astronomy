@@ -70,6 +70,30 @@ export function dragCameraDeg(
   };
 }
 
+/** Keyboard turning of the sphere (task 0009): one arrow press acts like dragging this far. */
+export const SKY_KEY_STEP_PX = 12;
+
+/**
+ * Drag distance in CSS pixels that an arrow key on the focused sky figure
+ * stands for (screen y grows downwards), or null for any other key. Shift
+ * turns in bigger steps.
+ */
+export function skyKeyDragPx(key: string, big: boolean): { dx: number; dy: number } | null {
+  const s = big ? 4 * SKY_KEY_STEP_PX : SKY_KEY_STEP_PX;
+  switch (key) {
+    case "ArrowLeft":
+      return { dx: -s, dy: 0 };
+    case "ArrowRight":
+      return { dx: s, dy: 0 };
+    case "ArrowUp":
+      return { dx: 0, dy: -s };
+    case "ArrowDown":
+      return { dx: 0, dy: s };
+    default:
+      return null;
+  }
+}
+
 /** Initial state; latitude and orbit position from the URL when given (task 0010). */
 export function createState(reducedMotion: boolean, url: SunsetUrlState = {}): SunsetState {
   return {

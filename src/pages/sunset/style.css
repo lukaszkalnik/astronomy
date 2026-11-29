@@ -98,6 +98,40 @@ h1 em {
   margin-top: clamp(24px, 4vw, 40px);
   align-items: start;
 }
+/* Desktop (task 0009): the sphere's explanations run full width under both
+   panels; DOM order (sphere, explanations, controls) is the phone order. */
+@media (min-width: 861px) {
+  .stage {
+    grid-template-areas:
+      "sphere controls"
+      "notes notes";
+  }
+  .stage > .sphere {
+    grid-area: sphere;
+  }
+  .stage > .controls {
+    grid-area: controls;
+  }
+  .stage > .sphere-notes {
+    grid-area: notes;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-rows: min-content;
+  }
+  /* Glossary on the left, the three question sections stacked on the right. */
+  .sphere-notes > .expl:first-child {
+    grid-row: span 3;
+  }
+  .sphere-notes > .expl:not(:first-child) {
+    border-left: 1px solid var(--line);
+  }
+  .sphere-notes > .expl:nth-child(2) {
+    border-top: 0;
+  }
+  .sphere-notes > .expl {
+    padding-bottom: 12px;
+  }
+}
 @media (max-width: 860px) {
   .stage {
     grid-template-columns: 1fr;
@@ -240,7 +274,7 @@ input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 22px;
+  height: 44px; /* touch target (task 0009); the track stays a 1 px line */
   background: transparent;
   cursor: pointer;
 }
@@ -287,7 +321,12 @@ input[type="range"]:focus-visible {
   color: var(--text-muted);
   border: 1px solid var(--line);
   border-radius: 2px;
-  padding: 5px 9px;
+  /* Touch target ≥ 44 px (task 0009); the label stays small and centred. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 4px 12px;
   transition: 0.15s;
 }
 /* Hover only with a real pointer: on touch screens it sticks after a tap. */
@@ -496,6 +535,9 @@ input[type="range"]:focus-visible {
 }
 .expl:last-child {
   padding-bottom: 12px;
+}
+.sphere-notes > .expl:first-child {
+  border-top: 0;
 }
 .expl h3 {
   font-family: var(--font-display);

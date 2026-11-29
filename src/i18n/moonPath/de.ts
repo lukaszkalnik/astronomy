@@ -13,6 +13,8 @@ export default {
   lede: "Der Mond läuft fast dieselbe Bahn wie die Sonne, nur in einem Monat statt in einem Jahr. Deshalb klettert der Vollmond im Winter hoch und bleibt im Sommer tief. Stell Datum und Uhrzeit ein und sieh es dir an.",
 
   // Sky figure
+  skyAriaNow: "{sky} — {when}: Mond {moon}, Sonne {sun}.",
+  phaseAriaNow: "Mondphase: {phase}",
   skyAria: "Himmel von Nord über Süd bis Nord mit Tagesbahn von Sonne und Mond",
   readHeading: "So liest du das Himmelsbild",
   readAltTerm: "Höhe",

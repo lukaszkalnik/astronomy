@@ -4,6 +4,7 @@ import { sunsetLegacy } from "../../../tests/fixtures/sunsetLegacy";
 import {
   approxDateForEclLon,
   dayOfYearForEclLon,
+  eclLonAfterKey,
   eclLonForDayOfYear,
   eclLonFromOrbitPoint,
   ORBIT_FLATTEN,
@@ -87,5 +88,28 @@ describe("dayOfYearForEclLon / eclLonForDayOfYear (URL `day`)", () => {
       // Rounded to a day (≤ 0.5 d) plus the season snap (< 1.5 d): under 2 days ≈ 2°.
       expect(Math.abs(diff), `λ ${lam}`).toBeLessThan(2);
     }
+  });
+});
+
+describe("eclLonAfterKey", () => {
+  it("steps forward and back through the year, wrapping at 360°", () => {
+    expect(eclLonAfterKey("ArrowRight", 90)).toBe(95);
+    expect(eclLonAfterKey("ArrowUp", 90)).toBe(95);
+    expect(eclLonAfterKey("ArrowLeft", 90)).toBe(85);
+    expect(eclLonAfterKey("ArrowDown", 0)).toBe(355);
+    expect(eclLonAfterKey("ArrowRight", 357)).toBe(0);
+    expect(eclLonAfterKey("PageUp", 90)).toBe(120);
+    expect(eclLonAfterKey("PageDown", 10)).toBe(0);
+    expect(eclLonAfterKey("PageDown", 0)).toBe(330);
+  });
+
+  it("snaps an off-grid position (from dragging) to the step grid", () => {
+    expect(eclLonAfterKey("ArrowRight", 92.4)).toBe(95);
+    expect(eclLonAfterKey("ArrowLeft", 92.4)).toBe(90);
+  });
+
+  it("goes to the March equinox with Home and ignores other keys", () => {
+    expect(eclLonAfterKey("Home", 200)).toBe(0);
+    expect(eclLonAfterKey("Enter", 200)).toBeNull();
   });
 });

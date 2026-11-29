@@ -24,25 +24,6 @@ for (const p of PAGES) {
       "https://github.com/lukaszkalnik/astronomy",
     );
   });
-
-  test(`${p.path || "index.html"}: no third-party requests, no CSP violations`, async ({
-    page,
-    baseURL,
-  }) => {
-    const problems = trackProblems(page);
-    const hosts = new Set<string>();
-    page.on("request", (req) => hosts.add(new URL(req.url()).host));
-    await page.addInitScript(() => {
-      document.addEventListener("securitypolicyviolation", (e) => {
-        console.error(`CSP violation: ${e.violatedDirective} ${e.blockedURI}`);
-      });
-    });
-    await page.goto(`de/${p.path}`);
-    await expect(page.locator(p.ready).first()).toBeAttached();
-    await page.evaluate(() => document.fonts.ready);
-    expect([...hosts]).toEqual([new URL(baseURL ?? "").host]);
-    expectNoProblems(problems);
-  });
 }
 
 test("navigation works with the keyboard", async ({ page }) => {
@@ -68,3 +49,53 @@ test("nav links are touch-sized and fit at 360 px", async ({ page }) => {
     expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(360);
   }
 });
+
+/**
+ * Task 0009 (security re-check from 0016): every generated page has the CSP
+ * <meta>, loads without CSP violations and requests only its own origin.
+ */
+const ALL_PAGES = [
+  ...["de", "en", "fr", "pl"].flatMap((lang) => [`${lang}/`, `${lang}/sunset.html`]),
+  "404.html",
+  "index.html", // root: redirects to a language
+] as const;
+
+for (const path of ALL_PAGES) {
+  test(`${path}: CSP meta, no violations, same-origin requests only`, async ({ page, baseURL }) => {
+    const problems = trackProblems(page);
+    const hosts = new Set<string>();
+    page.on("request", (req) => hosts.add(new URL(req.url()).host));
+    await page.addInitScript(() => {
+      document.addEventListener("securitypolicyviolation", (e) => {
+        console.error(`CSP violation: ${e.violatedDirective} ${e.blockedURI}`);
+      });
+    });
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute(
+      "content",
+      /default-src 'self'; script-src 'self'; style-src 'self'/,
+    );
+    expect([...hosts]).toEqual([new URL(baseURL ?? "").host]);
+    expectNoProblems(problems);
+  });
+}
+
+/** Task 0009: every control is a touch target of at least 44 × 44 px. */
+for (const path of ["pl/", "pl/sunset.html"]) {
+  test(`${path}: every control is at least 44 px in both directions`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const small = await page
+      .locator("main button, main input, main select, main [tabindex='0']")
+      .evaluateAll((els) =>
+        els
+          .map((e) => ({ id: e.id || e.textContent, r: e.getBoundingClientRect() }))
+          .filter(({ r }) => r.width < 44 || r.height < 44)
+          .map(({ id, r }) => `${id ?? "?"}: ${Math.round(r.width)}×${Math.round(r.height)}`),
+      );
+    expect(small).toEqual([]);
+  });
+}

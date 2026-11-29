@@ -26,6 +26,8 @@ const MESSAGES = new Set(
   ),
 );
 
+const KEY_NAMES = /^(Arrow(Up|Down|Left|Right)|Page(Up|Down)|Home|End|Enter|Escape|Tab)$/;
+
 /**
  * A string looks like prose when it has a word of 3+ letters and is not a
  * single lower-case technical token ("middle", "stroke-width", "compassN",
@@ -34,6 +36,7 @@ const MESSAGES = new Set(
  */
 function looksLikeProse(text: string): boolean {
   const s = text.trim();
+  if (KEY_NAMES.test(s)) return false; // KeyboardEvent.key values (task 0009)
   if (MESSAGES.has(s)) return true;
   if (!/\p{L}{3,}/u.test(s)) return false;
   if (/^[a-z][\w.-]*$/.test(s)) return false; // identifier, attribute, key or event name

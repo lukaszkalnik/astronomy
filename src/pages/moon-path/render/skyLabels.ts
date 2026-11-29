@@ -5,7 +5,12 @@ import { svgEl } from "../../../i18n/dom";
 import type { Text } from "../i18n";
 import { at, first, moonFade, MOON_HALF_STEPS, MOON_STEP_MS, type SkyFrame } from "./skyGeometry";
 
-const LABEL_HALO = { stroke: "#0b1220", "stroke-width": 3, "paint-order": "stroke" } as const;
+/** Dark outline behind sky labels: readable on the light day sky too (tasks 0009). */
+export const LABEL_HALO = {
+  stroke: "#0b1220",
+  "stroke-width": 3,
+  "paint-order": "stroke",
+} as const;
 
 /** A dot at each full hour on the moon path; every 3rd (narrow: 6th) hour labelled unless crowded. */
 export function hourMarks(

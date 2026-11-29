@@ -65,9 +65,17 @@
                 </div>
               </div>
               <label for="time"
-                ><span data-i18n="moonPath.timeLabel"></span> <span id="timeLbl"></span
+                ><span id="timeName" data-i18n="moonPath.timeLabel"></span>
+                <span id="timeLbl"></span
               ></label>
-              <input type="range" id="time" min="0" max="1435" step="5" />
+              <input
+                type="range"
+                id="time"
+                min="0"
+                max="1435"
+                step="5"
+                aria-labelledby="timeName"
+              />
               <label for="doy" class="label-gap" data-i18n="moonPath.dayOfYearLabel"></label>
               <input type="range" id="doy" min="0" max="365" step="1" />
               <div class="row">
@@ -79,9 +87,16 @@
                 <button id="now" data-i18n="moonPath.now"></button>
               </div>
               <label for="lat"
-                ><span data-i18n="moonPath.latLabel"></span> <span id="latLbl"></span
+                ><span id="latName" data-i18n="moonPath.latLabel"></span> <span id="latLbl"></span
               ></label>
-              <input type="range" id="lat" min="-60" max="72" step="0.5" />
+              <input
+                type="range"
+                id="lat"
+                min="-60"
+                max="72"
+                step="0.5"
+                aria-labelledby="latName"
+              />
               <div class="row share">
                 <button id="share" data-i18n="common.shareLink"></button>
               </div>
@@ -92,6 +107,7 @@
               <div class="stat">
                 <svg
                   id="phase"
+                  role="img"
                   width="76"
                   height="76"
                   viewBox="0 0 76 76"

@@ -33,11 +33,15 @@ export function update(el: Elements, st: MoonPathState, layouts: Layouts, tx: Te
   el.date.value = `${o.getFullYear()}-${pad(o.getMonth() + 1)}-${pad(o.getDate())}`;
   el.time.value = String(o.getHours() * 60 + o.getMinutes());
   el.timeLbl.textContent = fmt.time(st.tMs);
+  el.time.setAttribute("aria-valuetext", el.timeLbl.textContent);
   el.doy.value = String(
     Math.round((localDayStartMs(st.tMs) - new Date(o.getFullYear(), 0, 1).getTime()) / D),
   );
   el.lat.value = String(st.latDeg);
   el.latLbl.textContent = latitudeText(tx, st.latDeg);
+  el.lat.setAttribute("aria-valuetext", el.latLbl.textContent);
+  // Day of the year: read out as the date it stands for (task 0009).
+  el.doy.setAttribute("aria-valuetext", fmt.date(st.tMs));
   const placeIndex = PLACES.findIndex((p) => p.latDeg === st.latDeg && p.lonDeg === st.lonDeg);
   el.place.value = placeIndex < 0 ? "x" : String(placeIndex);
   el.when.textContent = t("when", { date: fmt.longDate(st.tMs), time: fmt.time(st.tMs) });
@@ -67,6 +71,17 @@ export function update(el: Elements, st: MoonPathState, layouts: Layouts, tx: Te
     percent: fmt.percent(Math.round(illum * 100) / 100),
   });
   el.phase.replaceChildren(moonIcon(38, 38, 32, illum, now.waxing, st.latDeg));
+  // Figure labels follow the state for screen readers (task 0009).
+  el.phase.setAttribute("aria-label", t("phaseAriaNow", { phase: el.phaseTxt.textContent }));
+  el.sky.setAttribute(
+    "aria-label",
+    t("skyAriaNow", {
+      sky: t("skyAria"),
+      when: el.when.textContent,
+      moon: el.moonNow.textContent,
+      sun: el.sunNow.textContent,
+    }),
+  );
   el.nf.textContent = fmt.date(findLunarPhase(st.tMs, LUNAR_PHASE_DEG.full, 1));
   layouts.year = drawYear(el.year, st, tx) ?? layouts.year;
   layouts.cycle = drawCycle(el.cyc, st, tx) ?? layouts.cycle;

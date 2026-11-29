@@ -5,7 +5,7 @@ import { svgEl } from "../../../i18n/dom";
 import type { Text } from "../i18n";
 import type { MoonPathState } from "../state";
 import { moonIcon } from "./phaseIcon";
-import { gapMarker, hourMarks } from "./skyLabels";
+import { gapMarker, hourMarks, LABEL_HALO } from "./skyLabels";
 import {
   first,
   maxBy,
@@ -108,9 +108,19 @@ function background(f: SkyFrame, sunAltDeg: number, tx: Text): SVGElement[] {
         "stroke-opacity": ".12",
         "stroke-dasharray": "3 5",
       }),
-      svgEl("text", { x: 8, y: y(a) - 5, "font-size": 12, fill: "#fff", "fill-opacity": ".6" }, [
-        `${a}°`,
-      ]),
+      svgEl(
+        "text",
+        {
+          x: 8,
+          y: y(a) - 5,
+          "font-size": 12,
+          fill: "#fff",
+          "fill-opacity": ".8",
+          ...LABEL_HALO,
+          "stroke-opacity": ".55",
+        },
+        [`${a}°`],
+      ),
     );
   }
   out.push(
@@ -221,6 +231,8 @@ export function drawSky(svg: SVGSVGElement, st: MoonPathState, tx: Text): SkyRes
           "font-size": 13,
           "font-weight": 600,
           fill: "var(--moon)",
+          ...LABEL_HALO,
+          "stroke-opacity": ".55",
         },
         [tx.t("skyMoonAlt", { deg: tx.fmt.deg(mc.altDeg) })],
       ),

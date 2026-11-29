@@ -17,6 +17,8 @@ export interface Formatter {
   longDate(tMs: number): string;
   /** Short weekday without a trailing dot: "Fr", "Fri", "ven", "pt" */
   weekdayShort(tMs: number): string;
+  /** Day and full month name: "21. Juni", "21 June", "June 21", "21 czerwca" (screen-reader text). */
+  dayMonth(tMs: number): string;
   /** Day and abbreviated month: "21. Juni", "21 Jun", "Jun 21" */
   dayMonthShort(tMs: number): string;
   /** Month name of `tMs`, abbreviated ("Jan", "janv.") or a single letter. */
@@ -54,6 +56,7 @@ export function createFormatter(locale: string): Formatter {
   const longDateFmt = dtf({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const weekdayFmt = dtf({ weekday: "short" });
   const dayMonthFmt = dtf({ day: "numeric", month: "short" });
+  const dayMonthLongFmt = dtf({ day: "numeric", month: "long" });
   const monthFmt = { short: dtf({ month: "short" }), narrow: dtf({ month: "narrow" }) };
   const intFmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
   const percentFmt = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
@@ -66,6 +69,7 @@ export function createFormatter(locale: string): Formatter {
     date: (tMs) => dateFmt.format(tMs),
     longDate: (tMs) => longDateFmt.format(tMs),
     weekdayShort: (tMs) => weekdayFmt.format(tMs).replace(/\.$/, ""),
+    dayMonth: (tMs) => dayMonthLongFmt.format(tMs),
     dayMonthShort: (tMs) => dayMonthFmt.format(tMs),
     month: (tMs, width) => monthFmt[width].format(tMs),
     // `+ 0` turns -0 into 0, so "-0°" never appears.

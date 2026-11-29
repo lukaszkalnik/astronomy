@@ -367,3 +367,42 @@ test("season chips mark the chosen orbit position (only that one)", async ({ pag
     await expect(page.locator("#dLabel")).toHaveText(decl);
   }
 });
+
+test.describe("keyboard alternatives to dragging (task 0009)", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("the orbit figure is a slider: arrow, Page and Home keys move the Earth", async ({
+    page,
+  }) => {
+    await page.goto("de/sunset.html");
+    const orbit = page.getByRole("slider", { name: /Erdbahn um die Sonne/ });
+    await expect(orbit).toHaveAttribute("aria-valuenow", "90");
+    await expect(orbit).toHaveAttribute("aria-valuetext", /λ = 90°, Deklination δ = 23,4°$/);
+    await orbit.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(orbit).toHaveAttribute("aria-valuenow", "95");
+    await page.keyboard.press("PageUp");
+    await expect(orbit).toHaveAttribute("aria-valuenow", "120"); // Page keys snap to whole months (30°)
+    await page.keyboard.press("Home");
+    await expect(orbit).toHaveAttribute("aria-valuenow", "0");
+    await expect(page.locator("#seasonChips .chip[aria-pressed='true']")).toHaveText(
+      "Frühlingspunkt",
+    );
+    await expect(page).toHaveURL(/day=/); // a keyboard change is a user change
+  });
+
+  test("arrow keys turn the focused sky figure without scrolling the page", async ({ page }) => {
+    await pauseClock(page);
+    await page.goto("de/sunset.html");
+    await page.clock.runFor(100);
+    const sky = page.locator("#sky");
+    await sky.focus();
+    const before = await canvasData(page, "#sky");
+    const scrollY = await page.evaluate(() => window.scrollY);
+    await page.keyboard.press("ArrowDown");
+    expect(await canvasData(page, "#sky")).not.toBe(before);
+    await page.keyboard.press("ArrowUp");
+    expect(await canvasData(page, "#sky")).toBe(before); // undone by the opposite key
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+  });
+});

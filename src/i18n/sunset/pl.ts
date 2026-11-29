@@ -13,12 +13,13 @@ export default {
     "Ziemia obraca się przez cały rok tak samo szybko. Zmienia się kąt, pod jakim dzienna droga Słońca – łuk, który zakreśla ono na niebie w ciągu dnia – przecina horyzont. Przesuń Ziemię po orbicie poniżej i zobacz, jak zmienia się to przecięcie.",
 
   sphereHeading: "Sfera niebieska",
-  sphereHint: "przeciągnij, aby obrócić · łuki w rzucie",
+  sphereHint: "przeciągnij lub użyj strzałek, aby obrócić · łuki w rzucie",
   skyAxis: "OŚ ŚWIATA",
   insetTitle: "LUPA KĄTA γ · PRAWDZIWY KSZTAŁT",
 
   controlsHeading: "Położenie na orbicie i miejsce",
-  orbitAria: "Orbita Ziemi wokół Słońca — przeciągnij, aby zmienić porę roku",
+  orbitAria: "Orbita Ziemi wokół Słońca — przeciągnij lub użyj strzałek, aby zmienić porę roku",
+  orbitValue: "{date}, długość na orbicie λ = {lam}°, deklinacja δ = {deg}°",
   orbitDeclination: "Deklinacja δ = {deg}°",
   marchEquinox: "Równonoc wiosenna",
   juneSolstice: "Przesilenie letnie",
@@ -82,8 +83,13 @@ export default {
     "Ziemia około 21 czerwca, widziana z boku; prawa połowa jest w nocy. Ponieważ oś jest nachylona o ε, Słońce stoi w południe dokładnie nad zwrotnikiem Raka, a około 21 grudnia nad zwrotnikiem Koziorożca. Dlatego zwrotniki leżą na 23,44° szerokości. Na północ od koła podbiegunowego (66,56° = 90° − 23,44°) Słońce tego dnia w ogóle nie zachodzi.",
 
   // Zoom from the Earth in space (task 0031)
+  skyAriaNow: "{sky} Pokazano: szerokość φ = {lat}, deklinacja δ = {deg}°.",
+  horizonAria:
+    "Widok horyzontu: dwa słońca zaczynają zachodzić w tej samej chwili. W równonoc zachód trwa {eq} min, w wybranym dniu {sel} min.",
+  horizonAriaNoSunset:
+    "Widok horyzontu: w równonoc zachód trwa {eq} min; w wybranym dniu nie ma zachodu Słońca.",
   skyAria:
-    "Sfera niebieska wokół ciebie, obserwatora, z dziennymi drogami Słońca. Przeciągnij, aby obrócić widok; suwak powiększenia poniżej oddala obraz aż do całej Ziemi w kosmosie.",
+    "Sfera niebieska wokół ciebie, obserwatora, z dziennymi drogami Słońca. Przeciągnij lub użyj strzałek, aby obrócić widok; suwak powiększenia poniżej oddala obraz aż do całej Ziemi w kosmosie.",
   zoomLabel: "Powiększenie",
   zoomEarth: "Ziemia w kosmosie",
   zoomSky: "Twoje niebo",

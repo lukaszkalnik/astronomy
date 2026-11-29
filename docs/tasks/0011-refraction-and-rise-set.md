@@ -25,6 +25,12 @@ and matters for the sunset-duration explainer.
 4. Tests against timeanddate.com/USNO for Köln, Nordkap (polar cases),
    Quito, Sydney: Sun ±2 min, Moon ±5 min.
 5. Update accuracy notes on both pages.
+6. **Label leftover from 0009:** on the moon path sky, when the Moon is
+   below the horizon near the left edge (e.g. `pl/?d=2026-06-21T10:00Z&place=cologne`),
+   the hour label ("9:00") sits right above "Księżyc pod horyzontem" and the
+   faded Moon path runs through that text. Move the below-horizon label with
+   the rise/set readouts this task adds (keep it clear of the path and of
+   hour labels).
 
 ## Acceptance criteria
 - [ ] Reference tests pass

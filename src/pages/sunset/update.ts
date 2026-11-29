@@ -3,7 +3,7 @@
 import { syncFaceAvailability } from "./controls";
 import type { Elements } from "./elements";
 import type { Text } from "./i18n";
-import { sameEclLon } from "./orbitGeometry";
+import { approxDateForEclLon, sameEclLon } from "./orbitGeometry";
 import { drawOrbit } from "./render/orbit";
 import { drawSky } from "./render/sky";
 import { sceneOf, SAME_AS_EQUINOX_DEG } from "./scene";
@@ -24,7 +24,32 @@ export function update(el: Elements, st: SunsetState, c: Theme, tx: Text): void 
   const scene = sceneOf(st);
   const { eq, sel, declDeg: d } = scene;
 
-  el.latVal.textContent = t("latValue", { lat: fmt.decimal(st.latDeg, 1) });
+  const latText = t("latValue", { lat: fmt.decimal(st.latDeg, 1) });
+  el.latVal.textContent = latText;
+  // Screen readers announce "51,0° N" instead of the raw slider value (task 0009).
+  el.lat.setAttribute("aria-valuetext", latText);
+  // Figure labels follow the state for screen readers (task 0009).
+  el.sky.setAttribute(
+    "aria-label",
+    t("skyAriaNow", { sky: t("skyAria"), lat: latText, deg: fmt.decimal(d, 1) }),
+  );
+  const eqMin = eq.state === "ok" ? fmt.decimal(eq.durationMin, 2) : NO_VALUE;
+  el.horizon.setAttribute(
+    "aria-label",
+    sel.state === "ok"
+      ? t("horizonAria", { eq: eqMin, sel: fmt.decimal(sel.durationMin, 2) })
+      : t("horizonAriaNoSunset", { eq: eqMin }),
+  );
+  // The orbit figure is a slider (task 0009): its value for screen readers.
+  el.orbit.setAttribute("aria-valuenow", String(Math.round(st.eclLonDeg)));
+  el.orbit.setAttribute(
+    "aria-valuetext",
+    t("orbitValue", {
+      date: fmt.dayMonth(approxDateForEclLon(st.eclLonDeg).getTime()),
+      lam: fmt.integer(Math.round(st.eclLonDeg)),
+      deg: fmt.decimal(d, 1),
+    }),
+  );
   el.dLabel.textContent = `δ = ${fmt.decimal(d, 1)}°`;
   if (eq.state === "ok") setValue(el.durEq, fmt.decimal(eq.durationMin, 2), t("unitMinutes"));
   else el.durEq.textContent = NO_VALUE;

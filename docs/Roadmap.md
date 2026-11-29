@@ -71,7 +71,7 @@ Goal: confidence that changes don't break pages; accessible and consistent.
 | 14b | 0034 | [Sunset: Sun frame shows the sunlight running to the right](tasks/0034-sunset-sun-frame-rays-right.md) | 0033 | ✅ |
 | 15 | 0010 | [Shareable state via URL parameters](tasks/0010-url-state.md) | 0004 | ✅ |
 | 15a | 0035 | [Structure long texts: sections, legends, glossary layout](tasks/0035-structure-long-texts.md) | 0034 | ✅ |
-| 16 | 0009 | [Accessibility audit and fixes](tasks/0009-accessibility-audit.md) | 0007, 0035 | 🟦 started (axe spec drafted) |
+| 16 | 0009 | [Accessibility audit and fixes](tasks/0009-accessibility-audit.md) | 0007, 0035 | ✅ (screen-reader spot check by the owner open) |
 
 Why this order:
 - **0014 first:** every later task adds UI strings; the later localization

@@ -25,6 +25,15 @@ describe("createFormatter (de-DE, Europe/Berlin)", () => {
     expect(de.month(new Date(2025, 0, 5).getTime(), "narrow")).toBe("J");
   });
 
+  it("writes day and full month name, with the Polish genitive (task 0009)", () => {
+    const june21 = new Date(2025, 5, 21).getTime();
+    expect(de.dayMonth(june21)).toBe("21. Juni");
+    expect(createFormatter("en-GB").dayMonth(june21)).toBe("21 June");
+    expect(createFormatter("en-US").dayMonth(june21)).toBe("June 21");
+    expect(createFormatter("fr-FR").dayMonth(june21)).toBe("21 juin");
+    expect(createFormatter("pl-PL").dayMonth(june21)).toBe("21 czerwca");
+  });
+
   it("rounds degrees like Math.round and never shows -0", () => {
     expect(de.deg(61.6)).toBe("62°");
     expect(de.deg(-2.5)).toBe("-2°");

@@ -9,6 +9,8 @@ export default {
   heading: "À quelle hauteur est la Lune aujourd’hui ?",
   lede: "La Lune suit presque le même chemin que le Soleil dans le ciel, mais en un mois au lieu d’un an. C’est pourquoi la pleine lune monte haut en hiver et reste basse en été. Choisissez une date et une heure, et voyez par vous-même.",
 
+  skyAriaNow: "{sky} — {when} : Lune {moon}, Soleil {sun}.",
+  phaseAriaNow: "Phase de la Lune : {phase}",
   skyAria: "Le ciel du nord au nord en passant par le sud, avec la course du Soleil et de la Lune",
   skyMoonAlt: "Lune {deg}",
   skyMoonBelow: "Lune sous l’horizon",

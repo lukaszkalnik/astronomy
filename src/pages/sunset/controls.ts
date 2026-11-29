@@ -2,7 +2,7 @@
 
 import type { Elements } from "./elements";
 import type { Text } from "./i18n";
-import { eclLonFromOrbitPoint } from "./orbitGeometry";
+import { eclLonAfterKey, eclLonFromOrbitPoint } from "./orbitGeometry";
 import { facedPath, skyCameraDeg } from "./faceGeometry";
 import { SUN_TILT_MAX_DEG, sunFrameWeight } from "./frameGeometry";
 import { drawSky } from "./render/sky";
@@ -12,6 +12,7 @@ import {
   CAM_EL_MIN_DEG,
   DRAG_EL_PER_PX,
   dragCameraDeg,
+  skyKeyDragPx,
   type SunsetState,
 } from "./state";
 import type { Theme } from "./theme";
@@ -210,6 +211,25 @@ export function wireControls(
     st.camElDeg = cam.elDeg;
     drawSky(el.sky, st, sceneOf(st), c, tx);
   });
+  // Keyboard alternative to dragging (task 0009): arrow keys on the focused figure.
+  el.sky.addEventListener("keydown", (e) => {
+    const d = skyKeyDragPx(e.key, e.shiftKey);
+    if (!d || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault(); // no page scroll
+    bakeFace(st);
+    showFace(el, st);
+    if (sunFrameWeight(st.frame, st.zoom) >= 0.5) {
+      st.sunTiltDeg = Math.max(
+        -SUN_TILT_MAX_DEG,
+        Math.min(SUN_TILT_MAX_DEG, st.sunTiltDeg + d.dy * DRAG_EL_PER_PX),
+      );
+    } else {
+      const cam = dragCameraDeg({ azDeg: st.camAzDeg, elDeg: st.camElDeg }, d.dx, d.dy);
+      st.camAzDeg = cam.azDeg;
+      st.camElDeg = cam.elDeg;
+    }
+    redrawSky();
+  });
   const endSkyDrag = (): void => {
     drag = null;
     st.dragging = false;
@@ -243,6 +263,16 @@ export function wireControls(
     orbitDrag = false;
     orbit.classList.remove("drag");
   };
+  // The orbit figure is a slider (task 0009): arrow / Page / Home keys move the Earth.
+  orbit.addEventListener("keydown", (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const lam = eclLonAfterKey(e.key, st.eclLonDeg);
+    if (lam === null) return;
+    e.preventDefault();
+    st.eclLonDeg = lam;
+    st.raceMin = 0;
+    render();
+  });
   orbit.addEventListener("pointerup", endOrbitDrag);
   orbit.addEventListener("pointercancel", endOrbitDrag);
 }

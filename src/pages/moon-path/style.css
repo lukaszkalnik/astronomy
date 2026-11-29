@@ -167,6 +167,13 @@ dd {
 dd.can-wrap {
   white-space: normal;
 }
+/* Reflow at 320 px (= 400 % zoom, task 0009): every value may wrap. */
+@media (max-width: 400px) {
+  dd {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
 .when {
   font-size: 17px;
   font-weight: 500;

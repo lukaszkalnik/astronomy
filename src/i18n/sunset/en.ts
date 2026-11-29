@@ -13,12 +13,13 @@ export default {
     "The Earth turns at the same speed all year round. What changes is the angle at which the Sun’s daily path – the arc it traces across the sky in one day – crosses the horizon. Turn the Earth along its orbit below and watch how the crossing changes.",
 
   sphereHeading: "Celestial sphere",
-  sphereHint: "drag to rotate · arcs projected",
+  sphereHint: "drag or use arrow keys to rotate · arcs projected",
   skyAxis: "CELESTIAL AXIS",
   insetTitle: "ANGLE γ CLOSE-UP · TRUE SHAPE",
 
   controlsHeading: "Orbital position & location",
-  orbitAria: "Earth’s orbit around the Sun — drag to change the season",
+  orbitAria: "Earth’s orbit around the Sun — drag or use the arrow keys to change the season",
+  orbitValue: "{date}, orbital longitude λ = {lam}°, declination δ = {deg}°",
   orbitDeclination: "Declination δ = {deg}°",
   marchEquinox: "March equinox",
   juneSolstice: "June solstice",
@@ -82,8 +83,13 @@ export default {
     "The Earth around 21 June, seen from the side; the right half is in night. Because the axis is tilted by ε, the Sun stands directly overhead at noon on the Tropic of Cancer, and around 21 December on the Tropic of Capricorn. That is why the tropics lie at 23.44° latitude. North of the Arctic Circle (66.56° = 90° − 23.44°) the Sun does not set at all on this day.",
 
   // Zoom from the Earth in space (task 0031)
+  skyAriaNow: "{sky} Shown: latitude φ = {lat}, declination δ = {deg}°.",
+  horizonAria:
+    "Horizon view: two suns start setting at the same moment. At the equinox the sunset lasts {eq} min, on the selected day {sel} min.",
+  horizonAriaNoSunset:
+    "Horizon view: at the equinox the sunset lasts {eq} min; on the selected day there is no sunset.",
   skyAria:
-    "Celestial sphere around you, the observer, with the Sun’s daily paths. Drag to turn the view; the zoom slider below zooms out to the whole Earth in space.",
+    "Celestial sphere around you, the observer, with the Sun’s daily paths. Drag or use the arrow keys to turn the view; the zoom slider below zooms out to the whole Earth in space.",
   zoomLabel: "Zoom",
   zoomEarth: "Earth in space",
   zoomSky: "Your sky",

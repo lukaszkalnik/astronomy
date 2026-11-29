@@ -9,6 +9,8 @@ export default {
   heading: "Jak wysoko jest dziś Księżyc?",
   lede: "Księżyc wędruje po niebie prawie tą samą drogą co Słońce, tylko w ciągu miesiąca zamiast roku. Dlatego zimą Księżyc w pełni wspina się wysoko, a latem pozostaje nisko. Ustaw datę i godzinę i przekonaj się.",
 
+  skyAriaNow: "{sky} — {when}: Księżyc {moon}, Słońce {sun}.",
+  phaseAriaNow: "Faza Księżyca: {phase}",
   skyAria:
     "Niebo od północy przez południe z powrotem do północy, z dzienną drogą Słońca i Księżyca",
   skyMoonAlt: "Księżyc {deg}",

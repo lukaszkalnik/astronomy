@@ -14,12 +14,14 @@ export default {
     "La Terre tourne à la même vitesse toute l’année. Ce qui change, c’est l’angle sous lequel la course diurne du Soleil – l’arc qu’il décrit dans le ciel en une journée – coupe l’horizon. Faites tourner la Terre sur son orbite ci-dessous et regardez comment l’intersection change.",
 
   sphereHeading: "Sphère céleste",
-  sphereHint: "glisser pour tourner · arcs projetés",
+  sphereHint: "glisser ou flèches pour tourner · arcs projetés",
   skyAxis: "AXE DU MONDE",
   insetTitle: "LOUPE SUR γ · FORME RÉELLE",
 
   controlsHeading: "Position sur l’orbite et lieu",
-  orbitAria: "Orbite de la Terre autour du Soleil — glisser pour changer de saison",
+  orbitAria:
+    "Orbite de la Terre autour du Soleil — glisser ou utiliser les flèches pour changer de saison",
+  orbitValue: "{date}, longitude sur l’orbite λ = {lam}°, déclinaison δ = {deg}°",
   orbitDeclination: "Déclinaison δ = {deg}°",
   marchEquinox: "Équinoxe de mars",
   juneSolstice: "Solstice de juin",
@@ -83,8 +85,13 @@ export default {
     "La Terre vers le 21 juin, vue de côté ; la moitié droite est dans la nuit. Comme l’axe est incliné de ε, le Soleil passe à midi juste à la verticale du tropique du Cancer, et vers le 21 décembre à la verticale du tropique du Capricorne. C’est pourquoi les tropiques se trouvent à 23,44° de latitude. Au nord du cercle arctique (66,56° = 90° − 23,44°), le Soleil ne se couche pas du tout ce jour-là.",
 
   // Zoom from the Earth in space (task 0031)
+  skyAriaNow: "{sky} Affiché : latitude φ = {lat}, déclinaison δ = {deg}°.",
+  horizonAria:
+    "Vue de l’horizon : deux soleils commencent à se coucher au même moment. À l’équinoxe, le coucher dure {eq} min, le jour choisi {sel} min.",
+  horizonAriaNoSunset:
+    "Vue de l’horizon : à l’équinoxe, le coucher dure {eq} min ; le jour choisi, il n’y a pas de coucher de soleil.",
   skyAria:
-    "Sphère céleste autour de vous, l’observateur, avec les courses diurnes du Soleil. Glissez pour tourner la vue ; le curseur de zoom en dessous recule jusqu’à la Terre entière dans l’espace.",
+    "Sphère céleste autour de vous, l’observateur, avec les courses diurnes du Soleil. Glissez ou utilisez les flèches du clavier pour tourner la vue ; le curseur de zoom en dessous recule jusqu’à la Terre entière dans l’espace.",
   zoomLabel: "Zoom",
   zoomEarth: "La Terre dans l’espace",
   zoomSky: "Votre ciel",

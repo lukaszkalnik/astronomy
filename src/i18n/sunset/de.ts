@@ -18,14 +18,15 @@ export default {
 
   // Celestial sphere
   sphereHeading: "Himmelskugel",
-  sphereHint: "ziehen zum Drehen · Bögen projiziert",
+  sphereHint: "ziehen oder Pfeiltasten zum Drehen · Bögen projiziert",
   /** Canvas labels (drawn in capitals in a small monospace font). */
   skyAxis: "HIMMELSACHSE",
   insetTitle: "WINKELLUPE γ · WAHRE GESTALT",
 
   // Orbit and location
   controlsHeading: "Bahnposition & Standort",
-  orbitAria: "Erdbahn um die Sonne — ziehen ändert die Jahreszeit",
+  orbitAria: "Erdbahn um die Sonne — ziehen oder Pfeiltasten ändern die Jahreszeit",
+  orbitValue: "{date}, Bahnlänge λ = {lam}°, Deklination δ = {deg}°",
   orbitDeclination: "Deklination δ = {deg}°",
   marchEquinox: "Frühlingspunkt",
   juneSolstice: "Sommersonnenwende",
@@ -164,8 +165,13 @@ export default {
     "Die Erde um den 21. Juni, von der Seite gesehen; rechts ist Nacht. Weil die Achse um ε geneigt ist, steht die Sonne mittags senkrecht über dem nördlichen Wendekreis, um den 21. Dezember über dem südlichen. Die Wendekreise liegen deshalb bei 23,44° Breite. Nördlich des Polarkreises (66,56° = 90° − 23,44°) geht die Sonne an diesem Tag gar nicht unter.",
 
   // Zoom from the Earth in space (task 0031)
+  skyAriaNow: "{sky} Gezeigt: Breite φ = {lat}, Deklination δ = {deg}°.",
+  horizonAria:
+    "Horizontblick: Zwei Sonnen beginnen im selben Moment unterzugehen. Zur Tagundnachtgleiche dauert der Untergang {eq} min, am gewählten Tag {sel} min.",
+  horizonAriaNoSunset:
+    "Horizontblick: Zur Tagundnachtgleiche dauert der Untergang {eq} min; am gewählten Tag gibt es keinen Sonnenuntergang.",
   skyAria:
-    "Himmelskugel um dich als Beobachter mit den Tagesbahnen der Sonne. Ziehen dreht die Ansicht; der Zoom-Regler darunter zoomt hinaus bis zur ganzen Erde im All.",
+    "Himmelskugel um dich als Beobachter mit den Tagesbahnen der Sonne. Ziehen oder die Pfeiltasten drehen die Ansicht; der Zoom-Regler darunter zoomt hinaus bis zur ganzen Erde im All.",
   zoomLabel: "Zoom",
   zoomEarth: "Erde im All",
   zoomSky: "Dein Himmel",
