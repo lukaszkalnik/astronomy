@@ -10,8 +10,6 @@ export default {
   lede: "La Lune suit presque le même chemin que le Soleil dans le ciel, mais en un mois au lieu d’un an. C’est pourquoi la pleine lune monte haut en hiver et reste basse en été. Choisissez une date et une heure, et voyez par vous-même.",
 
   skyAria: "Le ciel du nord au nord en passant par le sud, avec la course du Soleil et de la Lune",
-  skyNote:
-    "La hauteur est l’angle entre la Lune ou le Soleil et l’horizon : 0° sur l’horizon, 90° juste au-dessus de vous. Les lignes de repère à 30° et 60° aident à la lecture. Les points sur la ligne de la Lune indiquent sa position à chaque heure pile, de 12 heures en arrière à 12 heures en avant. À minuit, le jour de la semaine est indiqué. La ligne verticale en pointillés marque l’endroit où le début et la fin de cette fenêtre de temps se rejoignent : la ligne y est interrompue, car entre-temps la Lune est montée ou descendue. La courbe orange en pointillés est le Soleil de ce jour.",
   skyMoonAlt: "Lune {deg}",
   skyMoonBelow: "Lune sous l’horizon",
   skyWindowFrom: "depuis {when}",
@@ -81,8 +79,6 @@ export default {
   yearTip: "Astuce : touchez l’image pour aller à ce jour.",
 
   cycleHeading: "Le rythme de 18,6 ans",
-  cycleText:
-    "L’orbite de la Lune autour de la Terre est inclinée d’un peu plus de 5° par rapport à l’orbite de la Terre autour du Soleil, et cette inclinaison tourne lentement, une fois tous les 18,6 ans. Tantôt elle renforce la montée et la descente mensuelles de la Lune, tantôt elle les atténue. C’est pourquoi l’écart entre la Lune la plus haute et la plus basse est tantôt énorme, tantôt petit. Pour chaque mois, les lignes montrent jusqu’où monte la Lune lors de son jour le plus haut et de son jour le plus bas, avec le Soleil en pointillés pour comparaison. Le grand lunistice (marqué sur la figure) est la période où cet écart est le plus grand : la Lune monte alors plus haut et descend plus bas que le Soleil ne le fait jamais. Au petit lunistice, l’écart est le plus petit.",
   legendMoonRange: "Lune : la plus haute et la plus basse du mois",
   legendSunSeasons: "Soleil : été et hiver",
   cycleAria: "Amplitude de la hauteur de la Lune de 2015 à 2040",
@@ -92,4 +88,24 @@ export default {
   minorStandstillShort: "petit {year}",
   accuracyNote:
     "Calculé avec des formules orbitales simplifiées, précis à environ un demi-degré, sans la réfraction atmosphérique près de l’horizon. Heures dans le fuseau horaire de votre appareil.",
+  // Structured explanations (task 0035)
+  readHeading: "Comment lire la figure du ciel",
+  readAltTerm: "Hauteur",
+  readAltDef:
+    "L’angle entre la Lune ou le Soleil et l’horizon : 0° sur l’horizon, 90° juste au-dessus de vous. Les lignes de repère à 30° et 60° aident à la lecture.",
+  readDotsTerm: "Points sur la ligne de la Lune",
+  readDotsDef:
+    "La position de la Lune à chaque heure pile, de 12 heures en arrière à 12 heures en avant. À minuit, le jour de la semaine est indiqué.",
+  readSeamTerm: "Ligne verticale en pointillés",
+  readSeamDef:
+    "Ici, le début et la fin de cette fenêtre de temps se rejoignent. La ligne de la Lune y est interrompue, car entre-temps la Lune est montée ou descendue.",
+  readSunTerm: "Courbe orange en pointillés",
+  readSunDef: "La course du Soleil ce jour-là.",
+  cycleText:
+    "L’orbite de la Lune autour de la Terre est inclinée d’un peu plus de 5° par rapport à l’orbite de la Terre autour du Soleil, et cette inclinaison tourne lentement, une fois tous les 18,6 ans. Tantôt elle renforce la montée et la descente mensuelles de la Lune, tantôt elle les atténue. C’est pourquoi l’écart entre la Lune la plus haute et la plus basse est tantôt énorme, tantôt petit.",
+  termMajorStandstill: "Grand lunistice",
+  defMajorStandstill:
+    "La période où l’écart entre la Lune la plus haute et la plus basse est le plus grand (marquée sur la figure). La Lune monte alors plus haut et descend plus bas que le Soleil ne le fait jamais.",
+  termMinorStandstill: "Petit lunistice",
+  defMinorStandstill: "La période où cet écart est le plus petit.",
 } satisfies MoonPathCatalog;

@@ -11,8 +11,6 @@ export default {
 
   skyAria:
     "Niebo od północy przez południe z powrotem do północy, z dzienną drogą Słońca i Księżyca",
-  skyNote:
-    "Wysokość to kąt między Księżycem lub Słońcem a horyzontem: 0° to horyzont, 90° – punkt dokładnie nad tobą. Linie pomocnicze na 30° i 60° ułatwiają odczyt. Kropki na linii Księżyca pokazują, gdzie jest Księżyc o każdej pełnej godzinie, od 12 godzin wstecz do 12 godzin naprzód. O północy dopisany jest dzień tygodnia. Przerywana pionowa linia oznacza miejsce, w którym spotykają się początek i koniec tego okna czasowego: linia jest tam przerwana, bo Księżyc w międzyczasie przesunął się wyżej lub niżej. Pomarańczowa przerywana krzywa to Słońce tego dnia.",
   skyMoonAlt: "Księżyc {deg}",
   skyMoonBelow: "Księżyc pod horyzontem",
   skyWindowFrom: "od {when}",
@@ -82,8 +80,6 @@ export default {
   yearTip: "Wskazówka: dotknij wykresu, aby przejść do tego dnia.",
 
   cycleHeading: "Rytm 18,6 roku",
-  cycleText:
-    "Orbita Księżyca wokół Ziemi jest nachylona o nieco ponad 5° do orbity Ziemi wokół Słońca, a to nachylenie powoli obraca się raz na 18,6 roku. Raz wzmacnia ono comiesięczne wznoszenie się i opadanie Księżyca, raz je osłabia. Dlatego różnica między najwyżej i najniżej stojącym Księżycem bywa ogromna, a bywa mała. Linie pokazują dla każdego miesiąca, jak wysoko wznosi się Księżyc w swoim najwyższym i w swoim najniższym dniu, a Słońce – przerywaną linią dla porównania. Wielkie lunistycjum (zaznaczone na wykresie) to okres, w którym ta rozpiętość jest największa: Księżyc wznosi się wtedy wyżej i schodzi niżej, niż Słońce kiedykolwiek. Przy małym lunistycjum rozpiętość jest najmniejsza.",
   legendMoonRange: "Księżyc: najwyżej i najniżej w miesiącu",
   legendSunSeasons: "Słońce: lato i zima",
   cycleAria: "Zakres wysokości Księżyca w latach 2015–2040",
@@ -93,4 +89,24 @@ export default {
   minorStandstillShort: "małe {year}",
   accuracyNote:
     "Obliczone uproszczonymi wzorami orbitalnymi, z dokładnością do około pół stopnia, bez załamania światła w atmosferze przy horyzoncie. Godziny w strefie czasowej twojego urządzenia.",
+  // Structured explanations (task 0035)
+  readHeading: "Jak czytać obraz nieba",
+  readAltTerm: "Wysokość",
+  readAltDef:
+    "Kąt między Księżycem lub Słońcem a horyzontem: 0° to horyzont, 90° – punkt dokładnie nad tobą. Linie pomocnicze na 30° i 60° ułatwiają odczyt.",
+  readDotsTerm: "Kropki na linii Księżyca",
+  readDotsDef:
+    "Gdzie jest Księżyc o każdej pełnej godzinie, od 12 godzin wstecz do 12 godzin naprzód. O północy dopisany jest dzień tygodnia.",
+  readSeamTerm: "Przerywana pionowa linia",
+  readSeamDef:
+    "Tu spotykają się początek i koniec tego okna czasowego. Linia Księżyca jest tam przerwana, bo Księżyc w międzyczasie przesunął się wyżej lub niżej.",
+  readSunTerm: "Pomarańczowa przerywana krzywa",
+  readSunDef: "Droga Słońca tego dnia.",
+  cycleText:
+    "Orbita Księżyca wokół Ziemi jest nachylona o nieco ponad 5° do orbity Ziemi wokół Słońca, a to nachylenie powoli obraca się raz na 18,6 roku. Raz wzmacnia ono comiesięczne wznoszenie się i opadanie Księżyca, raz je osłabia. Dlatego różnica między najwyżej i najniżej stojącym Księżycem bywa ogromna, a bywa mała.",
+  termMajorStandstill: "Wielkie lunistycjum",
+  defMajorStandstill:
+    "Okres, w którym różnica między najwyżej i najniżej stojącym Księżycem jest największa (zaznaczony na wykresie). Księżyc wznosi się wtedy wyżej i schodzi niżej, niż Słońce kiedykolwiek.",
+  termMinorStandstill: "Małe lunistycjum",
+  defMinorStandstill: "Okres, w którym ta różnica jest najmniejsza.",
 } satisfies MoonPathCatalog;

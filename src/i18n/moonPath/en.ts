@@ -11,8 +11,6 @@ export default {
 
   skyAria:
     "Sky from north through south and back to north, with the daily paths of the Sun and the Moon",
-  skyNote:
-    "Height is the angle between the Moon or the Sun and the horizon: 0° is on the horizon, 90° straight overhead. The guide lines at 30° and 60° help you read it off. The dots on the Moon’s line show where the Moon stands at each full hour, from 12 hours ago to 12 hours ahead. At midnight the day of the week is added. The dashed vertical line marks where the start and the end of this time window meet: the line breaks there because the Moon has moved higher or lower in the meantime. The dashed orange curve is the Sun on this day.",
   skyMoonAlt: "Moon {deg}",
   skyMoonBelow: "Moon below the horizon",
   skyWindowFrom: "from {when}",
@@ -81,8 +79,6 @@ export default {
   yearTip: "Tip: tap the picture to jump to that day.",
 
   cycleHeading: "The 18.6-year rhythm",
-  cycleText:
-    "The Moon’s orbit around the Earth is tilted by a little over 5° to the Earth’s orbit around the Sun, and this tilt slowly turns round once every 18.6 years. Sometimes it adds to the Moon’s monthly rise and fall, sometimes it takes away from it. That is why the gap between the highest and the lowest Moon is sometimes huge and sometimes small. For each month, the lines show how high the Moon climbs on its highest and on its lowest day, with the Sun dashed for comparison. The major lunar standstill (marked in the figure) is when this range is largest: the Moon then climbs higher and sinks lower than the Sun ever does. At the minor lunar standstill the range is smallest.",
   legendMoonRange: "Moon: highest and lowest in the month",
   legendSunSeasons: "Sun: summer and winter",
   cycleAria: "Range of the Moon’s altitude from 2015 to 2040",
@@ -92,4 +88,24 @@ export default {
   minorStandstillShort: "minor {year}",
   accuracyNote:
     "Calculated with simplified orbital formulas, accurate to about half a degree, without the bending of light by the atmosphere near the horizon. Times are in your device’s time zone.",
+  // Structured explanations (task 0035)
+  readHeading: "How to read the sky figure",
+  readAltTerm: "Height",
+  readAltDef:
+    "The angle between the Moon or the Sun and the horizon: 0° is on the horizon, 90° straight overhead. The guide lines at 30° and 60° help you read it off.",
+  readDotsTerm: "Dots on the Moon’s line",
+  readDotsDef:
+    "Where the Moon stands at each full hour, from 12 hours ago to 12 hours ahead. At midnight the day of the week is added.",
+  readSeamTerm: "Dashed vertical line",
+  readSeamDef:
+    "Here the start and the end of this time window meet. The Moon’s line breaks there because the Moon has moved higher or lower in the meantime.",
+  readSunTerm: "Dashed orange curve",
+  readSunDef: "The Sun’s path on this day.",
+  cycleText:
+    "The Moon’s orbit around the Earth is tilted by a little over 5° to the Earth’s orbit around the Sun, and this tilt slowly turns round once every 18.6 years. Sometimes it adds to the Moon’s monthly rise and fall, sometimes it takes away from it. That is why the gap between the highest and the lowest Moon is sometimes huge and sometimes small.",
+  termMajorStandstill: "Major lunar standstill",
+  defMajorStandstill:
+    "The time when the gap between the highest and the lowest Moon is largest (marked in the figure). The Moon then climbs higher and sinks lower than the Sun ever does.",
+  termMinorStandstill: "Minor lunar standstill",
+  defMinorStandstill: "The time when this gap is smallest.",
 } satisfies MoonPathCatalog;

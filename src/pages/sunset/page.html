@@ -79,10 +79,57 @@
               ></button>
             </div>
           </div>
-          <p class="panel-cap" data-i18n="sunset.sphereCaption"></p>
-          <p class="panel-cap" data-i18n="sunset.zoomCaption"></p>
-          <p class="panel-cap" data-i18n="sunset.frameCaption"></p>
-          <p class="panel-cap" data-i18n="sunset.faceCaption"></p>
+          <!-- Explanations (task 0035): legend, glossary, one short section per question -->
+          <div class="legend sphere-legend">
+            <span class="lg"
+              ><i class="swatch sw-c"></i><span data-i18n="sunset.sphereLegendEquinox"></span
+            ></span>
+            <span class="lg"
+              ><i class="swatch sw-r"></i><span data-i18n="sunset.sphereLegendSelected"></span
+            ></span>
+            <span class="lg" data-i18n="sunset.sphereLegendInset"></span>
+          </div>
+          <div class="expl">
+            <h3 data-i18n="sunset.termsHeading"></h3>
+            <dl class="terms">
+              <dt data-i18n="sunset.termSphere"></dt>
+              <dd data-i18n="sunset.defSphere"></dd>
+              <dt data-i18n="sunset.termHorizon"></dt>
+              <dd data-i18n="sunset.defHorizon"></dd>
+              <dt data-i18n="sunset.termAxis"></dt>
+              <dd data-i18n="sunset.defAxis"></dd>
+              <dt data-i18n="sunset.termCelestialEquator"></dt>
+              <dd data-i18n="sunset.defCelestialEquator"></dd>
+              <dt data-i18n="sunset.termDailyPath"></dt>
+              <dd data-i18n="sunset.defDailyPath"></dd>
+              <dt data-i18n="sunset.termGamma"></dt>
+              <dd data-i18n="sunset.defGamma"></dd>
+              <dt data-i18n="sunset.termTangentPlane"></dt>
+              <dd data-i18n="sunset.defTangentPlane"></dd>
+              <dt data-i18n="sunset.termFrame"></dt>
+              <dd data-i18n="sunset.defFrame"></dd>
+            </dl>
+          </div>
+          <div class="expl">
+            <h3 data-i18n="sunset.zoomHeading"></h3>
+            <p data-i18n="sunset.zoomText1"></p>
+            <p data-i18n="sunset.zoomText2"></p>
+          </div>
+          <div class="expl">
+            <h3 data-i18n="sunset.frameHeading"></h3>
+            <ul class="list">
+              <li data-i18n="sunset.frameEarthItem"></li>
+              <li data-i18n="sunset.frameSunItem"></li>
+            </ul>
+            <p data-i18n="sunset.frameText"></p>
+            <p data-i18n="sunset.spinText"></p>
+          </div>
+          <div class="expl">
+            <h3 data-i18n="sunset.faceHeading"></h3>
+            <p data-i18n="sunset.faceText1"></p>
+            <p data-i18n="sunset.faceText2"></p>
+            <p data-i18n="sunset.faceText3"></p>
+          </div>
         </section>
 
         <!-- CONTROLS -->
@@ -179,6 +226,7 @@
 
       <!-- PROSE -->
       <section class="prose">
+        <h2 class="prose-hd" data-i18n="sunset.proseHeading"></h2>
         <div class="prose-grid">
           <div>
             <h3 data-i18n="sunset.tiltHeading"></h3>
@@ -225,24 +273,64 @@
               </svg>
               <figcaption data-i18n="sunset.earthFigCaption"></figcaption>
             </figure>
+            <dl class="terms">
+              <dt data-i18n="sunset.termTilt"></dt>
+              <dd data-i18n="sunset.defTilt"></dd>
+              <dt data-i18n="sunset.termDeclination"></dt>
+              <dd data-i18n="sunset.defDeclination"></dd>
+              <dt data-i18n="sunset.termOrbitLon"></dt>
+              <dd data-i18n="sunset.defOrbitLon"></dd>
+            </dl>
+            <p data-i18n="sunset.formulaIntro"></p>
+            <div class="eq" translate="no">sin δ = sin ε · sin λ</div>
             <p data-i18n="sunset.tiltText2"></p>
+            <ul class="list">
+              <li data-i18n="sunset.tiltEquinoxItem"></li>
+              <li data-i18n="sunset.tiltSolsticeItem"></li>
+            </ul>
+            <p data-i18n="sunset.tiltText3"></p>
           </div>
           <div>
             <h3 data-i18n="sunset.angleHeading"></h3>
             <p data-i18n="sunset.angleText1"></p>
+            <dl class="terms">
+              <dt data-i18n="sunset.termLatitude"></dt>
+              <dd data-i18n="sunset.defLatitude"></dd>
+              <dt data-i18n="sunset.termSetAngle"></dt>
+              <dd data-i18n="sunset.defSetAngle"></dd>
+            </dl>
+            <p data-i18n="sunset.formulaIntro"></p>
             <div class="eq" translate="no">sin γ = cos φ · sin A / cos δ</div>
             <p data-i18n="sunset.angleText2"></p>
           </div>
           <div>
             <h3 data-i18n="sunset.minutesHeading"></h3>
             <p data-i18n="sunset.minutesText1"></p>
+            <dl class="terms">
+              <dt data-i18n="sunset.termHeight"></dt>
+              <dd data-i18n="sunset.defHeight"></dd>
+              <dt data-i18n="sunset.termRate"></dt>
+              <dd data-i18n="sunset.defRate"></dd>
+              <dt data-i18n="sunset.termTurn"></dt>
+              <dd data-i18n="sunset.defTurn"></dd>
+            </dl>
+            <p data-i18n="sunset.formulaIntro"></p>
             <div class="eq" translate="no">dh/dt = 15°/h · cos φ · sin A</div>
             <p data-i18n="sunset.minutesText2"></p>
           </div>
         </div>
       </section>
 
-      <p class="fineprint" data-i18n="sunset.footer"></p>
+      <section class="fineprint">
+        <h2 data-i18n="sunset.accuracyHeading"></h2>
+        <p data-i18n="sunset.accuracyText"></p>
+        <ul class="list">
+          <li data-i18n="sunset.accuracyRefraction"></li>
+          <li data-i18n="sunset.accuracyEccentricity"></li>
+          <li data-i18n="sunset.accuracyObserver"></li>
+        </ul>
+        <p data-i18n="sunset.accuracyTail"></p>
+      </section>
     </main>
     <!-- site-footer -->
 

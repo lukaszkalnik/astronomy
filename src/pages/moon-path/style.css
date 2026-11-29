@@ -219,9 +219,6 @@ dd.can-wrap {
 .band-first {
   padding-top: 8px;
 }
-.note-tight {
-  margin-top: 8px;
-}
 .full-width {
   width: 100%;
 }
@@ -256,4 +253,40 @@ dd.can-wrap {
 }
 .leg .dot-sun {
   background: var(--sun);
+}
+
+/* How-to-read and glossary lists (task 0035): term | definition, stacked on
+   narrow screens. Overrides the readout <dl> look above. */
+.reading {
+  margin-top: 14px;
+}
+h2.sub {
+  font-size: 19px;
+  margin-bottom: 6px;
+}
+dl.terms {
+  grid-template-columns: minmax(9em, max-content) minmax(0, 1fr);
+  gap: 6px 18px;
+  margin: 14px 0 12px;
+  max-width: 90ch;
+  font-size: 14px;
+}
+.terms dt {
+  color: var(--text);
+  font-weight: 500;
+}
+.terms dd {
+  white-space: normal;
+  text-align: left;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+@media (max-width: 560px) {
+  dl.terms {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .terms dd {
+    margin-bottom: 8px;
+  }
 }

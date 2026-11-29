@@ -1,6 +1,6 @@
 # 0035 – Structure long texts: sections, legends and a glossary layout
 
-- **Status:** todo
+- **Status:** done
 - **Phase:** 1
 - **Depends on:** 0034
 - **Estimate:** M
@@ -69,19 +69,51 @@ Proposed structure (rethought; adjust while implementing, then review):
   it audits the new heading structure.
 
 ## Acceptance criteria
-- [ ] No text block over ~60 words without a heading on either page (all languages)
-- [ ] Sphere panel: legend, glossary (`<dl>`), titled sections
-- [ ] Heading hierarchy correct (E2E or axe check)
-- [ ] Four languages reviewed; GLOSSARY.md consistent
-- [ ] Screenshots reviewed (desktop + 360 px, fr/pl); baselines regenerated
-- [ ] `npm run check` green, E2E green
-- [ ] Docs updated (Roadmap)
+- [x] No text block over ~60 words without a heading on either page (all languages)
+- [x] Sphere panel: legend, glossary (`<dl>`), titled sections
+- [x] Heading hierarchy correct (E2E or axe check)
+- [x] Four languages reviewed; GLOSSARY.md consistent
+- [x] Screenshots reviewed (desktop + 360 px, fr/pl); baselines regenerated
+- [x] `npm run check` green, E2E green
+- [x] Docs updated (Roadmap)
 
 ## Open questions
-- Collapsible sections (`<details>`) or always open? Decide from the 360 px
-  screenshots.
+- ~~Collapsible sections (`<details>`) or always open?~~ Always open: at
+  360 px the sections read well one after another, and hidden text would
+  hide term definitions (owner rule 0022).
 
 ## Notes / log
 - 2026-11-29: task written from the owner's request; 0009 (accessibility
   audit) had just started (axe spec drafted, `@axe-core/playwright` added)
   and is moved after this task so it audits the final text structure.
+- 2026-11-29: implemented.
+  - Sunset sphere panel: the four captions became a colour legend (swatches
+    as in the race legend), "Begriffe im Bild" (`<dl class="terms">`, 8
+    terms; two columns from 561 px, stacked below) and three `h3` sections
+    (zoom, frame of reference + "Drehung anhalten", distorted angle), each
+    2–4 short paragraphs or a list.
+  - Sunset prose: new `h2` "Die Rechnung dahinter" (the `h3`s used to sit
+    under the race panel's `h2`); each section = short paragraph, symbol
+    glossary (ε δ λ / φ A / h dh/dt 15°/h), "Damit gilt:" + formula. The
+    formula sin δ = sin ε · sin λ moved from the text into an `.eq` block.
+    Equinox/solstice facts are a list; "δ = …" uses no-break spaces.
+  - Footer → section "Wie genau ist das?" (`h2`) with a list of the three
+    effects. `.fineprint` class kept (E2E spelling checks use it).
+  - Moon path: `skyNote` → "So liest du das Himmelsbild" (`h2.sub` + `<dl>`);
+    `cycleText` shortened, standstills as a `<dl>` under the figure (the
+    sentence about the lines repeated the legend and was dropped).
+  - Removed keys: sunset `sphereCaption zoomCaption frameCaption
+    faceCaption tiltText1/2 angleText1 minutesText1 footer` (some reused with
+    new, shorter text), moon path `skyNote`; `.panel-cap`, `.note-tight` CSS.
+  - Review (Workflow 7): texts read in de, en/en-US, fr, pl; screenshots
+    desktop + 360 px in fr and pl of the sphere panel, prose, accuracy
+    section, moon sky reading guide and 18.6-year section; no overlaps or
+    cut-off text. Visual baselines regenerated: full pages (new structure)
+    and some figure shots whose content is unchanged (sub-pixel offset of
+    the moved figures at DPR 2.625; diffs are antialiasing only).
+  - Observation, not changed: on desktop the sphere panel is now much
+    taller than the controls panel next to it. Tracked as requirement 9 of
+    task 0009 (next task).
+  - Messages still slightly over 60 words (all under a heading, one idea
+    each): `frameSunItem`, `earthFigCaption` (fr/en), `cycleText` (en/fr),
+    `faceText1` (fr).

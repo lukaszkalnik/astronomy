@@ -14,8 +14,18 @@ export default {
 
   // Sky figure
   skyAria: "Himmel von Nord über Süd bis Nord mit Tagesbahn von Sonne und Mond",
-  skyNote:
-    "Die Höhe ist der Winkel zwischen Mond oder Sonne und dem Horizont: 0° liegt auf dem Horizont, 90° genau über dir. Die Hilfslinien bei 30° und 60° helfen beim Ablesen. Die Punkte auf der Mondlinie zeigen, wo der Mond zur jeweiligen vollen Stunde steht, 12 Stunden zurück und 12 Stunden voraus. Bei Mitternacht steht der Wochentag dabei. Die gestrichelte senkrechte Linie markiert, wo Anfang und Ende dieses Zeitfensters aufeinandertreffen: Dort ist die Linie unterbrochen, weil der Mond inzwischen höher oder tiefer gewandert ist. Die orange gestrichelte Kurve ist die Sonne an diesem Tag.",
+  readHeading: "So liest du das Himmelsbild",
+  readAltTerm: "Höhe",
+  readAltDef:
+    "Der Winkel zwischen Mond oder Sonne und dem Horizont: 0° liegt auf dem Horizont, 90° genau über dir. Die Hilfslinien bei 30° und 60° helfen beim Ablesen.",
+  readDotsTerm: "Punkte auf der Mondlinie",
+  readDotsDef:
+    "Wo der Mond zur jeweiligen vollen Stunde steht, von 12 Stunden zurück bis 12 Stunden voraus. Bei Mitternacht steht der Wochentag dabei.",
+  readSeamTerm: "Gestrichelte senkrechte Linie",
+  readSeamDef:
+    "Hier treffen Anfang und Ende dieses Zeitfensters aufeinander. Die Mondlinie ist dort unterbrochen, weil der Mond inzwischen höher oder tiefer gewandert ist.",
+  readSunTerm: "Orange gestrichelte Kurve",
+  readSunDef: "Die Bahn der Sonne an diesem Tag.",
   /** Label at the highest point of the moon path. */
   skyMoonAlt: "Mond {deg}",
   skyMoonBelow: "Mond unter dem Horizont",
@@ -97,7 +107,12 @@ export default {
   // 18.6-year figure
   cycleHeading: "Der 18,6-Jahre-Rhythmus",
   cycleText:
-    "Die Bahn des Mondes um die Erde ist um gut 5° gegen die Bahn der Erde um die Sonne gekippt, und diese Kippung dreht sich langsam einmal in 18,6 Jahren herum. Mal verstärkt sie das monatliche Auf und Ab des Mondes, mal schwächt sie es ab. Darum ist der Abstand zwischen höchstem und tiefstem Mond manchmal riesig und manchmal klein. Die Linien zeigen für jeden Monat, wie hoch der Mond an seinem höchsten und an seinem tiefsten Tag steigt, die Sonne gestrichelt zum Vergleich. Die große Mondwende (im Bild markiert) ist die Zeit, in der diese Spanne am größten ist: Dann steigt der Mond höher und sinkt tiefer, als die Sonne es je tut. Bei der kleinen Mondwende ist die Spanne am kleinsten.",
+    "Die Bahn des Mondes um die Erde ist um gut 5° gegen die Bahn der Erde um die Sonne gekippt, und diese Kippung dreht sich langsam einmal in 18,6 Jahren herum. Mal verstärkt sie das monatliche Auf und Ab des Mondes, mal schwächt sie es ab. Darum ist der Abstand zwischen höchstem und tiefstem Mond manchmal riesig und manchmal klein.",
+  termMajorStandstill: "Große Mondwende",
+  defMajorStandstill:
+    "Die Zeit, in der der Abstand zwischen höchstem und tiefstem Mond am größten ist (im Bild markiert). Dann steigt der Mond höher und sinkt tiefer, als die Sonne es je tut.",
+  termMinorStandstill: "Kleine Mondwende",
+  defMinorStandstill: "Die Zeit, in der dieser Abstand am kleinsten ist.",
   legendMoonRange: "Mond: höchster und tiefster Stand im Monat",
   legendSunSeasons: "Sonne: Sommer und Winter",
   cycleAria: "Spanne der Mondhöhe von 2015 bis 2040",

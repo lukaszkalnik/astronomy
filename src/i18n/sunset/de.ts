@@ -70,30 +70,87 @@ export default {
   again: "Von vorn",
 
   // Prose
+  proseHeading: "Die Rechnung dahinter",
   tiltHeading: "Woher die Neigung kommt",
   tiltText1:
-    "Die Erdachse steht um <strong>ε = 23,44°</strong> schief zur Bahnebene – ε heißt Achsneigung – und behält ihre Richtung im Raum bei, während die Erde umläuft. Dadurch wandert der Punkt, über dem die Sonne mittags senkrecht steht, im Jahresrhythmus zwischen den Wendekreisen. Am Himmel misst das die <strong>Deklination δ</strong> der Sonne: ihr Winkel nördlich (positiv) oder südlich des Himmelsäquators, also des an den Himmel verlängerten Erdäquators. Es gilt <strong>sin δ = sin ε · sin λ</strong>. Dabei ist λ die Bahnlänge: der Winkel, um den die Erde seit dem Frühlingspunkt auf ihrer Bahn weitergelaufen ist (in der Erdbahn-Grafik oben ziehbar und als λ angezeigt).",
-  tiltText2:
-    "Am Himmel verschiebt δ die Tagesbahn parallel nach Norden oder Süden. Zur Tagundnachtgleiche (um den 20. März und 23. September; die zugehörigen Stellen der Erdbahn heißen Frühlings- und Herbstpunkt) ist δ = 0, und Tag und Nacht sind überall gleich lang. Zu den Sonnenwenden (um den 21. Juni und 21. Dezember) erreicht δ ±23,44° – längster und kürzester Tag. Die Bahn bleibt ein Kreis um die Himmelsachse – aber sie trifft den Horizont an einer anderen Stelle und damit in einem anderen Winkel.",
+    "Die Erdachse steht schief zur Bahnebene und behält ihre Richtung im Raum bei, während die Erde um die Sonne läuft. Dadurch wandert der Punkt, über dem die Sonne mittags senkrecht steht, im Jahresrhythmus zwischen den Wendekreisen hin und her.",
+  termTilt: "Achsneigung ε",
+  defTilt:
+    "Der Winkel, um den die Erdachse gegen die Senkrechte auf der Bahnebene gekippt ist: 23,44°.",
+  termDeclination: "Deklination δ",
+  defDeclination:
+    "Der Winkel der Sonne nördlich (positiv) oder südlich (negativ) des Himmelsäquators.",
+  termOrbitLon: "Bahnlänge λ",
+  defOrbitLon:
+    "Der Winkel, um den die Erde seit dem Frühlingspunkt auf ihrer Bahn weitergelaufen ist (in der Erdbahn-Grafik oben ziehbar).",
+  formulaIntro: "Damit gilt:",
+  tiltText2: "Am Himmel verschiebt δ die Tagesbahn parallel nach Norden oder Süden:",
+  tiltEquinoxItem:
+    "<strong>Tagundnachtgleiche</strong> (um den 20. März und 23. September): δ = 0, Tag und Nacht sind überall gleich lang. Die zugehörigen Stellen der Erdbahn heißen Frühlings- und Herbstpunkt.",
+  tiltSolsticeItem:
+    "<strong>Sonnenwenden</strong> (um den 21. Juni und 21. Dezember): δ = ±23,44°, längster und kürzester Tag.",
+  tiltText3:
+    "Die Bahn bleibt ein Kreis um die Himmelsachse – aber sie trifft den Horizont an einer anderen Stelle und damit in einem anderen Winkel.",
   angleHeading: "Der Schnittwinkel",
   angleText1:
-    "Der <strong>Schnittwinkel γ</strong> ist der Winkel zwischen der Tagesbahn und dem Horizont im Untergangspunkt; die Winkellupe in der Himmelskugel zeigt ihn vergrößert. Zur Tagundnachtgleiche steht die Bahn am steilsten: genau <strong>90° − φ</strong>, wobei φ die geografische Breite ist (Regler oben). Zu den Sonnenwenden rutscht der Untergangspunkt nach Nordwest bzw. Südwest, und der Winkel wird flacher. Wo der Untergangspunkt liegt, beschreibt <strong>A</strong>: der Winkel entlang des Horizonts vom Nordpunkt über Westen bis zum Untergangspunkt, zur Tagundnachtgleiche genau 90°. (Der Untergangsazimut oben wird von Norden über Osten gezählt und ist 360° − A.) Damit gilt:",
+    "Der <strong>Schnittwinkel γ</strong> ist der Winkel zwischen der Tagesbahn und dem Horizont im Untergangspunkt; die Winkellupe in der Himmelskugel zeigt ihn vergrößert. Zur Tagundnachtgleiche steht die Bahn am steilsten, genau 90° − φ. Zu den Sonnenwenden rutscht der Untergangspunkt nach Nordwest bzw. Südwest, und der Winkel wird flacher.",
+  termLatitude: "Geografische Breite φ",
+  defLatitude: "Wie weit nördlich des Äquators du stehst (Regler oben).",
+  termSetAngle: "Winkel A",
+  defSetAngle:
+    "Wo der Untergangspunkt liegt: entlang des Horizonts vom Nordpunkt über Westen gezählt, zur Tagundnachtgleiche genau 90°. Der Untergangsazimut oben wird dagegen von Norden über Osten gezählt und ist 360° − A.",
   angleText2:
     "Nur der senkrechte Anteil der Bahnbewegung bringt die Sonne unter den Horizont. Der Rest schiebt sie seitlich am Horizont entlang — verbrauchte Zeit ohne Höhenverlust.",
   minutesHeading: "Von Winkel zu Minuten",
   minutesText1:
-    "Die Sonnenscheibe misst rund <strong>32′ = 0,533°</strong> (32 Bogenminuten). Ein Untergang dauert so lange, wie die Sonne braucht, um genau diesen Betrag an Höhe zu verlieren. Dabei ist h die Höhe der Sonne, also ihr Winkel über dem Horizont, und t die Zeit; dh/dt sagt, um wie viel Grad pro Stunde die Höhe sinkt (Zeile „Höhenrate dh/dt“ oben). Die Erde dreht sich um 15° pro Stunde, geschrieben 15°/h:",
+    "Die Sonnenscheibe misst rund <strong>32′ = 0,533°</strong> (32 Bogenminuten). Ein Untergang dauert so lange, wie die Sonne braucht, um genau diesen Betrag an Höhe zu verlieren.",
+  termHeight: "Höhe h",
+  defHeight: "Der Winkel der Sonne über dem Horizont; t ist die Zeit.",
+  termRate: "Höhenrate dh/dt",
+  defRate: "Um wie viel Grad pro Stunde die Höhe sinkt (Zeile „Höhenrate dh/dt“ oben).",
+  termTurn: "15°/h",
+  defTurn: "So schnell dreht sich die Erde: 15° pro Stunde.",
   minutesText2:
     "Am Äquator (φ = 0) ist cos φ = 1 – die Bahn steht dort immer fast senkrecht, und der Untergang ist ganzjährig kurz. In der Nähe der Polarkreise (im Erdbild oben) geht sin γ gegen null: Die Sonne schleift am Horizont entlang, statt ihn zu durchstoßen.",
-  footer:
-    "Alle Werte sind rein geometrisch gerechnet, für den Mittelpunkt der Sonnenscheibe auf einer Kugelerde ohne Atmosphäre. In der Praxis dauert der Untergang etwas länger: Die Refraktion, also die Brechung des Lichts in der Luft, hebt das Sonnenbild nahe dem Horizont um gut 0,5° an und streckt die Scheibe vertikal. Auch die Bahnexzentrizität (die Erdbahn ist kein genauer Kreis, sondern leicht elliptisch) und die Höhe des Beobachters spielen mit hinein – sie ändern die Größenordnung aber nicht.",
+  accuracyHeading: "Wie genau ist das?",
+  accuracyText:
+    "Alle Werte sind rein geometrisch gerechnet: für den Mittelpunkt der Sonnenscheibe, auf einer Kugelerde ohne Atmosphäre. In der Praxis dauert der Untergang etwas länger. Das liegt an:",
+  accuracyRefraction:
+    "<strong>Refraktion</strong>, der Brechung des Lichts in der Luft: Sie hebt das Sonnenbild nahe dem Horizont um gut 0,5° an und streckt die Scheibe vertikal.",
+  accuracyEccentricity:
+    "<strong>Bahnexzentrizität</strong>: Die Erdbahn ist kein genauer Kreis, sondern leicht elliptisch.",
+  accuracyObserver: "<strong>Höhe des Beobachters</strong> über dem Boden oder dem Meer.",
+  accuracyTail: "Diese Effekte ändern die Größenordnung aber nicht.",
 
   // Explanations (task 0023)
   skyEquator: "HIMMELSÄQUATOR",
   skySelectedDay: "GEWÄHLTER TAG",
   skyHorizon: "HORIZONT",
-  sphereCaption:
-    "Die Himmelskugel ist die gedachte Kugel um dich herum, auf der wir Sonne und Sterne sehen; die flache Scheibe in der Mitte ist dein Horizont. Die Himmelsachse ist die verlängerte Erdachse – um sie scheint sich der ganze Himmel einmal am Tag zu drehen. Türkis: die Tagesbahn der Sonne zur Tagundnachtgleiche. Sie liegt genau auf dem Himmelsäquator, dem an den Himmel verlängerten Erdäquator. Rosa: die Tagesbahn am gewählten Tag. Der Kasten unten rechts zeigt den Winkel γ, unter dem die Bahn den Horizont schneidet, unverzerrt.",
+  sphereLegendEquinox: "Tagesbahn zur Tagundnachtgleiche, auf dem Himmelsäquator",
+  sphereLegendSelected: "Tagesbahn am gewählten Tag",
+  sphereLegendInset: "Kasten unten rechts: der Winkel γ unverzerrt",
+  termsHeading: "Begriffe im Bild",
+  termSphere: "Himmelskugel",
+  defSphere:
+    "Die gedachte Kugel um dich herum, auf der wir Sonne und Sterne sehen. Sie ist unendlich weit weg und für alle Orte der Erde dieselbe – im Bild ist sie viel zu klein gezeichnet.",
+  termHorizon: "Horizont",
+  defHorizon:
+    "Die flache Scheibe in der Mitte: die Ebene, die die Erde dort berührt, wo du stehst.",
+  termAxis: "Himmelsachse",
+  defAxis:
+    "Die verlängerte Erdachse. Um sie scheint sich der ganze Himmel einmal am Tag zu drehen.",
+  termCelestialEquator: "Himmelsäquator",
+  defCelestialEquator: "Der an den Himmel verlängerte Erdäquator.",
+  termDailyPath: "Tagesbahn",
+  defDailyPath:
+    "Der Kreis, den die Sonne an einem Tag um die Himmelsachse zieht. Wo er den Horizont schneidet, geht sie unter.",
+  termGamma: "Schnittwinkel γ",
+  defGamma: "Der Winkel, unter dem die Tagesbahn den Horizont im Untergangspunkt schneidet.",
+  termTangentPlane: "Berührebene",
+  defTangentPlane:
+    "Die Ebene, die die Himmelskugel im Untergangspunkt berührt; im Bild ein helles Quadrat. In ihr liegt der Winkel γ.",
+  termFrame: "Bezugssystem",
+  defFrame: "Legt fest, von wo aus man eine Bewegung beschreibt – also was im Bild stillsteht.",
   earthFigAria:
     "Die Erde zur Junisonnenwende von der Seite: Die Achse ist um ε = 23,44° zur Sonne geneigt, das Sonnenlicht trifft senkrecht auf den nördlichen Wendekreis.",
   earthFigSunlight: "Sonnenlicht",
@@ -118,21 +175,36 @@ export default {
   earthNight: "NACHT",
   earthSunlight: "SONNENLICHT",
   earthSphereNote: "HIMMELSKUGEL SCHEMATISCH",
-  zoomCaption:
-    "Herausgezoomt („Erde im All“): Die kleine Kugel sitzt dort auf der Erde, wo du stehst (Marke „DU“, auf der Breite φ). Dein Horizont ist die Ebene, die die Erde an diesem Punkt berührt. Die Himmelsachse ist parallel zur Erdachse, der Himmelsäquator parallel zur Ebene des Erdäquators – deshalb steht die Himmelsachse bei dir genau um φ über dem Horizont. Licht und Schatten gehören zum gewählten Tag. Das Bild dreht sich mit der Erde mit, darum wandert hier das Sonnenlicht um die Erde: Sobald dein Ort auf die Nachtseite kommt, geht für dich die Sonne unter. Die Himmelskugel ist viel zu klein gezeichnet – in Wirklichkeit ist sie unendlich weit weg und für alle Orte der Erde dieselbe.",
+  zoomHeading: "Was zeigt „Erde im All“?",
+  zoomText1:
+    "Herausgezoomt sitzt die kleine Kugel dort auf der Erde, wo du stehst (Marke „DU“, auf der Breite φ). Die Himmelsachse ist parallel zur Erdachse, der Himmelsäquator parallel zur Ebene des Erdäquators. Deshalb steht die Himmelsachse bei dir genau um φ über dem Horizont.",
+  zoomText2:
+    "Licht und Schatten gehören zum gewählten Tag. Sobald dein Ort auf die Nachtseite kommt, geht für dich die Sonne unter.",
   // Look at the sunset point (task 0032)
   faceSet: "Blick zum Untergangspunkt",
   skyTangentPlane: "BERÜHREBENE",
   skyOnScreen: "AUF DEM BILD {angle}°",
   skyOnScreenTrue: "AUF DEM BILD {angle}° = γ",
-  faceCaption:
-    "Warum sieht der Winkel am Untergangspunkt in der Kugel anders aus als in der Winkellupe? Der Schnittwinkel γ liegt in der <strong>Berührebene</strong>: der Ebene, die die Himmelskugel im Untergangspunkt berührt. Wenn du die Kugel ziehst oder die Taste „Blick zum Untergangspunkt“ drückst, erscheint sie als helles Quadrat. Schräg von der Seite gesehen wird das Quadrat zu einem schiefen Viereck, und jeder Winkel darin wirkt verzerrt – größer oder kleiner als γ (Anzeige „AUF DEM BILD“ neben dem Bogen). Die Taste dreht die Ansicht, bis du von der Mitte der Kugel aus genau zum Untergangspunkt schaust, so wie du selbst dastehst und der untergehenden Sonne nachsiehst. Dann ist das Quadrat wieder ein Quadrat, und der Winkel auf dem Bild ist genau γ. Diesen Blick zeigt auch das Rennen unten: Deshalb schneiden die Bahnen dort den Horizont im wahren Winkel γ. (Die rosa Sonne läuft dort zur Unterscheidung gespiegelt nach links.)",
+  faceHeading: "Warum wirkt der Winkel verzerrt?",
+  faceText1:
+    "Der Schnittwinkel γ liegt in der Berührebene. Sie erscheint als helles Quadrat, wenn du die Kugel ziehst oder „Blick zum Untergangspunkt“ drückst. Schräg von der Seite gesehen wird das Quadrat zu einem schiefen Viereck, und jeder Winkel darin wirkt größer oder kleiner als γ (Anzeige „AUF DEM BILD“ neben dem Bogen).",
+  faceText2:
+    "Die Taste „Blick zum Untergangspunkt“ dreht die Ansicht, bis du von der Mitte der Kugel aus genau zum Untergangspunkt schaust – so wie du selbst der untergehenden Sonne nachsiehst. Dann ist das Quadrat wieder ein Quadrat, und der Winkel auf dem Bild ist genau γ.",
+  faceText3:
+    "Diesen Blick zeigt auch das Rennen unten; deshalb schneiden die Bahnen dort den Horizont im wahren Winkel γ. (Die rosa Sonne läuft dort zur Unterscheidung gespiegelt nach links.)",
   // Rotation and frame of reference (task 0033)
   spinPause: "Drehung anhalten",
   spinPlay: "Drehung fortsetzen",
   frameLabel: "Fest im Bild:",
   frameEarth: "Erde",
   frameSun: "Sonne",
-  frameCaption:
-    "Was steht still? Ein <strong>Bezugssystem</strong> legt fest, von wo aus man eine Bewegung beschreibt. Mit „Fest im Bild: Erde“ (wie oben beschrieben) bleibt die Erde stehen, und das Sonnenlicht wandert einmal am Tag um sie herum – so erleben wir es vom Boden aus. Mit „Sonne“ bleibt das Sonnenlicht stehen, und die Erde dreht sich einmal am Tag um ihre Achse; dein Standort mit deinem Horizont und deiner kleinen Himmelskugel fährt dabei auf seinem Breitenkreis mit. Dabei fällt das Sonnenlicht immer von links ein, und die Erdachse neigt sich je nach Jahreszeit zur Sonne hin oder von ihr weg; Ziehen nach oben oder unten kippt das Bild um die Richtung der Sonnenstrahlen. Beides beschreibt dieselbe Bewegung, nur von einem anderen Standpunkt aus. Die Wahl gilt für die herausgezoomte Ansicht; „Dein Himmel“ zeigt immer den Blick von deinem Standort aus. „Drehung anhalten“ stoppt die Tagesdrehung in dieser Grafik; das Rennen unten hat seinen eigenen Knopf.",
+  frameHeading: "Was steht still?",
+  frameEarthItem:
+    "<strong>Fest im Bild: Erde</strong> – die Erde bleibt stehen, und das Sonnenlicht wandert einmal am Tag um sie herum. So erleben wir es vom Boden aus.",
+  frameSunItem:
+    "<strong>Fest im Bild: Sonne</strong> – das Sonnenlicht fällt immer von links ein, und die Erde dreht sich einmal am Tag um ihre Achse, die sich je nach Jahreszeit zur Sonne hin oder von ihr weg neigt. Dein Standort fährt mit Horizont und kleiner Himmelskugel auf seinem Breitenkreis mit. Ziehen nach oben oder unten kippt das Bild um die Richtung der Sonnenstrahlen.",
+  frameText:
+    "Beides beschreibt dieselbe Bewegung, nur von einem anderen Standpunkt aus. Die Wahl gilt für die herausgezoomte Ansicht; „Dein Himmel“ zeigt immer den Blick von deinem Standort aus.",
+  spinText:
+    "„Drehung anhalten“ stoppt die Tagesdrehung in dieser Grafik; das Rennen unten hat seinen eigenen Knopf.",
 };

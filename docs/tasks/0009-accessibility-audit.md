@@ -27,6 +27,14 @@ Both pages meet WCAG 2.2 AA where reasonably possible for interactive figures.
    no violations; Playwright request log shows only same-origin requests;
    `aria-live` summaries are set via `textContent` (no HTML strings).
 
+9. **Layout leftover from 0035:** on desktop the sunset sphere panel (with
+   its legend, glossary and three sections) is much taller than the controls
+   panel beside it, leaving a gap before the race. Check it together with
+   the 200 % zoom check; options: explanations in a full-width row under
+   `.stage`, or the glossary in two columns. Also check that the new heading
+   structure (sunset: h1 → h2 panels / "Die Rechnung dahinter" /
+   "Wie genau ist das?" → h3; moon path: h1 → h2) passes axe `heading-order`.
+
 ## Acceptance criteria
 - [ ] axe checks green in CI
 - [ ] Every control ≥ 44 px touch target (sunset chips)
