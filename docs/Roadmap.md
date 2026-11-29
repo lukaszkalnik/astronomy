@@ -115,7 +115,7 @@ storage change goes into it.
 | Step | # | Task | Depends on | Status |
 |------|---|------|------------|--------|
 | E1 | 0025 | [three.js setup and spike, shared design, page scaffold](tasks/0025-orrery-tech-spike-and-scaffold.md) | – (Phase 1 done) | ✅ |
-| E2 | 0026 | [Heliocentric positions and Earth orientation in `src/lib/astro`](tasks/0026-orrery-astro-state-vectors.md) | 0025 | ⬜ |
+| E2 | 0026 | [Heliocentric positions and Earth orientation in `src/lib/astro`](tasks/0026-orrery-astro-state-vectors.md) | 0025 | ✅ |
 | E3 | 0027 | [Space view and time controls](tasks/0027-orrery-space-view.md) | 0025, 0026 | ⬜ |
 | E4 | 0028 | [Grab to tilt / pan, continuous zoom](tasks/0028-orrery-camera-interaction.md) | 0027 | ⬜ |
 | E5 | 0029 | [Observer on the Earth's surface](tasks/0029-orrery-surface-view.md) | 0028 | ⬜ |

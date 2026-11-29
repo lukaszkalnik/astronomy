@@ -70,8 +70,11 @@ src/
       coords.ts             # ecliptic → equatorial → horizontal, sidereal time
       position.ts           # topocentric Sun/Moon position + illuminated fraction
       phases.ts             # findLunarPhase, moonPhaseName (returns a key)
-      sunsetGeometry.ts  vec3.ts
-      reference.test.ts     # checks against JPL Horizons
+      sunsetGeometry.ts  vec3.ts  mat3.ts
+      bodies.ts             # AU_KM, Earth / Sun / Moon radii (named constants with source)
+      vectors.ts            # 3D: Sun / Earth / Moon vectors, ecliptic of date, AU (task 0026)
+      earthOrientation.ts   # Earth axis + rotation, observerFrame (east/north/up), horizontalInFrame
+      reference*.test.ts    # checks against JPL Horizons (alt/az, phases; 3D vectors)
       *.test.ts             # unit tests next to the code
     format.ts               # locale-aware formatting helpers (Intl)
     urlState.ts             # URL parameter parsing/writing (strict, pure) – task 0010

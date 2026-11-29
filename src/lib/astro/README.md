@@ -29,7 +29,21 @@ behind it are internal (also enforced by ESLint).
 | `position.ts` | `sunEquatorial`, `moonEquatorial`, `moonElongationDeg`, `sunMoonPosition` | Topocentric parallax of the Moon in altitude; illuminated fraction from the elongation |
 | `phases.ts` | `findLunarPhase`, `LUNAR_PHASE_DEG`, `moonPhaseName` (returns a key, e.g. `"waxingCrescent"`) | Phase = elongation in ecliptic longitude 0/90/180/270° |
 | `sunsetGeometry.ts` | `sunsetGeometry(φ, δ)` (`ok` / `night` / `midnight`), `sunVector`, `sunPathTangent`, `SUN_DIAMETER_DEG` | Analytical spherical astronomy, centre of the disc |
-| `vec3.ts` | `dot`, `cross`, `normalize`, `scale` | – |
+| `vec3.ts` | `dot`, `cross`, `normalize`, `scale`, `add`, `sub`, `length` | – |
+| `mat3.ts` | `Mat3` (row-major), `mulMat3Vec3`, `mulMat3`, `transposeMat3`, `rotationXMat3`, `rotationZMat3`, `IDENTITY_MAT3` | Active rotations, right-hand rule |
+| `bodies.ts` | `AU_KM`, `EARTH_RADIUS_KM`, `SUN_RADIUS_KM`, `MOON_RADIUS_KM` | IAU 2012 B2 (AU), WGS 84 (Earth, equatorial), IAU 2015 B3 (Sun), IAU WGCCRE 2015 (Moon) |
+| `vectors.ts` | `eclipticToCartesian`, `cartesianToEcliptic`, `sunGeocentricAu`, `earthHeliocentricAu`, `moonGeocentricAu`, `AU_PER_EARTH_RADIUS` | Schlyter's Sun and Moon as Cartesian vectors (ecliptic of date, AU) |
+| `earthOrientation.ts` | `earthOrientation` (axis, rotation angle = GMST, Earth-fixed → ecliptic `Mat3`), `observerFrame` (position, east / north / up), `horizontalInFrame` | Rotation by GMST about the axis, then by −ε; spherical Earth (same as the Moon's parallax) |
+
+**3D frame (orrery, task 0026):** ecliptic of date, right-handed, x towards
+the March equinox, z towards the ecliptic north pole, lengths in AU. The Earth
+is at `earthHeliocentricAu(t)` from the Sun; the Moon at `moonGeocentricAu(t)`
+from the Earth. `horizontalInFrame(observerFrame(t, φ, λ), d)` turns a
+direction into altitude / azimuth and agrees with `sunMoonPosition` (Moon:
+`moonGeocentricAu − positionAu`, topocentric) to < 0.01°
+(`earthOrientation.test.ts`); the Moon's residual is the first-order
+parallax formula `asin(1/r)·cos(alt)` of `sunMoonPosition`, which the exact
+vector difference does not need.
 
 Which obliquity where: the Moon path page (real dates) uses `obliquityDeg(tMs)`;
 the sunset explainer (no date, only the Earth's position λ on its orbit) and the
@@ -45,7 +59,8 @@ Sources:
 ## Accuracy
 
 Checked against JPL Horizons for 2026 (`reference.test.ts`, airless,
-topocentric for Köln and Sydney):
+topocentric for Köln and Sydney; `referenceVectors.test.ts`, geometric
+ecliptic J2000 vectors precessed to the date):
 
 | Quantity | Observed error | Test tolerance |
 |----------|----------------|----------------|
@@ -54,6 +69,9 @@ topocentric for Köln and Sydney):
 | Full / new / quarter moon times | ≤ 7 min | 30 min |
 | Solar declination at solstices / equinoxes | ≤ 0.01° | 0.1° |
 | Sunset duration (disc diameter / rate of descent) | < 1 % | 1 % |
+| Earth heliocentric direction / distance (vectors, 2026 + 2030) | ≤ 0.004° / ≤ 4 × 10⁻⁵ AU | 0.01° / 10⁻⁴ AU |
+| Moon geocentric direction / distance (vectors) | ≤ 0.04° / ≤ 0.15 % | 0.5° / 1 % |
+| 3D observer frame vs. `sunMoonPosition` (Sun / Moon) | < 10⁻⁹° / ≤ 0.008° | 0.05° |
 
 Not modelled: atmospheric refraction (≈ 0.57° at the horizon, makes the Sun
 and Moon rise earlier and set later – task 0011), nutation, aberration, light
@@ -64,8 +82,8 @@ accuracy degrades slowly far from the year 2000; it is verified for 2026 only.
 
 - `legacy.test.ts`, `sunsetLegacy.test.ts`, `../../pages/moon-path/data.test.ts`:
   characterisation – identical numbers to the legacy inline scripts.
-- `reference.test.ts`: external reference values (JPL Horizons) with source and
-  retrieval date.
+- `reference.test.ts`, `referenceVectors.test.ts`: external reference values
+  (JPL Horizons) with source and retrieval date.
 - Module tests (`*.test.ts`): edge cases – poles, polar day/night, azimuth
   wrap-around, year boundaries, DST change days in Europe/Berlin.
 - Performance: `npm run bench` (`src/pages/moon-path/data.bench.ts`).

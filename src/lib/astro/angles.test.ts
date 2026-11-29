@@ -16,6 +16,8 @@ describe("normDeg", () => {
     expect(normDeg(-10)).toBe(350);
     expect(normDeg(-360)).toBe(0);
     expect(normDeg(-0)).toBe(0);
+    // -1e-15 + 360 rounds to 360 in floating point: must still be < 360.
+    expect(normDeg(-1e-15)).toBe(0);
   });
 
   it("runs with the Europe/Berlin timezone", () => {

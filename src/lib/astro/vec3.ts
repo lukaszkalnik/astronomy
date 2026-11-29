@@ -19,3 +19,16 @@ export function normalize(a: Vec3): Vec3 {
 export function scale(a: Vec3, f: number): Vec3 {
   return [a[0] * f, a[1] * f, a[2] * f];
 }
+
+export function add(a: Vec3, b: Vec3): Vec3 {
+  return [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+}
+
+export function sub(a: Vec3, b: Vec3): Vec3 {
+  return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+}
+
+/** Euclidean length |a|. */
+export function length(a: Vec3): number {
+  return Math.hypot(a[0], a[1], a[2]);
+}

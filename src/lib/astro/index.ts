@@ -5,9 +5,12 @@
  *
  * Conventions: time is Unix ms (`tMs`), angles are degrees unless the name
  * says otherwise, azimuth from North clockwise, longitude east positive.
+ * 3D vectors (`Vec3`) are in the ecliptic frame of date (x → March equinox,
+ * z → ecliptic north pole), lengths in AU unless the name says otherwise.
  */
 
 export { DEG_PER_RAD, normDeg, RAD_PER_DEG, wrapDeg180 } from "./angles";
+export { AU_KM, EARTH_RADIUS_KM, MOON_RADIUS_KM, SUN_RADIUS_KM } from "./bodies";
 export {
   eclipticToEquatorial,
   equatorialToHorizontal,
@@ -15,6 +18,22 @@ export {
   type Equatorial,
   type Horizontal,
 } from "./coords";
+export {
+  earthOrientation,
+  horizontalInFrame,
+  observerFrame,
+  type EarthOrientation,
+  type ObserverFrame,
+} from "./earthOrientation";
+export {
+  IDENTITY_MAT3,
+  mulMat3,
+  mulMat3Vec3,
+  rotationXMat3,
+  rotationZMat3,
+  transposeMat3,
+  type Mat3,
+} from "./mat3";
 export { moonEcliptic, type MoonEcliptic } from "./moon";
 export { OBLIQUITY_J2000_DEG, obliquityDeg } from "./obliquity";
 export { findLunarPhase, LUNAR_PHASE_DEG, moonPhaseName, type MoonPhaseKey } from "./phases";
@@ -35,4 +54,12 @@ export {
   type SunsetGeometry,
 } from "./sunsetGeometry";
 export { julianDate, localDayStartMs, MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "./time";
-export { cross, dot, normalize, scale, type Vec3 } from "./vec3";
+export { add, cross, dot, length, normalize, scale, sub, type Vec3 } from "./vec3";
+export {
+  AU_PER_EARTH_RADIUS,
+  cartesianToEcliptic,
+  earthHeliocentricAu,
+  eclipticToCartesian,
+  moonGeocentricAu,
+  sunGeocentricAu,
+} from "./vectors";

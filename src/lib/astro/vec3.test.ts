@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cross, dot, normalize, scale } from "./vec3";
+import { add, cross, dot, length, normalize, scale, sub } from "./vec3";
 
 describe("vec3", () => {
   it("dot and cross follow the right-hand rule", () => {
@@ -13,5 +13,15 @@ describe("vec3", () => {
   });
   it("scale multiplies every component", () => {
     expect(scale([1, -2, 3], 2)).toEqual([2, -4, 6]);
+  });
+});
+
+describe("vec3 add, sub, length", () => {
+  it("adds and subtracts componentwise", () => {
+    expect(add([1, 2, 3], [4, 5, 6])).toEqual([5, 7, 9]);
+    expect(sub([1, 2, 3], [4, 5, 6])).toEqual([-3, -3, -3]);
+  });
+  it("length is the Euclidean norm", () => {
+    expect(length([3, 4, 12])).toBe(13);
   });
 });

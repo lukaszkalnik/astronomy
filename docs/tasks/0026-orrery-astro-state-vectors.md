@@ -1,6 +1,6 @@
 # 0026 – 3D model: heliocentric positions and Earth orientation in `src/lib/astro`
 
-- **Status:** todo
+- **Status:** done
 - **Phase:** 4
 - **Depends on:** 0025
 - **Estimate:** M
@@ -48,10 +48,35 @@ conventions: task 0025 "Shared design", `src/lib/astro/README.md`.
 Rendering; light-time, aberration, nutation (below the model accuracy).
 
 ## Acceptance criteria
-- [ ] Functions above exported, documented, unit-tested
-- [ ] Consistency test with `sunMoonPosition()` green for ≥ 6 date/place pairs
+- [x] Functions above exported, documented, unit-tested
+- [x] Consistency test with `sunMoonPosition()` green for ≥ 6 date/place pairs
       (incl. southern hemisphere and a polar latitude)
-- [ ] Horizons reference test green
-- [ ] `npm run check` green; README updated
+- [x] Horizons reference test green
+- [x] `npm run check` green; README updated
 
 ## Notes / log
+- 2026-11-29 – done. New modules in `src/lib/astro`: `mat3.ts` (`Mat3`
+  row-major, rotations about x / z), `bodies.ts` (AU, Earth / Sun / Moon radii
+  with sources), `vectors.ts` (`eclipticToCartesian` and inverse,
+  `sunGeocentricAu`, `earthHeliocentricAu`, `moonGeocentricAu`,
+  `AU_PER_EARTH_RADIUS`), `earthOrientation.ts` (`earthOrientation`,
+  `observerFrame`, `horizontalInFrame`); `vec3.ts` gained `add`, `sub`,
+  `length`. All exported from `index.ts`, README table and accuracy updated.
+- Decisions: `earthOrientation()` returns the Earth-fixed → ecliptic matrix
+  (`Rx(−ε) · Rz(GMST)`), the axis vector, the rotation angle (= GMST) and ε.
+  Earth-fixed frame: x → (0° N, 0° E), z → North Pole. Spherical Earth of
+  the WGS 84 equatorial radius, which is also Schlyter's unit for the Moon's
+  distance and the radius the moon path page's parallax assumes – so the
+  topocentric Moon vector needs no extra parallax model. Added
+  `horizontalInFrame(frame, d)` (alt/az of a direction) for the consistency
+  test and for the surface view in 0029.
+- Consistency (8 date/place pairs incl. Sydney, McMurdo 77.85° S,
+  Longyearbyen 78.22° N, Quito, Honolulu, 2030): Sun < 1e-9°, Moon ≤ 0.008°
+  (the residual is the first-order parallax formula in `sunMoonPosition`).
+- Horizons (`referenceVectors.test.ts`, retrieved 2026-11-29, J2000 ecliptic
+  vectors precessed to the date by the general precession in longitude):
+  Earth ≤ 0.004° and ≤ 4e-5 AU, Moon ≤ 0.04° and ≤ 0.15 % in distance.
+- Bug fix found on the way: `normDeg(-1e-15)` returned 360 (float rounding of
+  `r + 360`); now 0, with a test. No visible change on the pages.
+- No UI change, so no text / screenshot review and no E2E run were needed;
+  `npm run check`, coverage (src/lib 99.5 % lines) and `npm run build` green.

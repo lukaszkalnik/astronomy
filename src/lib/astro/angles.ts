@@ -9,8 +9,9 @@ export const DEG_PER_RAD = 180 / Math.PI;
 /** Normalise an angle in degrees to the range [0, 360). */
 export function normDeg(deg: number): number {
   const r = deg % 360;
-  // `+ 0` turns -0 into 0.
-  return (r < 0 ? r + 360 : r) + 0;
+  // A tiny negative r rounds to exactly 360 when shifted; `+ 0` turns -0 into 0.
+  const n = r < 0 ? r + 360 : r;
+  return n === 360 ? 0 : n + 0;
 }
 
 /**
