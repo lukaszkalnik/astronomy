@@ -4,6 +4,7 @@ import type { Elements } from "./elements";
 import type { Text } from "./i18n";
 import { eclLonFromOrbitPoint } from "./orbitGeometry";
 import { facedPath, skyCameraDeg } from "./faceGeometry";
+import { SUN_TILT_MAX_DEG, sunFrameWeight } from "./frameGeometry";
 import { DRAG_AZ_PER_PX, DRAG_EL_PER_PX, drawSky } from "./render/sky";
 import { sceneOf } from "./scene";
 import { CAM_EL_MAX_DEG, CAM_EL_MIN_DEG, type SunsetState } from "./state";
@@ -162,22 +163,46 @@ export function wireControls(
   });
 
   // Rotate the celestial sphere
-  let drag: { x: number; y: number; azDeg: number; elDeg: number } | null = null;
+  let drag: {
+    x: number;
+    y: number;
+    azDeg: number;
+    elDeg: number;
+    tiltDeg: number;
+    sunFrame: boolean;
+  } | null = null;
   el.sky.addEventListener("pointerdown", (e) => {
     // Dragging leaves the face view from where it is now (task 0032).
     bakeFace(st);
     showFace(el, st);
     st.dragging = true;
-    drag = { x: e.clientX, y: e.clientY, azDeg: st.camAzDeg, elDeg: st.camElDeg };
+    drag = {
+      x: e.clientX,
+      y: e.clientY,
+      azDeg: st.camAzDeg,
+      elDeg: st.camElDeg,
+      tiltDeg: st.sunTiltDeg,
+      // Mostly in the Sun frame: dragging tilts about the sunlight line (task 0034).
+      sunFrame: sunFrameWeight(st.frame, st.zoom) >= 0.5,
+    };
     el.sky.setPointerCapture(e.pointerId);
     redrawSky();
   });
   el.sky.addEventListener("pointermove", (e) => {
     if (!drag) return;
+    const dy = e.clientY - drag.y;
+    if (drag.sunFrame) {
+      st.sunTiltDeg = Math.max(
+        -SUN_TILT_MAX_DEG,
+        Math.min(SUN_TILT_MAX_DEG, drag.tiltDeg + dy * DRAG_EL_PER_PX),
+      );
+      drawSky(el.sky, st, sceneOf(st), c, tx);
+      return;
+    }
     st.camAzDeg = drag.azDeg - (e.clientX - drag.x) * DRAG_AZ_PER_PX;
     st.camElDeg = Math.max(
       CAM_EL_MIN_DEG,
-      Math.min(CAM_EL_MAX_DEG, drag.elDeg + (e.clientY - drag.y) * DRAG_EL_PER_PX),
+      Math.min(CAM_EL_MAX_DEG, drag.elDeg + dy * DRAG_EL_PER_PX),
     );
     drawSky(el.sky, st, sceneOf(st), c, tx);
   });

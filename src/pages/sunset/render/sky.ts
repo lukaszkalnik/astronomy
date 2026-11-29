@@ -22,8 +22,10 @@ import { smoothstep, zoomLayers, zoomView } from "../zoomGeometry";
 import {
   behindEarth,
   earthAxis,
+  blendCameras,
   framedCamera,
   framedView,
+  sunFrameCamera,
   sunFrameTurnDeg,
   sunFrameWeight,
 } from "../frameGeometry";
@@ -70,14 +72,15 @@ export function drawSky(
   const userCam = camera(camDeg.azDeg, camDeg.elDeg);
   const faced = facedPath(scene);
   const face = faced.g.state === "ok" ? st.face : 0;
-  // Frame of reference (task 0033): the Sun frame turns the camera round the Earth's axis.
+  // Frame of reference (task 0033): the Sun frame turns the camera round the
+  // Earth's axis; its camera shows the sunlight running to the right (task 0034).
   const frameW = sunFrameWeight(st.frame, st.zoom);
   const view = framedView(zoomView(st.zoom), frameW);
   const layers = zoomLayers(st.zoom);
   const R = Math.min(w, h) * 0.4;
   const K = R / view.viewRadius;
   const { cam, ox, oy } = framedCamera(
-    userCam,
+    blendCameras(userCam, sunFrameCamera(st.latDeg, scene.declDeg, st.sunTiltDeg), frameW),
     view.target,
     earthAxis(st.latDeg),
     sunFrameTurnDeg(frameW, st.hourAngleDeg),

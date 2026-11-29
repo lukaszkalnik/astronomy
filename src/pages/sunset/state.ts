@@ -1,5 +1,6 @@
 /** Typed state of the sunset page. Rendering reads it; event handlers change it. */
 
+import { SUN_TILT_DEFAULT_DEG } from "./frameGeometry";
 import type { SunsetUrlState } from "./url";
 
 export interface SunsetState {
@@ -23,6 +24,11 @@ export interface SunsetState {
   frame: number;
   /** Value `frame` is switching to, or null. */
   frameTarget: number | null;
+  /**
+   * Tilt of the Sun-frame camera about the sunlight line, degrees (task
+   * 0034): positive looks from the north side; dragged vertically.
+   */
+  sunTiltDeg: number;
   /** Elapsed minutes of the sunset race in the horizon view. */
   raceMin: number;
   /** Zoom of the sky figure: 0 = Earth in space, 1 = the observer's sky (task 0031). */
@@ -56,6 +62,7 @@ export function createState(reducedMotion: boolean, url: SunsetUrlState = {}): S
     spinning: !reducedMotion,
     frame: 0,
     frameTarget: null,
+    sunTiltDeg: SUN_TILT_DEFAULT_DEG,
     raceMin: 0,
     zoom: 1,
     zoomTarget: null,

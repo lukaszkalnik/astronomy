@@ -266,6 +266,39 @@ test("frame of reference: the Sun frame turns the Earth view, not 'Your sky' (ta
   expectNoProblems(problems);
 });
 
+test("Sun frame: dragging tilts about the sunlight, the Earth frame keeps its camera (task 0034)", async ({
+  page,
+}) => {
+  const problems = trackProblems(page);
+  await pauseClock(page);
+  await page.goto("de/sunset.html");
+  await page.locator("#spin").click();
+  await page.locator("#play").click();
+  await page.locator("#zoom").fill("0");
+  await page.clock.runFor(100);
+  const earthView = await canvasData(page, "#sky");
+
+  await page.getByRole("button", { name: "Sonne", exact: true }).click();
+  await page.clock.runFor(4000);
+  const sunView = await canvasData(page, "#sky");
+  const box = await page.locator("#sky").boundingBox();
+  if (!box) throw new Error("no sky canvas");
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 60, y - 60, { steps: 4 });
+  await page.mouse.up();
+  await page.clock.runFor(100);
+  expect(await canvasData(page, "#sky")).not.toBe(sunView);
+
+  // The tilt belongs to the Sun frame: back in the Earth frame nothing moved.
+  await page.getByRole("button", { name: "Erde", exact: true }).click();
+  await page.clock.runFor(4000);
+  expect(await canvasData(page, "#sky")).toBe(earthView);
+  expectNoProblems(problems);
+});
+
 test.describe("with prefers-reduced-motion", () => {
   test.use({ reducedMotion: "reduce" });
 
