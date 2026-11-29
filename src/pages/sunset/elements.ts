@@ -46,6 +46,8 @@ export function getElements() {
     clock: byId("clock", HTMLSpanElement),
     play: byId("play", HTMLButtonElement),
     again: byId("again", HTMLButtonElement),
+    share: byId("share", HTMLButtonElement),
+    shareStatus: byId("shareStatus", HTMLParagraphElement),
   };
 }
 

@@ -21,7 +21,7 @@ Both pages meet WCAG 2.2 AA where reasonably possible for interactive figures.
 5. `lang="de"` and heading hierarchy correct; links have descriptive text.
 6. Works at 200 % zoom without loss of content.
 7. **Touch targets (from 0008/0023):** the sunset chips (season, place,
-   play/again, zoom buttons "Erde im All" / "Dein Himmel" from task 0031) are ~25 px tall – make them ≥ 44 px without losing the page's
+   play/again, zoom buttons "Erde im All" / "Dein Himmel" from task 0031, "Link zu dieser Ansicht kopieren" from task 0010) are ~25 px tall – make them ≥ 44 px without losing the page's
    look; check all other controls too.
 8. **Security re-check (from 0016):** CSP `<meta>` present on every page with
    no violations; Playwright request log shows only same-origin requests;

@@ -50,6 +50,12 @@ export function wireControls(
   nowMs: () => number,
   tx: Text,
 ): void {
+  /** Show the moment `tMs`; the address bar then carries it (`?d=`). */
+  const setTime = (tMs: number): void => {
+    st.tMs = tMs;
+    st.timeInUrl = true;
+    render();
+  };
   const setLocation = (latDeg: number, lonDeg: number): void => {
     st.latDeg = latDeg;
     st.lonDeg = lonDeg;
@@ -69,43 +75,40 @@ export function wireControls(
     const [y, m, d] = v;
     if (v.length < 3 || !y || m === undefined || d === undefined) return;
     const o = new Date(st.tMs);
-    st.tMs = new Date(y, m - 1, d, o.getHours(), o.getMinutes()).getTime();
-    render();
+    setTime(new Date(y, m - 1, d, o.getHours(), o.getMinutes()).getTime());
   });
   el.time.addEventListener("input", () => {
-    st.tMs = localDayStartMs(st.tMs) + Number(el.time.value) * MS_PER_MINUTE;
-    render();
+    setTime(localDayStartMs(st.tMs) + Number(el.time.value) * MS_PER_MINUTE);
   });
   el.doy.addEventListener("input", () => {
     const o = new Date(st.tMs);
-    st.tMs = new Date(
-      o.getFullYear(),
-      0,
-      1 + Number(el.doy.value),
-      o.getHours(),
-      o.getMinutes(),
-    ).getTime();
-    render();
+    setTime(
+      new Date(
+        o.getFullYear(),
+        0,
+        1 + Number(el.doy.value),
+        o.getHours(),
+        o.getMinutes(),
+      ).getTime(),
+    );
   });
 
   el.nextFull.addEventListener("click", () => {
-    st.tMs = toSliderGrid(findLunarPhase(st.tMs + 12 * H, LUNAR_PHASE_DEG.full, 1));
-    render();
+    setTime(toSliderGrid(findLunarPhase(st.tMs + 12 * H, LUNAR_PHASE_DEG.full, 1)));
   });
   el.prevFull.addEventListener("click", () => {
-    st.tMs = toSliderGrid(findLunarPhase(st.tMs - 12 * H, LUNAR_PHASE_DEG.full, -1));
-    render();
+    setTime(toSliderGrid(findLunarPhase(st.tMs - 12 * H, LUNAR_PHASE_DEG.full, -1)));
   });
   el.minus.addEventListener("click", () => {
-    st.tMs = withClockOf(st.tMs - D, st.tMs);
-    render();
+    setTime(withClockOf(st.tMs - D, st.tMs));
   });
   el.plus.addEventListener("click", () => {
-    st.tMs = withClockOf(st.tMs + D, st.tMs);
-    render();
+    setTime(withClockOf(st.tMs + D, st.tMs));
   });
   el.now.addEventListener("click", () => {
+    // Back to "now": the link no longer pins a moment.
     st.tMs = nowMs();
+    st.timeInUrl = false;
     render();
   });
   el.play.addEventListener("click", () => {
@@ -115,8 +118,7 @@ export function wireControls(
       el.play.textContent = tx.t("play");
     } else {
       st.playTimer = window.setInterval(() => {
-        st.tMs = withClockOf(st.tMs + D, st.tMs);
-        render();
+        setTime(withClockOf(st.tMs + D, st.tMs));
       }, PLAY_INTERVAL_MS);
       el.play.textContent = tx.t("stop");
     }
@@ -128,15 +130,13 @@ export function wireControls(
     const d = dayAt(layout, e.clientX - el.year.getBoundingClientRect().left);
     if (d === null) return;
     const o = new Date(st.tMs);
-    st.tMs = new Date(layout.year, 0, 1 + d, o.getHours(), o.getMinutes()).getTime();
-    render();
+    setTime(new Date(layout.year, 0, 1 + d, o.getHours(), o.getMinutes()).getTime());
   });
   el.cyc.addEventListener("click", (e) => {
     const layout = layouts.cycle;
     if (!layout) return;
     const tt = timeAt(layout, e.clientX - el.cyc.getBoundingClientRect().left);
     if (tt === null) return;
-    st.tMs = withClockOf(tt, st.tMs);
-    render();
+    setTime(withClockOf(tt, st.tMs));
   });
 }

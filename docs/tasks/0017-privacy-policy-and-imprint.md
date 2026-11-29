@@ -34,6 +34,12 @@ third-party requests.
   - Google Fonts are loaded today (see 0016), which transmits IPs to Google.
     **Owner decision: self-host.** Done here (req. 4), so the policy never has
     to describe Google Fonts.
+  - Shareable links (task 0010): the address bar and a copied link carry the
+    shown date/time and place (`?d=…&place=…` / `lat`, `lon`; sunset: `lat`,
+    `day`). Nothing is sent by the page; the visitor decides whether to share
+    the link (and the host then sees the query string in its logs like any
+    URL). A location opened from a link is not stored in `localStorage`
+    until the visitor changes it. Say so in the policy;
   - later: geolocation (0012) must be added to the policy in that task.
 - This is not legal advice. The texts follow common German templates. Have them
   checked, or generate them with a reputable generator, if in doubt.

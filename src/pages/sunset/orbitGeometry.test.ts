@@ -3,6 +3,8 @@ import { createFormatter } from "../../lib/format";
 import { sunsetLegacy } from "../../../tests/fixtures/sunsetLegacy";
 import {
   approxDateForEclLon,
+  dayOfYearForEclLon,
+  eclLonForDayOfYear,
   eclLonFromOrbitPoint,
   ORBIT_FLATTEN,
   orbitAngleRad,
@@ -49,5 +51,41 @@ describe("sameEclLon", () => {
     expect(sameEclLon(0, 180)).toBe(false);
     expect(sameEclLon(90, 91)).toBe(false);
     expect(sameEclLon(90, 0)).toBe(false);
+  });
+});
+
+describe("dayOfYearForEclLon / eclLonForDayOfYear (URL `day`)", () => {
+  it("puts the equinoxes and solstices on their usual days", () => {
+    expect(dayOfYearForEclLon(0)).toBe(80); // 21 March
+    expect(dayOfYearForEclLon(90)).toBe(171); // 20 June
+    expect(dayOfYearForEclLon(270)).toBe(354); // 20 December
+    expect(dayOfYearForEclLon(359.9)).toBe(80);
+  });
+
+  it("snaps days near a season point to it, so the chip lights up", () => {
+    expect(eclLonForDayOfYear(172)).toBe(90);
+    expect(eclLonForDayOfYear(171)).toBe(90);
+    expect(eclLonForDayOfYear(80)).toBe(0);
+    expect(eclLonForDayOfYear(355)).toBe(270);
+    expect(eclLonForDayOfYear(173)).toBeCloseTo(91.66, 1);
+    expect(eclLonForDayOfYear(169)).toBeCloseTo(87.72, 1);
+  });
+
+  it("round-trips every day (to the season day near a season point) and every λ to a day", () => {
+    const seasonDays = [0, 90, 180, 270].map(dayOfYearForEclLon);
+    for (let day = 1; day <= 365; day++) {
+      const back = dayOfYearForEclLon(eclLonForDayOfYear(day));
+      if (back !== day) {
+        expect(seasonDays, `day ${day}`).toContain(back);
+        expect(Math.abs(back - day), `day ${day}`).toBeLessThanOrEqual(1);
+      }
+    }
+    expect(dayOfYearForEclLon(eclLonForDayOfYear(366))).toBe(1);
+    for (let lam = 0; lam < 360; lam += 0.7) {
+      const back = eclLonForDayOfYear(dayOfYearForEclLon(lam));
+      const diff = ((((back - lam) % 360) + 540) % 360) - 180;
+      // Rounded to a day (≤ 0.5 d) plus the season snap (< 1.5 d): under 2 days ≈ 2°.
+      expect(Math.abs(diff), `λ ${lam}`).toBeLessThan(2);
+    }
   });
 });

@@ -59,6 +59,7 @@ function showPlaying(play: HTMLButtonElement, playing: boolean, tx: Text): void 
   play.setAttribute("aria-pressed", String(playing));
 }
 
+/** `render` is called after every change of latitude or orbit position. */
 export function wireControls(
   el: Elements,
   st: SunsetState,
@@ -215,6 +216,4 @@ export function wireControls(
   };
   orbit.addEventListener("pointerup", endOrbitDrag);
   orbit.addEventListener("pointercancel", endOrbitDrag);
-
-  window.addEventListener("resize", render);
 }

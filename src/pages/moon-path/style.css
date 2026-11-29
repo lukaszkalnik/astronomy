@@ -235,6 +235,18 @@ dd.can-wrap {
 .mute {
   color: var(--text-muted);
 }
+/* Copy-link row (task 0010); the status line takes no space while empty. */
+.row.share {
+  margin-bottom: 0;
+}
+.share-status {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.share-status:empty {
+  margin: 0;
+}
 .leg .dot-moon {
   background: var(--moon);
 }

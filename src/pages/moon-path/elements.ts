@@ -25,6 +25,8 @@ export function getElements() {
     plus: byId("plus", HTMLButtonElement),
     play: byId("play", HTMLButtonElement),
     now: byId("now", HTMLButtonElement),
+    share: byId("share", HTMLButtonElement),
+    shareStatus: byId("shareStatus", HTMLParagraphElement),
     moonMax: byId("moonMax", HTMLDivElement),
     moonMaxT: byId("moonMaxT", HTMLDivElement),
     moonNow: byId("moonNow", HTMLElement),

@@ -22,4 +22,7 @@ export default {
   footerAbout:
     "Uproszczone modele do zrozumienia, nie do nawigacji. Wszystko jest liczone w twojej przeglądarce, bez śledzenia.",
   footerSource: "Kod źródłowy na GitHubie",
+  shareLink: "Kopiuj link do tego widoku",
+  linkCopied: "Link skopiowany – otwiera stronę z tymi samymi ustawieniami.",
+  linkCopyFailed: "Nie można tu skopiować – link jest na górze, w pasku adresu.",
 } satisfies CommonCatalog;

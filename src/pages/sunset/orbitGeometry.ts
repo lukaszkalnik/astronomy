@@ -24,10 +24,32 @@ const EQUINOX_DAY_OF_YEAR = 79;
  * equinox plus λ/360 of a year. Only day and month are meant to be shown.
  */
 export function approxDateForEclLon(eclLonDeg: number): Date {
-  const doy = Math.round(EQUINOX_DAY_OF_YEAR + (eclLonDeg / 360) * 365.25) % 365;
   const date = new Date(2025, 0, 1);
-  date.setDate(date.getDate() + doy);
+  date.setDate(date.getDate() + dayOfYearForEclLon(eclLonDeg) - 1);
   return date;
+}
+
+/** Days per year of the λ ↔ date approximation. */
+const DAYS_PER_YEAR = 365.25;
+/** A day this close to an equinox or solstice stands for it. */
+const SEASON_SNAP_DAYS = 1.5;
+
+/** Day of the year (1 = 1 January … 365) of λ, as on the orbit's date label (URL `day`, task 0010). */
+export function dayOfYearForEclLon(eclLonDeg: number): number {
+  return (Math.round(EQUINOX_DAY_OF_YEAR + (normDeg(eclLonDeg) / 360) * DAYS_PER_YEAR) % 365) + 1;
+}
+
+/**
+ * λ for a day of the year (1…366), the inverse of `dayOfYearForEclLon`.
+ * Within 1.5 days of an equinox or solstice it gives exactly 0°, 90°, 180°
+ * or 270°, so `?day=172` (21 June) or `?day=355` (21 December) lights up the
+ * season chip – the approximation puts the solstices on 20 June / December.
+ */
+export function eclLonForDayOfYear(day: number): number {
+  const eclLonDeg = normDeg(((day - 1 - EQUINOX_DAY_OF_YEAR) * 360) / DAYS_PER_YEAR);
+  const season = Math.round(eclLonDeg / 90) * 90;
+  const snapDeg = (SEASON_SNAP_DAYS * 360) / DAYS_PER_YEAR;
+  return Math.abs(eclLonDeg - season) < snapDeg ? season % 360 : eclLonDeg;
 }
 
 const SAME_ECL_LON_TOLERANCE_DEG = 0.6;

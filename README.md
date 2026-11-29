@@ -13,6 +13,7 @@ Sprachen: Deutsch, Englisch, Französisch, Polnisch – unter `/de/`, `/en/`, `/
 - `sunEcliptic()` / `moonEcliptic()` berechnen Sonnen- und Mondposition (vereinfachte Bahnformeln nach Schlyter; gegen JPL Horizons geprüft: Sonne ≤ 0,03°, Mond ≤ 0,04°, Phasenzeiten ≤ 7 min), `sunMoonPosition()` daraus Höhe und Richtung am Ort. Modelle, Quellen und Genauigkeit: [`src/lib/astro/README.md`](src/lib/astro/README.md).
 - `findLunarPhase()` sucht Voll- und Neumondzeitpunkte.
 - Uhrzeiten in der Zeitzone des Geräts, Orte in `src/pages/moon-path/places.ts`. Der gewählte Ort bleibt im Browser gespeichert (`localStorage`, verlässt das Gerät nicht).
+- Teilbare Links: Die Adresszeile folgt der Ansicht (`?d=2026-12-15T20:00Z&place=cologne` oder `&lat=50.94&lon=6.96`; `d` in UTC, ohne `Z` in der Zeitzone des Geräts; „Jetzt“ nimmt `d` wieder heraus), „Link zu dieser Ansicht kopieren“ kopiert sie. Auf der Sonnenuntergangsseite: `?lat=51&day=172` (Breite 0…72°, Tag im Jahr). Ungültige Werte werden ignoriert. Ein Ort aus einem Link wird nicht als eigener Ort gespeichert.
 
 ## Sonnenuntergang
 

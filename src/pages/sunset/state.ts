@@ -1,5 +1,7 @@
 /** Typed state of the sunset page. Rendering reads it; event handlers change it. */
 
+import type { SunsetUrlState } from "./url";
+
 export interface SunsetState {
   /** Observer latitude φ in degrees (slider range 0…72). */
   latDeg: number;
@@ -42,10 +44,11 @@ export interface SunsetState {
 export const CAM_EL_MIN_DEG = 4;
 export const CAM_EL_MAX_DEG = 78;
 
-export function createState(reducedMotion: boolean): SunsetState {
+/** Initial state; latitude and orbit position from the URL when given (task 0010). */
+export function createState(reducedMotion: boolean, url: SunsetUrlState = {}): SunsetState {
   return {
-    latDeg: 51,
-    eclLonDeg: 90,
+    latDeg: url.latDeg ?? 51,
+    eclLonDeg: url.eclLonDeg ?? 90,
     camAzDeg: 208,
     camElDeg: 20,
     hourAngleDeg: 40,

@@ -70,6 +70,8 @@ src/
       reference.test.ts     # checks against JPL Horizons
       *.test.ts             # unit tests next to the code
     format.ts               # locale-aware formatting helpers (Intl)
+    urlState.ts             # URL parameter parsing/writing (strict, pure) – task 0010
+    urlSync.ts              # throttled replaceState, clipboard copy (browser objects injected)
     canvas.ts  color.ts     # Canvas 2D helpers (fitCanvas, setMonoFont, fitMonoText, fitMonoLines), hex → rgba
     labelLayout.ts          # label placement: candidate spots clear of labels and lines
   i18n/
@@ -84,8 +86,9 @@ src/
     dom.ts                  # tiny DOM helpers (byId, svgEl, richNodes, applyMessages)
     GLOSSARY.md             # astronomy terms in de/en/fr/pl, style per language
   pages/
-    moon-path/              # page.html (template), main.ts, i18n.ts, state.ts, update.ts, controls.ts, data.ts, render/*.ts, style.css
-    sunset/                 # page.html, main.ts, i18n.ts, state.ts, scene.ts, update.ts, animation.ts, controls.ts, theme.ts, render/*.ts
+    moon-path/              # page.html (template), main.ts, i18n.ts, state.ts, url.ts, update.ts, controls.ts, data.ts, render/*.ts, style.css
+    sunset/                 # page.html, main.ts, i18n.ts, state.ts, url.ts, scene.ts, update.ts, animation.ts, controls.ts, theme.ts, render/*.ts
+    shared/                 # DOM wiring used by several pages (shareLink.ts: address bar + "copy link")
     language-select/        # page.html + main.ts of the root redirect
     not-found/              # page.html + style.css of 404.html
   styles/
@@ -344,6 +347,14 @@ visitor privacy. Background and review findings: task 0016.
 - Moon altitude includes topocentric parallax correction; no atmospheric
   refraction yet (see roadmap). Document any change in accuracy on the page.
 - The Moon-phase icon is mirrored on the southern hemisphere (`lat < 0`).
+- **URL state (task 0010):** moon path `?d=<UTC, YYYY-MM-DDTHH:MMZ>&place=<slug>`
+  or `&lat=…&lon=…`; sunset `?lat=<0…72>&day=<1…366>`. Codecs in
+  `src/pages/*/url.ts` (built on `src/lib/urlState.ts`); priority URL >
+  `localStorage` > default. The address bar follows user changes only
+  (`createUrlSync`, `replaceState`, throttled); opening a page never adds
+  parameters, and a URL location is not saved to `localStorage`. A new
+  control that changes what a link should show gets a parameter, a round-trip
+  test and an E2E check (`tests/e2e/url-state.spec.ts`).
 - The moon path page persists the chosen location in `localStorage` key
   `moonPath.location` (`{"lat":…,"lon":…}`, parsed by `parseStoredLocation` in
   `src/pages/moon-path/state.ts`).

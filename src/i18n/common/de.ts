@@ -25,4 +25,8 @@ export default {
   footerAbout:
     "Vereinfachte Modelle zum Verstehen, nicht zum Navigieren. Alles wird in deinem Browser berechnet, ohne Tracking.",
   footerSource: "Quelltext auf GitHub",
+  /** Shareable link (task 0010). */
+  shareLink: "Link zu dieser Ansicht kopieren",
+  linkCopied: "Link kopiert – er öffnet die Seite mit denselben Einstellungen.",
+  linkCopyFailed: "Kopieren ist hier nicht möglich – der Link steht oben in der Adresszeile.",
 };

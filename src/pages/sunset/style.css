@@ -412,6 +412,15 @@ input[type="range"]:focus-visible {
   margin-top: 14px;
   flex-wrap: wrap;
 }
+/* Copy-link status (task 0010); takes no space while empty. */
+.share-status {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.share-status:empty {
+  margin: 0;
+}
 
 /* ---------- prose ---------- */
 .prose {
