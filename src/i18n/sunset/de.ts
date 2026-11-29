@@ -18,6 +18,7 @@ export default {
 
   // Celestial sphere
   sphereHeading: "Himmelskugel",
+  sphereNotesHeading: "Die Himmelskugel erklärt",
   sphereHint: "ziehen oder Pfeiltasten zum Drehen · Bögen projiziert",
   /** Canvas labels (drawn in capitals in a small monospace font). */
   skyAxis: "HIMMELSACHSE",

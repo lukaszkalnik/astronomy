@@ -13,6 +13,7 @@ export default {
     "Ziemia obraca się przez cały rok tak samo szybko. Zmienia się kąt, pod jakim dzienna droga Słońca – łuk, który zakreśla ono na niebie w ciągu dnia – przecina horyzont. Przesuń Ziemię po orbicie poniżej i zobacz, jak zmienia się to przecięcie.",
 
   sphereHeading: "Sfera niebieska",
+  sphereNotesHeading: "Sfera niebieska – objaśnienia",
   sphereHint: "przeciągnij lub użyj strzałek, aby obrócić · łuki w rzucie",
   skyAxis: "OŚ ŚWIATA",
   insetTitle: "LUPA KĄTA γ · PRAWDZIWY KSZTAŁT",

@@ -14,6 +14,7 @@ export default {
     "La Terre tourne à la même vitesse toute l’année. Ce qui change, c’est l’angle sous lequel la course diurne du Soleil – l’arc qu’il décrit dans le ciel en une journée – coupe l’horizon. Faites tourner la Terre sur son orbite ci-dessous et regardez comment l’intersection change.",
 
   sphereHeading: "Sphère céleste",
+  sphereNotesHeading: "La sphère céleste expliquée",
   sphereHint: "glisser ou flèches pour tourner · arcs projetés",
   skyAxis: "AXE DU MONDE",
   insetTitle: "LOUPE SUR γ · FORME RÉELLE",

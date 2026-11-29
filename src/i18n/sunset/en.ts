@@ -13,6 +13,7 @@ export default {
     "The Earth turns at the same speed all year round. What changes is the angle at which the Sun’s daily path – the arc it traces across the sky in one day – crosses the horizon. Turn the Earth along its orbit below and watch how the crossing changes.",
 
   sphereHeading: "Celestial sphere",
+  sphereNotesHeading: "The celestial sphere explained",
   sphereHint: "drag or use arrow keys to rotate · arcs projected",
   skyAxis: "CELESTIAL AXIS",
   insetTitle: "ANGLE γ CLOSE-UP · TRUE SHAPE",

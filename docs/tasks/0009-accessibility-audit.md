@@ -121,10 +121,14 @@ Both pages meet WCAG 2.2 AA where reasonably possible for interactive figures.
     root) has the CSP meta, no violations and only same-origin requests;
     replaces the former de-only check.
   - **Layout (Req. 9):** the sphere explanations (glossary + three sections)
-    moved out of the sphere panel into `.sphere-notes`: DOM order sphere →
-    notes → controls (the phone order, unchanged); on desktop grid areas put
-    the notes full width under both panels, glossary left, sections right.
-    The two panels are now about the same height.
+    moved out of the sphere panel into their own panel `.sphere-notes` with
+    an h2 ("Die Himmelskugel erklärt", new key `sphereNotesHeading`). Order
+    everywhere (owner feedback: on the phone the season/place controls were
+    several screens away from the figures): sphere → controls → horizon
+    race → explanations. On desktop the race and the explanations (glossary
+    left, sections right) run full width under the sphere | controls row
+    (grid areas in `style.css`; DOM order = visual order). The two panels
+    are about the same height, so the gap is gone.
   - **Keyboard walkthrough (Tab order, focus ring visible at every stop):**
     moon path: skip to nav links (site name, Mondbahn, Sonnenuntergang) →
     date (day/month/year fields) → place → time → day of year → ‹ Vollmond,
