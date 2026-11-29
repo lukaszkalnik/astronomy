@@ -1,6 +1,6 @@
 # 0009 – Accessibility audit and fixes
 
-- **Status:** done (2026-11-29) – except the real screen-reader spot check, which needs the owner (VoiceOver/NVDA are not available in the cloud container)
+- **Status:** done (2026-11-29)
 - **Phase:** 1
 - **Depends on:** 0007, 0035
 - **Estimate:** M
@@ -40,9 +40,9 @@ Both pages meet WCAG 2.2 AA where reasonably possible for interactive figures.
 - [x] Every control ≥ 44 px touch target (sunset chips)
 - [x] CSP and same-origin request check re-run on every page (E2E)
 - [x] Manual keyboard-only walkthrough documented in Notes
-- [ ] Screen reader spot check (VoiceOver or NVDA) documented in Notes –
-      substitute done (Chromium accessibility tree, see Notes); the real
-      check with VoiceOver or NVDA is left to the owner
+- [x] ~~Screen reader spot check (VoiceOver or NVDA) documented in Notes~~ –
+      dropped (owner decision, 2026-11-29); the Chromium accessibility-tree
+      review in Notes stands in for it
 
 ## Notes / log
 - 2026-11-29: started, then paused for task 0035 (owner request), so the
@@ -141,7 +141,7 @@ Both pages meet WCAG 2.2 AA where reasonably possible for interactive figures.
   - **Screen-reader substitute:** reviewed Playwright `ariaSnapshot()` of
     both pages (roles, names, pressed states, slider values, figure labels).
     Found and fixed the moon path slider names that contained the value.
-    A real VoiceOver/NVDA pass is still open for the owner.
+    A real VoiceOver/NVDA pass was dropped (owner decision, 2026-11-29).
   - Visual baselines regenerated and reviewed: sunset full pages (layout,
     44 px chips), horizon and mobile orbit (sub-pixel shift only, same
     picture), moon path sky/page (label halos). Cycle/year baselines
