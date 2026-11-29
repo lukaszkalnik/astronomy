@@ -5,9 +5,15 @@ import type { Text } from "./i18n";
 import { eclLonFromOrbitPoint } from "./orbitGeometry";
 import { facedPath, skyCameraDeg } from "./faceGeometry";
 import { SUN_TILT_MAX_DEG, sunFrameWeight } from "./frameGeometry";
-import { DRAG_AZ_PER_PX, DRAG_EL_PER_PX, drawSky } from "./render/sky";
+import { drawSky } from "./render/sky";
 import { sceneOf } from "./scene";
-import { CAM_EL_MAX_DEG, CAM_EL_MIN_DEG, type SunsetState } from "./state";
+import {
+  CAM_EL_MAX_DEG,
+  CAM_EL_MIN_DEG,
+  DRAG_EL_PER_PX,
+  dragCameraDeg,
+  type SunsetState,
+} from "./state";
 import type { Theme } from "./theme";
 
 /** The zoom slider runs 0…ZOOM_SLIDER_MAX (integer steps). */
@@ -199,11 +205,9 @@ export function wireControls(
       drawSky(el.sky, st, sceneOf(st), c, tx);
       return;
     }
-    st.camAzDeg = drag.azDeg - (e.clientX - drag.x) * DRAG_AZ_PER_PX;
-    st.camElDeg = Math.max(
-      CAM_EL_MIN_DEG,
-      Math.min(CAM_EL_MAX_DEG, drag.elDeg + dy * DRAG_EL_PER_PX),
-    );
+    const cam = dragCameraDeg(drag, e.clientX - drag.x, dy);
+    st.camAzDeg = cam.azDeg;
+    st.camElDeg = cam.elDeg;
     drawSky(el.sky, st, sceneOf(st), c, tx);
   });
   const endSkyDrag = (): void => {

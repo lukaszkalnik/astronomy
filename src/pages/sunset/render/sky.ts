@@ -294,7 +294,3 @@ export function drawSky(
   ctx.fillStyle = c.dim;
   ctx.fillText(caption, 14, h - 14);
 }
-
-/** Camera drag: degrees of azimuth / elevation per CSS pixel. */
-export const DRAG_AZ_PER_PX = 0.45;
-export const DRAG_EL_PER_PX = 0.35;

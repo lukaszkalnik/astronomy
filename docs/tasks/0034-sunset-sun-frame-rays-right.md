@@ -62,3 +62,10 @@ sunlight.
     mid-zoom (0.25, 0.5). The two upper rays end behind the sky bubble's
     horizon disc (their arrowheads are hidden there); the lowest ray shows
     its arrowhead – accepted.
+- 2026-11-29 – Owner report: dragging the sphere/Earth to the right turned
+  it the other way. Fix: `dragCameraDeg()` (`state.ts`, with the drag
+  constants moved there from `render/sky.ts`) now turns the camera so the
+  grabbed front of the sphere follows the pointer (drag right → azimuth
+  up). Unit test `state.test.ts` failed with the old sign. The vertical
+  direction (and the Sun-frame tilt) already followed the pointer. No
+  baseline changes (the default camera is unchanged).

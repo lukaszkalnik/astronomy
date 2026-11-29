@@ -50,6 +50,26 @@ export interface SunsetState {
 export const CAM_EL_MIN_DEG = 4;
 export const CAM_EL_MAX_DEG = 78;
 
+/** Camera drag: degrees of azimuth / elevation per CSS pixel. */
+export const DRAG_AZ_PER_PX = 0.45;
+export const DRAG_EL_PER_PX = 0.35;
+
+/**
+ * Camera after dragging the sphere by (dxPx, dyPx) CSS pixels from `start`
+ * (screen y grows downwards). The sphere turns like a globe grabbed at the
+ * front: the grabbed point follows the pointer.
+ */
+export function dragCameraDeg(
+  start: { azDeg: number; elDeg: number },
+  dxPx: number,
+  dyPx: number,
+): { azDeg: number; elDeg: number } {
+  return {
+    azDeg: start.azDeg + dxPx * DRAG_AZ_PER_PX,
+    elDeg: Math.max(CAM_EL_MIN_DEG, Math.min(CAM_EL_MAX_DEG, start.elDeg + dyPx * DRAG_EL_PER_PX)),
+  };
+}
+
 /** Initial state; latitude and orbit position from the URL when given (task 0010). */
 export function createState(reducedMotion: boolean, url: SunsetUrlState = {}): SunsetState {
   return {
