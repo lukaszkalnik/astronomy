@@ -1,10 +1,11 @@
 /**
- * Page state of the 3D model (orrery, tasks 0025, 0027). One typed object;
+ * Page state of the 3D model (orrery, tasks 0025, 0027, 0028). One typed object;
  * the animation loop advances it with `advance()`, controls change it, and
  * the renderer only reads it. Pure: time is always passed in.
  */
 import { MS_PER_DAY, MS_PER_HOUR } from "../../lib/astro";
 import { URL_MAX_YEAR, URL_MIN_YEAR } from "../../lib/urlState";
+import { clampCamera, SYSTEM_VIEW } from "./camera";
 
 /** Longest real frame step taken into account (ms); longer gaps (tab switch, debugger) are clamped. */
 export const MAX_FRAME_MS = 100;
@@ -54,26 +55,27 @@ export interface OrreryState {
   camera: OrbitCamera;
 }
 
-/**
- * Space view (task 0027): the Sun in the middle, the whole orbit of the
- * Earth in view, seen from 25° above the ecliptic. The camera stays here
- * until task 0028 lets the visitor move it.
- */
-export const SPACE_VIEW_CAMERA: OrbitCamera = { distance: 2.6, azimuthDeg: -100, elevationDeg: 25 };
-
 /** `tMs` limited to the model's time range (NaN → the start of the range). */
 export function clampTime(tMs: number): number {
   if (!(tMs >= MIN_T_MS)) return MIN_T_MS;
   return Math.min(tMs, MAX_T_MS);
 }
 
-/** Start state at `tMs`, default speed; time stands still when the visitor prefers reduced motion. */
-export function createState(tMs: number, reducedMotion: boolean): OrreryState {
+/**
+ * Start state at `tMs`, default speed, seen by `camera` (default: the "whole
+ * system" view, camera.ts); time stands still when the visitor prefers
+ * reduced motion.
+ */
+export function createState(
+  tMs: number,
+  reducedMotion: boolean,
+  camera: OrbitCamera = SYSTEM_VIEW,
+): OrreryState {
   return {
     tMs: clampTime(tMs),
     speed: DEFAULT_SPEED,
     playing: !reducedMotion,
-    camera: SPACE_VIEW_CAMERA,
+    camera: clampCamera(camera),
   };
 }
 

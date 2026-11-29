@@ -1,15 +1,17 @@
 /**
- * Time controls and text output of the 3D model page (task 0027): play /
- * pause, speed, date and time inputs, "now", the readout of the moment and
- * the Moon's phase, the scale badge and the figure's aria-label. Controls
- * only change the state through `update()`; texts are written from the state.
+ * Controls and text output of the 3D model page (tasks 0027, 0028): play /
+ * pause, speed, date and time inputs, "now", the view presets and the
+ * keyboard on the figure, the readout of the moment and the Moon's phase,
+ * the scale badge and the figure's aria-label. Controls only change the
+ * state through `update()` / `moveCamera()`; texts are written from the state.
  */
 import { byId } from "../../i18n/dom";
-import type { MoonPhaseKey } from "../../lib/astro";
+import { earthHeliocentricAu, type MoonPhaseKey } from "../../lib/astro";
+import { cameraAfterKey, earthViewCamera, systemViewCamera, targetBlend } from "./camera";
 import type { Text } from "./i18n";
 import { isTrueScale, scaleForCamera } from "./scale";
 import { moonPhaseAt } from "./scene";
-import { clampTime, parseSpeed, type OrreryState } from "./state";
+import { clampTime, parseSpeed, type OrbitCamera, type OrreryState } from "./state";
 import { dateInputValue, parseDateTimeInputs, timeInputValue } from "./timeInput";
 
 const PHASE_KEYS = {
@@ -23,6 +25,9 @@ const PHASE_KEYS = {
   waningCrescent: "phaseWaningCrescent",
 } as const satisfies Record<MoonPhaseKey, string>;
 
+/** Below this elevation (deg, either side) the figure's label says "seen edge-on". */
+const SIDE_EDGE_DEG = 10;
+
 export interface ControlsDeps {
   tx: Text;
   getState(): OrreryState;
@@ -31,6 +36,8 @@ export interface ControlsDeps {
    * chose a moment (date, time, "now"): the address bar follows it.
    */
   update(next: OrreryState, timeSet: boolean): void;
+  /** Move the camera (chosen by the visitor): `animate` for presets, false for single key steps. */
+  moveCamera(to: OrbitCamera, animate: boolean): void;
   /** Date.now(), passed in so the page's clock can be faked in tests. */
   now(): number;
 }
@@ -60,7 +67,26 @@ export function wireControls(deps: ControlsDeps): Controls {
     speed: byId("speed", HTMLSelectElement),
     date: byId("date", HTMLInputElement),
     time: byId("time", HTMLInputElement),
+    viewSystem: byId("viewSystem", HTMLButtonElement),
+    viewEarth: byId("viewEarth", HTMLButtonElement),
   };
+
+  // View presets (task 0028): the system view fits the figure's current shape.
+  el.viewSystem.addEventListener("click", () => {
+    const aspect = el.canvas.clientWidth / Math.max(1, el.canvas.clientHeight);
+    deps.moveCamera(systemViewCamera(aspect), true);
+  });
+  el.viewEarth.addEventListener("click", () => {
+    deps.moveCamera(earthViewCamera(earthHeliocentricAu(deps.getState().tMs)), true);
+  });
+  // Keyboard alternative to dragging and zooming on the focused figure.
+  el.canvas.addEventListener("keydown", (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const next = cameraAfterKey(deps.getState().camera, e.key);
+    if (!next) return;
+    e.preventDefault();
+    deps.moveCamera(next, false);
+  });
 
   el.play.addEventListener("click", () => {
     const st = deps.getState();
@@ -98,11 +124,19 @@ export function wireControls(deps: ControlsDeps): Controls {
       setText(el.phase, phase);
       setText(el.badge, scale);
       setText(el.play, t(st.playing ? "pause" : "play"));
+      const el0 = st.camera.elevationDeg;
+      const side = t(
+        el0 >= SIDE_EDGE_DEG ? "sideAbove" : el0 <= -SIDE_EDGE_DEG ? "sideBelow" : "sideEdge",
+      );
+      const view = t(targetBlend(st.camera.distance) >= 0.5 ? "viewAriaEarth" : "viewAriaSystem", {
+        side,
+      });
       setAttr(
         el.canvas,
         "aria-label",
         t("sceneAria", {
           when,
+          view,
           phase,
           scale: `${scale}.`,
           motion: t(st.playing ? "sceneAriaPlaying" : "sceneAriaPaused"),

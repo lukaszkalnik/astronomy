@@ -26,12 +26,17 @@ export const MOON_RADIUS_AU = MOON_RADIUS_KM / AU_KM;
 
 /**
  * Camera distances (AU, from the camera's target) between which the blend
- * runs: schematic at or beyond `SCHEMATIC_FROM_AU`, true at or within
- * `TRUE_WITHIN_AU` (≈ 75 Earth radii), log-linear in between. The camera
- * zoom of task 0028 drives it; until then the camera stays in the space view.
+ * runs: schematic at or beyond `SCHEMATIC_FROM_AU` (the "whole system" view,
+ * camera.ts), true at or within `TRUE_WITHIN_AU` (≈ 4.7 Earth radii, just
+ * above the closest zoom), log-linear in between (task 0028). Spread over
+ * the whole zoom, the enlargement shrinks more slowly than the camera comes
+ * closer, so the Earth keeps growing on screen while zooming in: its size on
+ * screen goes as distance^−(1 − ln 1500 / ln(SCHEMATIC_FROM_AU / TRUE_WITHIN_AU)) ≈ d^−0.23.
+ * A narrower range (first guess 0.5 … 0.0032 AU) made the Earth shrink while
+ * the visitor zoomed towards it.
  */
-export const SCHEMATIC_FROM_AU = 0.5;
-export const TRUE_WITHIN_AU = 0.0032;
+export const SCHEMATIC_FROM_AU = 2.6;
+export const TRUE_WITHIN_AU = 2e-4;
 
 /** Exaggeration factors at a blend `s` (1 = true size). */
 export interface ScaleFactors {

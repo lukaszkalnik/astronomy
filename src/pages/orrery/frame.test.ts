@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cross, earthOrientation, mulMat3Vec3, type Vec3 } from "../../lib/astro";
-import {
-  cameraOffsetWorld,
-  fitDistanceAu,
-  renderPixelRatio,
-  rotationToRenderFrame,
-  toRenderFrame,
-} from "./frame";
+import { fromRenderFrame, renderPixelRatio, rotationToRenderFrame, toRenderFrame } from "./frame";
 
 const close = (a: Vec3, b: Vec3): void => {
   a.forEach((v, i) => expect(v).toBeCloseTo(b[i] ?? Number.NaN, 12));
@@ -26,14 +20,9 @@ describe("toRenderFrame", () => {
   });
 });
 
-describe("cameraOffsetWorld", () => {
-  it("places the camera by distance, azimuth and elevation", () => {
-    close(cameraOffsetWorld({ distance: 2, azimuthDeg: 0, elevationDeg: 0 }), [2, 0, 0]);
-    close(cameraOffsetWorld({ distance: 2, azimuthDeg: 90, elevationDeg: 0 }), [0, 2, 0]);
-    close(cameraOffsetWorld({ distance: 3, azimuthDeg: 45, elevationDeg: 90 }), [0, 0, 3]);
-    const o = cameraOffsetWorld({ distance: 5, azimuthDeg: 123, elevationDeg: -30 });
-    expect(Math.hypot(...o)).toBeCloseTo(5, 12);
-    expect(o[2]).toBeCloseTo(-2.5, 12);
+describe("fromRenderFrame", () => {
+  it("undoes toRenderFrame", () => {
+    close(fromRenderFrame(toRenderFrame([0.3, -1.2, 2.5])), [0.3, -1.2, 2.5]);
   });
 });
 
@@ -64,26 +53,5 @@ describe("renderPixelRatio", () => {
     expect(renderPixelRatio(2.625)).toBe(2);
     expect(renderPixelRatio(0.5)).toBe(1);
     expect(renderPixelRatio(Number.NaN)).toBe(1);
-  });
-});
-
-describe("fitDistanceAu", () => {
-  const rad = (deg: number): number => (deg * Math.PI) / 180;
-
-  it("backs off on narrow views: the circle's edge touches the side", () => {
-    const wide = fitDistanceAu(1.35, 1.8, 40, 25);
-    const narrow = fitDistanceAu(1.35, 0.9, 40, 25);
-    expect(narrow).toBeGreaterThan(wide);
-    const halfH = Math.atan(Math.tan(rad(20)) * 0.9);
-    expect(Math.asin(1.35 / narrow)).toBeCloseTo(halfH, 12);
-  });
-
-  it("is limited by the foreshortened height when seen from high above", () => {
-    const d = fitDistanceAu(1, 3, 40, 90);
-    expect(d).toBeCloseTo(1 / Math.sin(rad(20)), 12);
-  });
-
-  it("treats a missing aspect as square", () => {
-    expect(fitDistanceAu(1, 0, 40, 25)).toBeCloseTo(fitDistanceAu(1, 1, 40, 25), 12);
   });
 });

@@ -13,10 +13,15 @@ export default {
     "Słońce, Ziemia i Księżyc stoją tu tam, gdzie naprawdę są w wybranej chwili. Puść czas: Ziemia się obraca, Księżyc krąży wokół Ziemi, a oba ciała wędrują wokół Słońca.",
 
   figureHeading: "Słońce, Ziemia i Księżyc w przestrzeni",
-  sceneAria:
-    "Model 3D w chwili: {when}, widziany ukośnie z góry: Słońce pośrodku, Ziemia z nachyloną osią na swojej orbicie wokół Słońca, Księżyc na swojej orbicie wokół Ziemi. Faza Księżyca: {phase}. {scale} {motion}",
+  sceneAria: "Model 3D w chwili: {when}, {view} Faza Księżyca: {phase}. {scale} {motion}",
   sceneAriaPlaying: "Czas płynie.",
   sceneAriaPaused: "Czas jest zatrzymany.",
+  viewAriaSystem:
+    "{side}: Słońce pośrodku, Ziemia z nachyloną osią na swojej orbicie wokół Słońca, Księżyc na swojej orbicie wokół Ziemi.",
+  viewAriaEarth: "{side}: Ziemia z nachyloną osią z bliska, Księżyc na swojej orbicie wokół Ziemi.",
+  sideAbove: "widziany ukośnie z góry",
+  sideBelow: "widziany ukośnie z dołu",
+  sideEdge: "widziany z boku (w płaszczyźnie orbity Ziemi)",
   scaleNotTrue:
     "Nie w skali – powiększenie: Słońce ×{sun}, Ziemia i Księżyc ×{body}, odległość Ziemia–Księżyc ×{distance}",
   scaleTrue: "W skali",
@@ -27,6 +32,18 @@ export default {
   legendEarthOrbit: "Orbita Ziemi wokół Słońca (linia ciągła)",
   legendMoonOrbit: "Orbita Księżyca wokół Ziemi (linia przerywana)",
   legendAxis: "Oś Ziemi: linia przez biegun północny i południowy, wokół której Ziemia się obraca",
+
+  viewHeading: "Widok",
+  viewHelpHeading: "Jak poruszać widokiem",
+  viewSystem: "Cały układ",
+  viewEarth: "Ziemia z bliska",
+  viewHintDrag: "Przeciąganie (myszą lub palcem): obracanie i przechylanie widoku",
+  viewHintZoom: "Kółko myszy lub dwa palce: przybliżanie i oddalanie",
+  viewHintKeys:
+    "Klawiatura, gdy obraz jest zaznaczony: strzałki obracają, + i − przybliżają i oddalają",
+  viewHintPresets: "Przyciski na dole obrazu: powrót do całego układu albo zbliżenie do Ziemi",
+  viewHintScale:
+    "Im bliżej Ziemi, tym bardziej rozmiary zbliżają się do prawdziwej skali – etykieta w lewym górnym rogu obrazu pokazuje, jak bardzo są powiększone.",
 
   readoutWhen: "Data i godzina",
   readoutPhase: "Faza Księżyca",
@@ -57,7 +74,6 @@ export default {
 
   statusHeading: "Co jeszcze powstanie",
   statusText: "To objaśnienie jest w budowie. W kolejnych krokach:",
-  statusCamera: "Obracanie, przechylanie i przybliżanie myszą, palcem lub klawiaturą.",
   statusSurface: "Widok nieba z wybranego miejsca na Ziemi.",
   statusExplain: "Objaśnienia i podpisy do tego, co pokazuje model.",
 } satisfies OrreryCatalog;

@@ -100,6 +100,7 @@ describe("scaleBlendForDistance", () => {
 
   it("drives the scene's sizes through scaleForCamera", () => {
     expect(scaleForCamera({ distance: 2.6 }).s).toBe(0);
-    expect(scaleForCamera({ distance: 0.001 }).s).toBe(1);
+    expect(scaleForCamera({ distance: 0.0001 }).s).toBe(1);
+    expect(scaleForCamera({ distance: 0.001 }).s).toBeLessThan(1);
   });
 });

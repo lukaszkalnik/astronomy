@@ -13,10 +13,16 @@ export default {
     "The Sun, the Earth and the Moon stand here where they really are at the chosen moment. Let time run: the Earth turns, the Moon circles the Earth, and both travel around the Sun.",
 
   figureHeading: "The Sun, the Earth and the Moon in space",
-  sceneAria:
-    "3D model on {when}, seen at an angle from above: the Sun in the middle, the Earth with its tilted axis on its orbit around the Sun, the Moon on its orbit around the Earth. Moon phase: {phase}. {scale} {motion}",
+  sceneAria: "3D model on {when}, {view} Moon phase: {phase}. {scale} {motion}",
   sceneAriaPlaying: "Time is running.",
   sceneAriaPaused: "Time is paused.",
+  viewAriaSystem:
+    "{side}: the Sun in the middle, the Earth with its tilted axis on its orbit around the Sun, the Moon on its orbit around the Earth.",
+  viewAriaEarth:
+    "{side}: the Earth with its tilted axis close up, the Moon on its orbit around the Earth.",
+  sideAbove: "seen at an angle from above",
+  sideBelow: "seen at an angle from below",
+  sideEdge: "seen edge-on (in the plane of the Earth’s orbit)",
   scaleNotTrue:
     "Not to scale – enlarged: Sun ×{sun}, Earth and Moon ×{body}, Earth–Moon distance ×{distance}",
   scaleTrue: "To scale",
@@ -27,6 +33,18 @@ export default {
   legendEarthOrbit: "The Earth’s orbit around the Sun (solid line)",
   legendMoonOrbit: "The Moon’s orbit around the Earth (dashed line)",
   legendAxis: "Earth’s axis: the line through the North and South Poles that the Earth turns about",
+
+  viewHeading: "View",
+  viewHelpHeading: "How to move the view",
+  viewSystem: "Whole system",
+  viewEarth: "Earth close up",
+  viewHintDrag: "Drag (mouse or finger): turn and tilt the view",
+  viewHintZoom: "Mouse wheel or two fingers: zoom",
+  viewHintKeys: "Keyboard, once the picture is selected: arrow keys turn, + and − zoom",
+  viewHintPresets:
+    "Buttons at the bottom of the picture: back to the whole system, or close to the Earth",
+  viewHintScale:
+    "The closer you come to the Earth, the closer the sizes get to the true scale – the label at the top left of the picture shows how much they are enlarged.",
 
   readoutWhen: "Date and time",
   readoutPhase: "Moon phase",
@@ -57,7 +75,6 @@ export default {
 
   statusHeading: "What is still to come",
   statusText: "This explainer is being built. Next up:",
-  statusCamera: "Turning, tilting and zooming with the mouse, a finger or the keyboard.",
   statusSurface: "The view into the sky from a place on the Earth.",
   statusExplain: "Explanations and labels for what the model shows.",
 } satisfies OrreryCatalog;

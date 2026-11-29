@@ -7,23 +7,16 @@
  *   render = (x, z, −y)   (ex → X, ey → −Z, ez → Y; still right-handed).
  * Pure functions, no three.js import, so they are unit-tested without a GPU.
  */
-import { mulMat3, RAD_PER_DEG, transposeMat3, type Mat3, type Vec3 } from "../../lib/astro";
-import type { OrbitCamera } from "./state";
+import { mulMat3, transposeMat3, type Mat3, type Vec3 } from "../../lib/astro";
 
 /** World (ecliptic, z-up) → three.js render frame (y-up). */
 export function toRenderFrame([x, y, z]: Vec3): Vec3 {
   return [x, z, -y];
 }
 
-/** Camera position relative to its target, in the world frame. */
-export function cameraOffsetWorld(cam: OrbitCamera): Vec3 {
-  const az = cam.azimuthDeg * RAD_PER_DEG;
-  const el = cam.elevationDeg * RAD_PER_DEG;
-  return [
-    cam.distance * Math.cos(el) * Math.cos(az),
-    cam.distance * Math.cos(el) * Math.sin(az),
-    cam.distance * Math.sin(el),
-  ];
+/** three.js render frame (y-up) → world (ecliptic, z-up); inverse of `toRenderFrame`. */
+export function fromRenderFrame([x, y, z]: Vec3): Vec3 {
+  return [x, -z, y];
 }
 
 /** The world → render frame conversion as a matrix (render = T · world). */
@@ -51,25 +44,4 @@ export const MAX_PIXEL_RATIO = 2;
 export function renderPixelRatio(devicePixelRatio: number): number {
   if (!Number.isFinite(devicePixelRatio) || devicePixelRatio < 1) return 1;
   return Math.min(devicePixelRatio, MAX_PIXEL_RATIO);
-}
-
-/**
- * Shortest camera distance (AU from the Sun) at which a circle of
- * `radiusAu` around the Sun in the ecliptic plane fits a view of `aspect`
- * (width / height) and vertical field of view `fovDeg`, seen from
- * `elevationDeg` above that plane. Across, the circle spans its full radius;
- * up and down it is foreshortened to radius · sin(elevation) (approximately,
- * ignoring perspective). On phones the width is the tight side.
- */
-export function fitDistanceAu(
-  radiusAu: number,
-  aspect: number,
-  fovDeg: number,
-  elevationDeg: number,
-): number {
-  const halfV = (fovDeg / 2) * RAD_PER_DEG;
-  const halfH = Math.atan(Math.tan(halfV) * (aspect > 0 ? aspect : 1));
-  const across = radiusAu / Math.sin(halfH);
-  const upDown = (radiusAu * Math.abs(Math.sin(elevationDeg * RAD_PER_DEG))) / Math.sin(halfV);
-  return Math.max(across, upDown);
 }

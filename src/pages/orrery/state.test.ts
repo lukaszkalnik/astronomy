@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MS_PER_DAY } from "../../lib/astro";
+import { MAX_DISTANCE_AU, SYSTEM_VIEW } from "./camera";
 import {
   advance,
   clampTime,
@@ -80,5 +81,13 @@ describe("clampTime", () => {
     expect(clampTime(T0)).toBe(T0);
     expect(clampTime(Number.NaN)).toBe(MIN_T_MS);
     expect(clampTime(Number.POSITIVE_INFINITY)).toBe(MAX_T_MS);
+  });
+});
+
+describe("createState camera", () => {
+  it("starts with the whole-system view, or a given camera within the limits", () => {
+    expect(createState(T0, false).camera).toEqual(SYSTEM_VIEW);
+    const c = createState(T0, false, { distance: 99, azimuthDeg: 190, elevationDeg: 0 }).camera;
+    expect(c).toEqual({ distance: MAX_DISTANCE_AU, azimuthDeg: -170, elevationDeg: 0 });
   });
 });

@@ -1,42 +1,33 @@
 /**
- * The 3D renderer of the page (tasks 0025, 0027): wraps three.js, so the rest
+ * The 3D renderer of the page (tasks 0025, 0027, 0028): wraps three.js, so the rest
  * of the page only sees `render(state)` / `resize()`. All math (layout,
- * scale, frames, camera offset, pixel ratio) comes from pure modules; this
+ * scale, frames, camera, pixel ratio) comes from pure modules; this
  * file only builds and updates GPU objects from it.
  */
-import {
-  AmbientLight,
-  Color,
-  PerspectiveCamera,
-  PointLight,
-  Scene,
-  Vector3,
-  WebGLRenderer,
-} from "three";
-import { MS_PER_DAY, type Vec3 } from "../../../lib/astro";
-import {
-  cameraOffsetWorld,
-  fitDistanceAu,
-  renderPixelRatio,
-  rotationToRenderFrame,
-  toRenderFrame,
-} from "../frame";
-import { SCHEMATIC_MOON_DISTANCE_FACTOR, scaleForCamera } from "../scale";
+import { AmbientLight, Color, PointLight, Scene, WebGLRenderer } from "three";
+import { earthHeliocentricAu, MS_PER_DAY, type Vec3 } from "../../../lib/astro";
+import { renderPixelRatio, rotationToRenderFrame, toRenderFrame } from "../frame";
+import { scaleForCamera } from "../scale";
 import { earthOrbitAu, moonOrbitAu, sceneLayout } from "../scene";
-import type { OrreryState } from "../state";
+import type { OrbitCamera, OrreryState } from "../state";
 import { createEarth, createMoon, createSun } from "./bodies";
+import { createCameraRig, type CameraRigOptions } from "./cameraRig";
 import { createOrbitLine } from "./orbits";
 import type { SceneTheme } from "./theme";
 
 export interface SceneRenderer {
-  /** Draw the scene for this state. */
-  render(st: OrreryState): void;
+  /**
+   * Draw the scene for this state and return the camera as drawn: the
+   * state's own camera object, or a new one when the visitor's drag, pinch
+   * or wheel (or the inertia after a drag) moved the view (task 0028).
+   */
+  render(st: OrreryState): OrbitCamera;
+  /** Whether the view may still move without further input (drag held, inertia). */
+  cameraMoving(): boolean;
   /** Match the drawing buffer to the canvas's CSS size and the device pixel ratio. */
   resize(): void;
 }
 
-/** Vertical field of view of the camera (deg). */
-const FOV_DEG = 40;
 /** Points per drawn orbit. */
 const EARTH_ORBIT_POINTS = 360;
 const MOON_ORBIT_POINTS = 240;
@@ -57,12 +48,6 @@ const MOON_ORBIT_RESAMPLE_MS = MS_PER_DAY;
 const SUN_LIGHT_INTENSITY = 3.2;
 const AMBIENT_INTENSITY = 0.1;
 
-/**
- * What the space view must keep in sight around the Sun (AU): the Earth's
- * aphelion plus the enlarged Moon orbit (apogee ≈ 0.0027 AU), with a margin.
- */
-const SPACE_VIEW_RADIUS_AU = (1.017 + 0.0027 * SCHEMATIC_MOON_DISTANCE_FACTOR) * 1.04;
-
 const toRender = (v: Vec3): Vec3 => toRenderFrame(v);
 
 /**
@@ -70,13 +55,15 @@ const toRender = (v: Vec3): Vec3 => toRenderFrame(v);
  * context (WebGL switched off, no GPU, blocklisted driver). The context is
  * created here, not by three.js, so a missing context is a normal result
  * rather than an exception and a console error. `onReady` runs once the
- * Earth's map has loaded (the page draws again then).
+ * Earth's map has loaded (the page draws again then); `input` configures the
+ * mouse / touch camera (cameraRig.ts).
  */
 export function createSceneRenderer(
   canvas: HTMLCanvasElement,
   theme: SceneTheme,
   earthTextureUrl: string,
   onReady: () => void,
+  input: CameraRigOptions,
 ): SceneRenderer | null {
   const context = canvas.getContext("webgl2", { antialias: true, alpha: false });
   if (!context) return null;
@@ -90,7 +77,7 @@ export function createSceneRenderer(
   });
   const scene = new Scene();
   scene.background = new Color(theme.background);
-  const camera = new PerspectiveCamera(FOV_DEG, 1, 1e-6, 50);
+  const rig = createCameraRig(canvas, input);
 
   scene.add(new AmbientLight(0xffffff, AMBIENT_INTENSITY));
   scene.add(new PointLight(0xffffff, SUN_LIGHT_INTENSITY, 0, 0));
@@ -102,7 +89,6 @@ export function createSceneRenderer(
   const moonOrbit = createOrbitLine(theme.moonOrbit, true);
   scene.add(sun.object, earth.object, moon.object, earthOrbit.object, moonOrbit.object);
 
-  const target = new Vector3(0, 0, 0);
   let earthOrbitAt: number | null = null;
   let moonOrbitAt: number | null = null;
   let lastScaleS: number | null = null;
@@ -112,15 +98,17 @@ export function createSceneRenderer(
     const h = Math.max(1, canvas.clientHeight);
     renderer.setPixelRatio(renderPixelRatio(window.devicePixelRatio));
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    rig.setAspect(w / h);
   };
   resize();
 
   return {
     resize,
+    cameraMoving: () => rig.moving(),
     render(st) {
-      const sc = scaleForCamera(st.camera);
+      // Camera first: the scale blend follows the distance as drawn.
+      const cam = rig.update(st.camera, earthHeliocentricAu(st.tMs));
+      const sc = scaleForCamera(cam);
       const layout = sceneLayout(st.tMs, sc);
       sun.setRadius(sc.sunRadiusAu);
       earth.setRadius(sc.earthRadiusAu);
@@ -149,18 +137,8 @@ export function createSceneRenderer(
         moonOrbitAt = st.tMs;
       }
 
-      // Until the camera can be moved (task 0028), narrow views back off so
-      // the whole orbit stays in sight.
-      const fit = fitDistanceAu(
-        SPACE_VIEW_RADIUS_AU,
-        camera.aspect,
-        FOV_DEG,
-        st.camera.elevationDeg,
-      );
-      const cam = { ...st.camera, distance: Math.max(st.camera.distance, fit) };
-      camera.position.set(...toRender(cameraOffsetWorld(cam))).add(target);
-      camera.lookAt(target);
-      renderer.render(scene, camera);
+      renderer.render(scene, rig.camera);
+      return cam;
     },
   };
 }

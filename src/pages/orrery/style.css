@@ -3,8 +3,9 @@
  * LOOK: the moon path page's night sky (shared token defaults: night blue,
  *   moon silver, sun coral; Outfit for titles, Inter for text), so the 3D
  *   model reads as the same night sky seen from further away.
- * LAYOUT: title, one large full-width 3D figure (scale badge on top), its
- *   readout and time controls below, a legend of the lines, then text.
+ * LAYOUT: title, one large full-width 3D figure (scale badge on top, view
+ *   presets at the bottom), its readout and time controls below, how to
+ *   move the view, a legend of the lines, then text.
  * The 3D scene reads its colours from the custom properties below
  * (render/theme.ts); no colour is written in TS.
  */
@@ -88,7 +89,18 @@ p {
   width: 100%;
   /* Full width; height follows the width on phones, capped on wide screens. */
   height: clamp(320px, 62vw, 640px);
-  touch-action: pan-y;
+  /* Never the whole screen: on a phone there is always page outside the figure to scroll by (task 0028). */
+  max-height: 75vh;
+  /* One finger turns the view, two fingers zoom (OrbitControls sets this too). */
+  touch-action: none;
+  cursor: grab;
+}
+#scene:active {
+  cursor: grabbing;
+}
+/* The figure clips its content (rounded corners): draw the focus ring inside. */
+#scene:focus-visible {
+  outline-offset: -4px;
 }
 .no-webgl {
   margin: 0;
@@ -112,6 +124,25 @@ p {
 }
 .scale-badge:empty {
   display: none;
+}
+
+/* ---------- view presets (on the figure) and how to move the view ---------- */
+.view-presets {
+  position: absolute;
+  left: var(--space-2);
+  bottom: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: calc(100% - 2 * var(--space-2));
+}
+.view-presets .chip {
+  background: rgb(6 11 22 / 0.78);
+}
+.hint-list {
+  margin: 0.4em 0;
+  padding-left: 1.2em;
+  max-width: 68ch;
 }
 
 /* ---------- readout ---------- */

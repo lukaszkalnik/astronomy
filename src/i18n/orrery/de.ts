@@ -18,10 +18,16 @@ export default {
 
   // Figure
   figureHeading: "Sonne, Erde und Mond im Weltall",
-  sceneAria:
-    "3D-Modell am {when}, schräg von oben gesehen: die Sonne in der Mitte, die Erde mit geneigter Achse auf ihrer Bahn um die Sonne, der Mond auf seiner Bahn um die Erde. Mondphase: {phase}. {scale} {motion}",
+  sceneAria: "3D-Modell am {when}, {view} Mondphase: {phase}. {scale} {motion}",
   sceneAriaPlaying: "Die Zeit läuft.",
   sceneAriaPaused: "Die Zeit ist angehalten.",
+  viewAriaSystem:
+    "{side}: die Sonne in der Mitte, die Erde mit geneigter Achse auf ihrer Bahn um die Sonne, der Mond auf seiner Bahn um die Erde.",
+  viewAriaEarth:
+    "{side}: die Erde mit geneigter Achse aus der Nähe, der Mond auf seiner Bahn um die Erde.",
+  sideAbove: "schräg von oben gesehen",
+  sideBelow: "schräg von unten gesehen",
+  sideEdge: "von der Seite gesehen (in der Ebene der Erdbahn)",
   scaleNotTrue:
     "Nicht maßstabsgetreu – vergrößert: Sonne ×{sun}, Erde und Mond ×{body}, Abstand Erde–Mond ×{distance}",
   scaleTrue: "Maßstabsgetreu",
@@ -33,6 +39,18 @@ export default {
   legendEarthOrbit: "Bahn der Erde um die Sonne (durchgezogen)",
   legendMoonOrbit: "Bahn des Mondes um die Erde (gestrichelt)",
   legendAxis: "Erdachse: die Linie durch Nord- und Südpol, um die sich die Erde dreht",
+
+  // View (task 0028)
+  viewHeading: "Ansicht",
+  viewHelpHeading: "So bewegst du die Ansicht",
+  viewSystem: "Ganzes System",
+  viewEarth: "Erde aus der Nähe",
+  viewHintDrag: "Ziehen (Maus oder Finger): Ansicht drehen und kippen",
+  viewHintZoom: "Mausrad oder zwei Finger: zoomen",
+  viewHintKeys: "Tastatur, wenn das Bild ausgewählt ist: Pfeiltasten drehen, + und − zoomen",
+  viewHintPresets: "Knöpfe unten im Bild: zurück zum ganzen System oder nah heran an die Erde",
+  viewHintScale:
+    "Je näher du der Erde kommst, desto näher sind die Größen am wahren Maßstab – das Schild oben links im Bild zeigt, wie stark vergrößert ist.",
 
   // Readout
   readoutWhen: "Zeitpunkt",
@@ -67,7 +85,6 @@ export default {
   // Status note
   statusHeading: "Was hier noch kommt",
   statusText: "Dieses Erklärstück ist im Aufbau. Als Nächstes kommen:",
-  statusCamera: "Drehen, Kippen und Zoomen mit Maus, Finger und Tastatur.",
   statusSurface: "Der Blick von einem Ort auf der Erde in den Himmel.",
   statusExplain: "Erklärungen und Beschriftungen zu dem, was das Modell zeigt.",
 };

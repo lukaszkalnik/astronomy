@@ -1,11 +1,12 @@
 /**
  * Animation loop of the 3D page (task 0025, shared design decision 6):
- * `requestAnimationFrame` while time plays, nothing while paused, the tab is
- * hidden or the figure is scrolled out of view. A resumed loop starts with a
+ * `requestAnimationFrame` while something moves (time plays, the camera flies
+ * to a preset, a drag or its inertia turns the view – task 0028), nothing
+ * otherwise, while the tab is hidden or the figure is scrolled out of view. A resumed loop starts with a
  * zero step, so simulated time does not jump.
  */
 export interface Loop {
-  /** Re-check whether the loop should run (call after play / pause). */
+  /** Re-check whether the loop should run (call after play / pause, camera input). */
   wake(): void;
 }
 

@@ -46,6 +46,18 @@ Leftovers from 0027 (to decide / do here):
   faster than the frame rate: its spin looks random (stroboscope effect).
   Explain, or freeze / blur the spin above some speed.
 
+Leftovers from 0028 (to decide / do here):
+- The camera may pass through the (enlarged) Sun: circling the Earth at
+  0.6–1 AU with the camera on the Sun's side puts it inside the Sun's glow
+  (the Sun sphere is not drawn from inside). Keep the camera out of the Sun
+  (e.g. limit the distance in that direction) or accept and explain.
+- On desktop the mouse wheel over the figure zooms instead of scrolling the
+  page (OrbitControls takes the wheel). The figure is at most 75 % of the
+  window height, so there is always page outside it; reconsider (e.g. a
+  hint, or zoom only after a click on the figure) with the final texts.
+- The "how to move the view" help (list under the time controls) and the
+  scale sentence are first drafts; fold them into the final explanations.
+
 ## Acceptance criteria
 - [ ] Text review in de, en (+ en-US), fr, pl (Workflow 7)
 - [ ] Screenshot review: space view, Earth view, surface by day / night, at

@@ -37,8 +37,18 @@
         <div class="wrap">
           <h2 class="visually-hidden" id="figureHeading" data-i18n="orrery.figureHeading"></h2>
           <div class="fig" id="sceneFig">
-            <canvas id="scene" role="img" data-i18n-aria-label="orrery.figureHeading"></canvas>
+            <canvas
+              id="scene"
+              role="img"
+              tabindex="0"
+              data-i18n-aria-label="orrery.figureHeading"
+            ></canvas>
             <p class="scale-badge" id="scaleBadge"></p>
+            <div class="view-presets" id="viewControls" role="group" aria-labelledby="viewHeading">
+              <h3 class="visually-hidden" id="viewHeading" data-i18n="orrery.viewHeading"></h3>
+              <button class="chip" id="viewSystem" data-i18n="orrery.viewSystem"></button>
+              <button class="chip" id="viewEarth" data-i18n="orrery.viewEarth"></button>
+            </div>
             <p class="no-webgl" id="noWebgl" hidden data-i18n="orrery.noWebgl"></p>
           </div>
           <dl class="readout" id="readout">
@@ -79,6 +89,16 @@
             </div>
             <p class="hint" data-i18n="orrery.timeZoneHint"></p>
           </div>
+          <div id="viewHelp">
+            <h3 class="legend-heading" data-i18n="orrery.viewHelpHeading"></h3>
+            <ul class="hint-list">
+              <li data-i18n="orrery.viewHintDrag"></li>
+              <li data-i18n="orrery.viewHintZoom"></li>
+              <li data-i18n="orrery.viewHintKeys"></li>
+              <li data-i18n="orrery.viewHintPresets"></li>
+            </ul>
+            <p data-i18n="orrery.viewHintScale"></p>
+          </div>
           <h3 class="legend-heading" data-i18n="orrery.legendHeading"></h3>
           <ul class="legend">
             <li>
@@ -102,7 +122,6 @@
           <h2 data-i18n="orrery.statusHeading"></h2>
           <p data-i18n="orrery.statusText"></p>
           <ul class="list">
-            <li data-i18n="orrery.statusCamera"></li>
             <li data-i18n="orrery.statusSurface"></li>
             <li data-i18n="orrery.statusExplain"></li>
           </ul>
