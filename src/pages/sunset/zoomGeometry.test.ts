@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { dot, type Vec3 } from "../../lib/astro";
+import { dot, normalize, scale, type Vec3 } from "../../lib/astro";
 import {
+  add,
   basisPerpendicular,
+  EARTH_CENTRE,
+  EARTH_RADIUS,
+  hiddenByGlobe,
+  sunRays,
   circleDirs,
   flyStep,
   nightOutline,
@@ -117,5 +122,46 @@ describe("zoomCamera", () => {
   it("keeps the user's camera at s = 1 and turns it to a side view at s = 0", () => {
     expect(zoomCamera(208, 20, 1)).toEqual({ azDeg: 208, elDeg: 20 });
     expect(zoomCamera(208, 20, 0)).toEqual({ azDeg: 270, elDeg: 12 });
+  });
+});
+
+describe("hiddenByGlobe (orthographic view)", () => {
+  const toCam: Vec3 = [0, -1, 0]; // camera on the −y side
+  const C = EARTH_CENTRE;
+  const R = EARTH_RADIUS;
+  it("hides points straight behind the globe, not beside or in front of it", () => {
+    expect(hiddenByGlobe([C[0], C[1] + 2 * R, C[2]], toCam)).toBe(true);
+    expect(hiddenByGlobe([C[0] + 1.2 * R, C[1] + 2 * R, C[2]], toCam)).toBe(false);
+    expect(hiddenByGlobe([C[0], C[1] - 2 * R, C[2]], toCam)).toBe(false);
+  });
+  it("hides the back hemisphere of the surface", () => {
+    expect(hiddenByGlobe([C[0], C[1] + R, C[2]], toCam)).toBe(true);
+    expect(hiddenByGlobe([C[0], C[1] - R, C[2]], toCam)).toBe(false);
+  });
+});
+
+describe("sunRays", () => {
+  const toCam: Vec3 = [0, -1, 0];
+  it("aims every ray at a visible point of the lit side when the Sun is beside the view", () => {
+    const sun: Vec3 = [1, 0, 0];
+    const rays = sunRays(sun, toCam);
+    expect(rays).toHaveLength(3);
+    for (const r of rays) {
+      expect(r.endVisible).toBe(true);
+      const n = add(r.end, scale(EARTH_CENTRE, -1));
+      expect(Math.hypot(...n)).toBeCloseTo(EARTH_RADIUS);
+      expect(dot(n, sun)).toBeGreaterThan(0); // day side
+      // parallel to the sunlight
+      const d = add(r.start, scale(r.end, -1));
+      expect(dot(normalize(d), sun)).toBeCloseTo(1);
+    }
+  });
+  it("marks ray ends hidden when the Sun is behind the globe", () => {
+    const rays = sunRays(normalize([0.45, 0.85, 0.3]), toCam);
+    expect(rays.some((r) => !r.endVisible)).toBe(true);
+  });
+  it("draws no rays when the light comes along the line of sight", () => {
+    expect(sunRays([0, -1, 0], toCam)).toEqual([]);
+    expect(sunRays([0, 1, 0], toCam)).toEqual([]);
   });
 });

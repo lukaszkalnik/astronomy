@@ -99,3 +99,23 @@ and the Sun sets when your place turns across the day/night line.
     mid-zoom (fade out earlier), latitude circle hiding the equator at φ = 0°.
   - Leftover → task 0009: the new zoom buttons are chips (~25 px), like all
     sunset chips; touch-target size added to 0009's requirement.
+- 2026-11-29 – Fixes after the owner's review of a recorded video (Polish,
+  phone screenshots):
+  - Labels jumped while the Sun turned: the sunlight label hopped between
+    rays and pushed "Erdachse" and the scale note aside. Now the scale note
+    is placed first at a fixed spot, the moving sunlight label last; it
+    tries each ray's start and keeps clear of the sky bubble. Labels are
+    kept inside the canvas vertically too (one was cut at the top edge).
+  - Sunlight rays drew straight across the globe when the Sun was behind
+    it, and started outside the picture. New pure `hiddenByGlobe()` (exact
+    sphere occlusion for the orthographic camera) and `sunRays()` (rays aimed
+    at the visible part of the lit side; none along the line of sight), both
+    unit-tested; rays are hidden where they pass behind the globe, get an
+    arrow head only on a visible end, and start inside the canvas below the
+    scale note.
+  - Considered three.js for correct occlusion: not needed here – the globe is
+    the only occluder and a sphere test is exact; three.js stays for the
+    orrery epic (0025).
+  - `sky-earth.png` baselines regenerated and reviewed; re-recorded video
+    checked frame by frame.
+

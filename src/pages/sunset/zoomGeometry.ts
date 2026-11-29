@@ -160,3 +160,59 @@ export function nightOutline(sun: Vec3, forward: Vec3, steps = 48): NightOutline
 export function add(a: Vec3, b: Vec3): Vec3 {
   return [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 }
+
+/**
+ * True if the point `p` (on or outside the globe) is hidden behind the globe
+ * for an orthographic camera looking along −`toCam`: the line from `p`
+ * towards the camera passes through the globe. Exact for a sphere, so the
+ * Earth view needs no depth buffer.
+ */
+export function hiddenByGlobe(p: Vec3, toCam: Vec3): boolean {
+  const rel = add(p, scale(EARTH_CENTRE, -1));
+  const b = dot(rel, toCam);
+  const c = dot(rel, rel) - EARTH_RADIUS * EARTH_RADIUS;
+  if (c <= 1e-9) return b < 0; // on the surface: the back hemisphere
+  return b < 0 && b * b >= c;
+}
+
+export interface SunRay {
+  /** Start, far out towards the Sun, and end on the lit surface. */
+  start: Vec3;
+  end: Vec3;
+  /** Whether the end on the surface faces the camera (arrow head drawn). */
+  endVisible: boolean;
+}
+
+/** Offsets of the rays across the beam: (across, towards the camera), Earth radii. */
+const RAY_OFFSETS: readonly (readonly [number, number])[] = [
+  [-0.6, 0.25],
+  [0, 0.55],
+  [0.6, 0.25],
+];
+/** Length of a ray beyond the surface, Earth radii (shortened on screen if needed). */
+export const RAY_LEN = 1.5;
+/** Rays nearly along the line of sight would be dots: none above this |cos|. */
+const RAY_MAX_VIEW_COS = 0.9;
+
+/**
+ * Parallel sunlight rays ending on the lit side, spread over the part of it
+ * that faces the camera (so they hit visible ground whenever there is some).
+ * The middle ray (index 1) carries the label.
+ */
+export function sunRays(sun: Vec3, toCam: Vec3): SunRay[] {
+  const u = normalize(sun);
+  const v = normalize(toCam);
+  if (Math.abs(dot(u, v)) > RAY_MAX_VIEW_COS) return [];
+  const across = normalize(cross(u, v));
+  const towards = normalize(add(v, scale(u, -dot(u, v))));
+  return RAY_OFFSETS.map(([a, t]) => {
+    const off = scale(add(scale(across, a), scale(towards, t)), EARTH_RADIUS);
+    const depth = Math.sqrt(EARTH_RADIUS ** 2 - dot(off, off));
+    const end = add(add(EARTH_CENTRE, off), scale(u, depth));
+    return {
+      start: add(end, scale(u, RAY_LEN * EARTH_RADIUS)),
+      end,
+      endVisible: !hiddenByGlobe(end, v),
+    };
+  });
+}

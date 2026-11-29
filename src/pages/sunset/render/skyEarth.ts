@@ -4,7 +4,7 @@
  * Drawn in the sky figure's frame (x = East, y = North, z = up) while zooming out.
  */
 
-import { cross, dot, RAD_PER_DEG, scale, sunVector, type Vec3 } from "../../../lib/astro";
+import { dot, RAD_PER_DEG, scale, sunVector, type Vec3 } from "../../../lib/astro";
 import { FULL_CIRCLE } from "../../../lib/canvas";
 import type { Text } from "../i18n";
 import type { Scene } from "../scene";
@@ -15,7 +15,10 @@ import {
   circleDirs,
   EARTH_CENTRE,
   EARTH_RADIUS,
+  hiddenByGlobe,
   nightOutline,
+  sunRays,
+  type SunRay,
 } from "../zoomGeometry";
 import { arrowHead, labeller, segment } from "./earthLabels";
 import type { Camera } from "./skyGeometry";
@@ -35,8 +38,11 @@ export interface SkyView {
 /** Earth's axis drawn out to this many Earth radii from the centre. */
 const AXIS_LEN = 1.4;
 /** Sunlight rays: offsets across the beam (Earth radii) and length beyond the surface. */
-const RAY_OFFSETS = [-0.6, 0, 0.6] as const;
-const RAY_LEN = 1.5;
+/** Points per ray when testing which parts are hidden behind the globe. */
+const RAY_SAMPLES = 24;
+/** Rays start at least this far inside the canvas; at the top, below the scale note. */
+const RAY_EDGE_PX = 8;
+const RAY_TOP_PX = 32;
 const CIRCLE_STEPS = 96;
 /** Radius of the latitude angle's arc at the Earth's centre, Earth radii. */
 const PHI_ARC = 0.3;
@@ -60,12 +66,7 @@ export function drawEarth(
   const onGlobe = (d: Vec3): Vec3 => add(EARTH_CENTRE, scale(d, Re));
   const centre = P(EARTH_CENTRE);
   const rPx = K * Re;
-  /** Hidden behind the globe (points outside the globe only). */
-  const hidden = (p: Vec3): boolean => {
-    const rel = add(p, scale(EARTH_CENTRE, -1));
-    const q = P(p);
-    return dot(rel, toCam) < 0 && Math.hypot(q[0] - centre[0], q[1] - centre[1]) < rPx;
-  };
+  const hidden = (p: Vec3): boolean => hiddenByGlobe(p, toCam);
 
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -185,28 +186,38 @@ export function drawEarth(
     }
   }
 
-  // Sunlight: parallel rays ending on the day side.
-  const beam = cross(sun, cam.f);
-  const beamLen = Math.hypot(...beam);
-  const across = beamLen < 0.15 ? undefined : scale(beam, 1 / beamLen);
-  const rayEnds: Pt[] = [];
-  if (across && labelAlpha > 0) {
+  // Sunlight: parallel rays ending on the lit side; parts behind the globe are
+  // hidden, and a ray is shortened so it starts inside the picture.
+  const sunlightLabelAt: Pt[] = [];
+  if (labelAlpha > 0) {
     ctx.strokeStyle = c.sun;
     ctx.fillStyle = c.sun;
     ctx.lineWidth = 1.2;
-    for (const o of RAY_OFFSETS) {
-      const off = scale(across, o * Re);
-      const toSurface = Math.sqrt(Re * Re - (o * Re) ** 2);
-      const end = add(add(EARTH_CENTRE, off), scale(sun, toSurface));
-      const start = add(end, scale(sun, RAY_LEN * Re));
-      if (hidden(end) && hidden(start)) continue;
-      const pe = P(end);
+    ctx.globalAlpha = labelAlpha * 0.9;
+    sunRays(sun, toCam).forEach((ray, i) => {
+      const start = startInside(ray, P, v.w, v.h);
+      const pts: Vec3[] = [];
+      for (let k = 0; k <= RAY_SAMPLES; k++) {
+        const f = k / RAY_SAMPLES;
+        pts.push(add(scale(start, 1 - f), scale(ray.end, f)));
+      }
+      for (let k = 0; k < RAY_SAMPLES; k++) {
+        const a = pts[k];
+        const b = pts[k + 1];
+        if (a && b && !hidden(a) && !hidden(b)) segment(ctx, P(a), P(b));
+      }
       const ps = P(start);
-      ctx.globalAlpha = labelAlpha * (dot(sun, toCam) < -0.2 ? 0.35 : 0.9);
-      segment(ctx, ps, pe);
-      arrowHead(ctx, ps, pe);
-      rayEnds.push(ps);
-    }
+      if (ray.endVisible) arrowHead(ctx, ps, P(ray.end));
+      // Label candidates: above / below each ray's start, the middle ray first.
+      if (!hidden(start)) {
+        const spots: Pt[] = [
+          [ps[0], ps[1] - 10],
+          [ps[0], ps[1] + 10],
+        ];
+        if (i === 1) sunlightLabelAt.unshift(...spots);
+        else sunlightLabelAt.push(...spots);
+      }
+    });
     ctx.globalAlpha = alpha;
   }
 
@@ -221,11 +232,13 @@ export function drawEarth(
 
   // Labels: drawn after the sky (the horizon disc would cover them), faded early.
   if (labelAlpha <= 0) return () => undefined;
-  const label = labeller(ctx, v.w);
+  const { label, reserve } = labeller(ctx, v.w, v.h);
   return () => {
     ctx.save();
     ctx.globalAlpha = labelAlpha;
     ctx.textBaseline = "middle";
+    // First, at a fixed spot: the other labels give way to it.
+    label(tx.t("earthScaleNote"), [14, 18], c.dim, "left", v.w - 28);
     const north = P(add(EARTH_CENTRE, scale(pole, Re * AXIS_LEN)));
     const south = P(add(EARTH_CENTRE, scale(pole, -Re * AXIS_LEN)));
     const axisEnd = hidden(add(EARTH_CENTRE, scale(pole, Re * AXIS_LEN))) ? south : north;
@@ -234,23 +247,39 @@ export function drawEarth(
     const dy = axisEnd[1] - centre[1];
     const n = Math.hypot(dx, dy) || 1;
     if (Math.abs(dx / n) < 0.3) {
-      label(tx.t("earthAxis"), axisEnd[0], axisEnd[1] + (dy / n) * 12, c.brass, "center");
+      label(tx.t("earthAxis"), [axisEnd[0], axisEnd[1] + (dy / n) * 12], c.brass, "center");
     } else {
-      label(tx.t("earthAxis"), axisEnd[0], axisEnd[1] - 10, c.brass, dx > 0 ? "left" : "right");
+      label(tx.t("earthAxis"), [axisEnd[0], axisEnd[1] - 10], c.brass, dx > 0 ? "left" : "right");
     }
     // Equator label just outside the globe, at the right end of its front half.
     const eqEnd = equator
       .filter((d) => dot(d, toCam) > 0)
       .map((d) => P(onGlobe(d)))
       .reduce<Pt | undefined>((best, q) => (!best || q[0] > best[0] ? q : best), undefined);
-    if (eqEnd) label(tx.t("earthEquator"), eqEnd[0] + 6, eqEnd[1], c.cyan, "left");
-    if (nightLabelAt) label(tx.t("earthNight"), nightLabelAt[0], nightLabelAt[1], c.dim, "center");
-    const firstRay = rayEnds[rayEnds.length - 1];
-    if (firstRay) label(tx.t("earthSunlight"), firstRay[0], firstRay[1] - 10, c.sun, "center");
-    label(tx.t("earthYou"), me[0] - 8, me[1] + 10, c.ivory, "right");
-    label(tx.t("earthScaleNote"), 14, 18, c.dim, "left", v.w - 28);
-    label("φ", phiLabelAt[0], phiLabelAt[1], c.ivory, "center");
+    if (eqEnd) label(tx.t("earthEquator"), [eqEnd[0] + 6, eqEnd[1]], c.cyan, "left");
+    if (nightLabelAt) label(tx.t("earthNight"), nightLabelAt, c.dim, "center");
+    label(tx.t("earthYou"), [me[0] - 8, me[1] + 10], c.ivory, "right");
+    label("φ", phiLabelAt, c.ivory, "center");
+    // Last: the only label that moves with the animation, so it gives way –
+    // also to the sky bubble with its suns.
+    if (sunlightLabelAt.length) {
+      reserve({ x: me[0] - K, y: me[1] - K, w: 2 * K, h: 2 * K });
+      label(tx.t("earthSunlight"), sunlightLabelAt, c.sun, "center");
+    }
 
     ctx.restore();
   };
+}
+
+/** Start of a ray moved towards its end until it lies inside the canvas. */
+function startInside(ray: SunRay, P: (v: Vec3) => Pt, w: number, h: number): Vec3 {
+  const inside = (q: Pt): boolean =>
+    q[0] >= RAY_EDGE_PX && q[0] <= w - RAY_EDGE_PX && q[1] >= RAY_TOP_PX && q[1] <= h - RAY_EDGE_PX;
+  let f = 1;
+  let start = ray.start;
+  while (!inside(P(start)) && f > 0.2) {
+    f *= 0.9;
+    start = add(scale(ray.start, f), scale(ray.end, 1 - f));
+  }
+  return start;
 }

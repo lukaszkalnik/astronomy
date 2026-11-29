@@ -66,15 +66,15 @@ Goal: confidence that changes don't break pages; accessible and consistent.
 | 13b | 0023 | [Explain astronomy terms in text and figures; season chip fix](tasks/0023-explain-astronomy-terms.md) | 0022 | ✅ |
 | 13c | 0024 | [Sunset figure label fixes (leftovers from 0023)](tasks/0024-sunset-figure-label-fixes.md) | 0023 | ✅ |
 | 13d | 0031 | [Sunset sky figure: zoom from the Earth in space to the observer](tasks/0031-sunset-zoom-from-earth.md) | 0024 | ✅ |
-| 15 | 0015 | [Language menu](tasks/0015-language-menu.md) | 0014, 0008 | ⬜ |
-| 16 | 0010 | [Shareable state via URL parameters](tasks/0010-url-state.md) | 0004 | ⬜ |
-| 17 | 0009 | [Accessibility audit and fixes](tasks/0009-accessibility-audit.md) | 0007 | ⬜ |
+| 14 | 0032 | [Sunset: explain the projected angle γ with a 3D view](tasks/0032-sunset-projected-angle-3d.md) | 0031 | ⬜ |
+| 15 | 0010 | [Shareable state via URL parameters](tasks/0010-url-state.md) | 0004 | ⬜ |
+| 16 | 0009 | [Accessibility audit and fixes](tasks/0009-accessibility-audit.md) | 0007 | ⬜ |
 
 Why this order:
 - **0014 first:** every later task adds UI strings; the later localization
   comes, the more strings must be retrofitted.
-- **0008 → 0015:** the language menu lives in the shared header and needs
-  the catalogs from 0014.
+- **0032 next** (owner decision, 2026-11-29): the true sunset angle is the
+  page's core idea; explaining it comes before the infrastructure tasks.
 - **0010** after the UI structure is settled, so URL parameters cover the
   final controls (and 0012 builds on it).
 - **0009 last:** audit the finished Phase 1 UI once instead of re-auditing
@@ -91,14 +91,15 @@ Parked (owner decision, 2026-11-29):
 
 | Step | # | Task | Depends on | Status |
 |------|---|------|------------|--------|
-| 18 | 0011 | [Atmospheric refraction and rise/set times](tasks/0011-refraction-and-rise-set.md) | 0004 | ⬜ |
-| 19 | 0012 | [Free location choice (geolocation + map/coordinates input)](tasks/0012-free-location.md) | 0010 | ⬜ |
-| 20 | 0032 | [Sunset: explain the projected angle γ with a 3D view](tasks/0032-sunset-projected-angle-3d.md) | 0031 | ⬜ |
+| 17 | 0011 | [Atmospheric refraction and rise/set times](tasks/0011-refraction-and-rise-set.md) | 0004 | ⬜ |
+| 18 | 0012 | [Free location choice (geolocation + map/coordinates input)](tasks/0012-free-location.md) | 0010 | ⬜ |
+| 19 | 0015 | [Language menu](tasks/0015-language-menu.md) | 0014, 0008 | ⬜ |
 | — | — | Accuracy page: document model, sources, error vs. JPL Horizons | 0011 | idea |
 | — | — | Twilight phases (civil / nautical / astronomical) on the sunset page | 0011 | idea |
 
-0032 (sunset angle explainer) comes after the astronomy improvements (owner
-decision, 2026-11-29); the zoom from 0031 already helps with the projection.
+0015 (language menu, a Phase 1 task) moved to the end of the current tasks
+(owner decision, 2026-11-29): the header language links and the automatic
+redirect cover the need until then.
 
 ## Phase 3 – More content
 
