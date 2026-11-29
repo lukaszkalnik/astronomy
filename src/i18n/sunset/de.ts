@@ -120,4 +120,11 @@ export default {
   earthScaleNote: "HIMMELSKUGEL NICHT MASSSTÄBLICH",
   zoomCaption:
     "Herausgezoomt („Erde im All“): Die kleine Kugel sitzt dort auf der Erde, wo du stehst (Marke „DU“, auf der Breite φ). Dein Horizont ist die Ebene, die die Erde an diesem Punkt berührt. Die Himmelsachse ist parallel zur Erdachse, der Himmelsäquator parallel zur Ebene des Erdäquators – deshalb steht die Himmelsachse bei dir genau um φ über dem Horizont. Licht und Schatten gehören zum gewählten Tag. Das Bild dreht sich mit der Erde mit, darum wandert hier das Sonnenlicht um die Erde: Sobald dein Ort auf die Nachtseite kommt, geht für dich die Sonne unter. Die Himmelskugel ist viel zu klein gezeichnet – in Wirklichkeit ist sie unendlich weit weg und für alle Orte der Erde dieselbe.",
+  // Look at the sunset point (task 0032)
+  faceSet: "Blick zum Untergangspunkt",
+  skyTangentPlane: "BERÜHREBENE",
+  skyOnScreen: "AUF DEM BILD {angle}°",
+  skyOnScreenTrue: "AUF DEM BILD {angle}° = γ",
+  faceCaption:
+    "Warum sieht der Winkel am Untergangspunkt in der Kugel anders aus als in der Winkellupe? Der Schnittwinkel γ liegt in der <strong>Berührebene</strong>: der Ebene, die die Himmelskugel im Untergangspunkt berührt. Wenn du die Kugel ziehst oder die Taste „Blick zum Untergangspunkt“ drückst, erscheint sie als helles Quadrat. Schräg von der Seite gesehen wird das Quadrat zu einem schiefen Viereck, und jeder Winkel darin wirkt verzerrt – größer oder kleiner als γ (Anzeige „AUF DEM BILD“ neben dem Bogen). Die Taste dreht die Ansicht, bis du von der Mitte der Kugel aus genau zum Untergangspunkt schaust, so wie du selbst dastehst und der untergehenden Sonne nachsiehst. Dann ist das Quadrat wieder ein Quadrat, und der Winkel auf dem Bild ist genau γ. Diesen Blick zeigt auch das Rennen unten: Deshalb schneiden die Bahnen dort den Horizont im wahren Winkel γ. (Die rosa Sonne läuft dort zur Unterscheidung gespiegelt nach links.)",
 };

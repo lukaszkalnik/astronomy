@@ -193,6 +193,12 @@ canvas {
   }
 }
 
+/* "Look at the sunset point" toggle (task 0032) */
+.face-row {
+  display: flex;
+  margin-top: 10px;
+}
+
 /* ---------- controls ---------- */
 .ctl {
   margin-bottom: 22px;
@@ -272,7 +278,7 @@ input[type="range"]:focus-visible {
 }
 /* Hover only with a real pointer: on touch screens it sticks after a tap. */
 @media (hover: hover) {
-  .chip:hover {
+  .chip:hover:not(:disabled) {
     border-color: var(--accent-dim);
     color: var(--text);
   }
@@ -280,6 +286,10 @@ input[type="range"]:focus-visible {
 .chip[aria-pressed="true"] {
   border-color: var(--accent);
   color: var(--accent);
+}
+.chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* ---------- readout ---------- */

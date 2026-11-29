@@ -1,10 +1,11 @@
 /** Figure 2: view of the western horizon – the race of the two setting suns. */
 
-import { RAD_PER_DEG, SUN_DIAMETER_DEG, type SunsetGeometry } from "../../../lib/astro";
+import { SUN_DIAMETER_DEG, type SunsetGeometry } from "../../../lib/astro";
 import { FULL_CIRCLE, fitCanvas, fitMonoText, setMonoFont } from "../../../lib/canvas";
 import type { Text } from "../i18n";
 import type { Scene } from "../scene";
 import type { Theme } from "../theme";
+import { racePathDir, raceSunDeg } from "../raceGeometry";
 
 /** Width of the view in degrees along the horizon. */
 const VIEW_WIDTH_DEG = 6;
@@ -48,18 +49,15 @@ export function drawHorizon(
   /** One sun sinking along its path; `side` +1 runs to the right, −1 to the left. */
   function run(g: SunsetGeometry, col: string, side: 1 | -1): number {
     if (g.state !== "ok") return 0;
-    const gam = g.gammaDeg * RAD_PER_DEG;
-    const dropDegPerMin = g.rateDegPerHour / 60;
     const total = g.durationMin;
-    const tt = Math.min(raceMin, total);
     // Start: upper limb on the horizon ⇒ centre at altitude +diameter/2
     const startAlt = SUN_DIAMETER_DEG / 2;
-    const alt = startAlt - dropDegPerMin * tt;
-    const travel = (startAlt - alt) / Math.sin(gam); // distance along the path, degrees
-    const x = cxs + travel * Math.cos(gam) * degPx * side;
-    const y = groundY - alt * degPx;
+    const sun = raceSunDeg(g, raceMin, side);
+    const x = cxs + sun.xDeg * degPx;
+    const y = groundY - sun.altDeg * degPx;
+    const [dx, dy] = racePathDir(g.gammaDeg, side);
 
-    // Path: straight line through the start point with slope γ
+    // Path: straight line through the start point at the true angle γ (task 0032)
     ctx.strokeStyle = col;
     ctx.globalAlpha = 0.4;
     ctx.lineWidth = 1;
@@ -67,8 +65,8 @@ export function drawHorizon(
     const L = 3.2 * degPx;
     ctx.beginPath();
     const y0 = groundY - startAlt * degPx;
-    ctx.moveTo(cxs - Math.cos(gam) * L * side, y0 - Math.sin(gam) * L);
-    ctx.lineTo(cxs + Math.cos(gam) * L * side, y0 + Math.sin(gam) * L);
+    ctx.moveTo(cxs - dx * L, y0 + dy * L);
+    ctx.lineTo(cxs + dx * L, y0 - dy * L);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;

@@ -1,6 +1,6 @@
 # 0032 – Sunset: explain the projected angle γ with a 3D view
 
-- **Status:** todo
+- **Status:** done
 - **Phase:** 1
 - **Depends on:** 0031
 - **Estimate:** M
@@ -77,26 +77,70 @@ at a slant (foreshortened). Seen straight on, it is exactly γ.
   the button still faces the setting point).
 
 ## Acceptance criteria
-- [ ] Toggle turns the camera to face the setting point and back; reduced
+- [x] Toggle turns the camera to face the setting point and back; reduced
       motion jumps; disabled without a sunset
-- [ ] Tangent plane drawn; square when face on
-- [ ] On-screen angle shown live; equals γ (±0.5°) when face on; pure
+- [x] Tangent plane drawn; square when face on
+- [x] On-screen angle shown live; equals γ (±0.5°) when face on; pure
       function unit-tested
-- [ ] Text explains foreshortening and the link to the horizon view, in
+- [x] Text explains foreshortening and the link to the horizon view, in
       de/en/fr/pl
-- [ ] Horizon view draws the true γ (checked / tested)
-- [ ] E2E + visual baselines; existing baselines unchanged
-- [ ] Texts and screenshots reviewed (de, en, en-US, fr, pl; desktop + 360 px;
+- [x] Horizon view draws the true γ (checked / tested)
+- [x] E2E + visual baselines; existing baselines unchanged
+- [x] Texts and screenshots reviewed (de, en, en-US, fr, pl; desktop + 360 px;
       four seasons; φ = 0°, 51°, 70°; during and after the camera move)
-- [ ] `npm run check`, build and E2E green
-- [ ] Docs updated (README / Roadmap)
+- [x] `npm run check`, build and E2E green
+- [x] Docs updated (README / Roadmap)
 
 ## Open questions
 - Face the setting point from outside the sphere (as now) or from the
   observer's eye looking out (mirror image, matches the horizon view's left
-  and right)? Proposal: from the observer's eye, so the face-on sphere and
-  the race view below agree.
+  and right)? **Decided:** from the observer's eye (camera azimuth = setting
+  azimuth + 180°), so the face-on sphere and the race view agree.
 - Should the camera lift the elevation limit (≥ 4°) only for this view?
-  Proposal: yes, allow 0° in this view only.
+  **Decided:** yes – 0° in the face view only; dragging out of it clamps
+  to ≥ 4° again.
 
 ## Notes / log
+- 2026-11-29 – Done.
+  - Pure geometry in `src/pages/sunset/faceGeometry.ts` (+ tests):
+    `setPoint()` (p₀, path and horizon tangents – `angleArc()` now uses it),
+    `faceCameraDeg()`, `blendCamera()` (short way round), `skyCameraDeg()`
+    (user camera → zoom turn → face blend), `projectedAngleDeg(cam, tPath,
+    tHorizon)` (the requirement's `p0` argument is not needed: the camera is
+    orthographic), `tangentSquare()`. Tests: face on = γ for φ 0…70° and
+    every season, the default camera is off by > 5°, tilting up / down gives
+    the same angle, order of the directions does not matter.
+  - Race view: path direction and sun position moved to the pure
+    `raceGeometry.ts` (+ tests: every path at γ for φ 0…69.7°, δ ±23.44°;
+    sinks one disc diameter in the sunset's duration; speed along the path
+    15°/h · cos δ). The horizon baselines on desktop are pixel-identical.
+  - State: `face` (0…1), `faceTarget`, `dragging`. The toggle "Blick zum
+    Untergangspunkt" sits under the zoom slider (`aria-pressed`,
+    `aria-describedby="warn"`); the animation loop turns the camera with
+    `flyStep()`, reduced motion jumps. Dragging leaves the face view from
+    the current camera (baked into the user's camera). Without a sunset the
+    toggle is disabled and the sky shows the user's camera; the choice is
+    kept, so sliding φ through polar day and back returns to the face view.
+  - In the face view the near half of the sphere (behind you) is faded
+    instead of the far half, compass letters lift off the edge-on horizon
+    and those behind you fade; the horizon label may sit just below the line.
+  - Tangent square (half-size 0.26), "BERÜHREBENE" and "AUF DEM BILD x°"
+    (`render/skyFace.ts`) show while turning, in the face view and while
+    dragging; "= γ" is added when the shown value equals γ to 0.1°. The
+    square is an obstacle for the other sky labels. The on-screen angle is
+    also written to `#sky[data-screen-angle-deg]` for the E2E test.
+  - Texts: `faceSet`, `skyTangentPlane`, `skyOnScreen(True)`, `faceCaption`
+    (foreshortening, link to the race view and why the pink sun runs left
+    there) in de/en/en-US/fr/pl.
+  - Baselines: new `sky-face.png` (desktop + mobile); regenerated full pages
+    (new button + caption) and mobile orbit/horizon (sub-pixel shift only, the
+    canvases moved down). All default sky baselines unchanged. Reviewed.
+  - Review: screenshots de/en/fr/pl at 1280 and 360 px; φ = 0°, 51°, 65°,
+    70°; all four seasons; mid-turn, face on, after dragging, zoomed out,
+    polar day (disabled). Fixed in the review: an infinite recursion in the
+    outline helper, "HORIZONT" lying on the edge-on horizon line, path
+    labels on the square, "= γ" shown at 31,7° vs 32,1° (tolerance now
+    0.05°), face view lost after passing polar day; text fixes in fr ("la
+    course" clashed with the race), pl (verb aspect, punctuation), de.
+  - Leftover → task 0009: the new toggle is a chip (~25 px high) like the
+    other sunset chips; 0009 already covers their touch-target size.

@@ -1,17 +1,19 @@
 /** Marks on the sky figure's paths: setting points with their angle, and the moving suns. */
 
-import {
-  dot,
-  normalize,
-  sunPathTangent,
-  sunVector,
-  type SunsetGeometry,
-  type Vec3,
-} from "../../../lib/astro";
-import { FULL_CIRCLE } from "../../../lib/canvas";
+import { dot, normalize, sunVector, type SunsetGeometry, type Vec3 } from "../../../lib/astro";
+import { FULL_CIRCLE, setMonoFont } from "../../../lib/canvas";
+import type { Rect } from "../../../lib/labelLayout";
+import type { Text } from "../i18n";
+import { smoothstep } from "../zoomGeometry";
+import type { Camera } from "./skyGeometry";
+import { middleTextRect } from "./skyLabels";
+import { setPoint } from "../faceGeometry";
 import type { Theme } from "../theme";
 
 type Pt = readonly [number, number];
+
+/** Radius of the angle arc at the setting point, in sphere radii. */
+export const ARC_RADIUS = 0.2;
 
 /** What the marks need from the sky figure. */
 export interface Marks {
@@ -24,16 +26,12 @@ export interface Marks {
 
 /** Mark the setting point and the (projected) angle between path and horizon. */
 export function angleArc(m: Marks, dd: number, g: SunsetGeometry, col: string): void {
-  if (g.state !== "ok") return;
-  const { ctx, P, phi } = m;
-  const H0 = g.hourAngleSetDeg;
-  const p0 = sunVector(phi, dd, H0);
-  const t = sunPathTangent(phi, dd, H0);
-  // Horizon tangent in the same direction of travel
-  let hgt = normalize([-p0[1], p0[0], 0]);
-  if (dot(hgt, t) < 0) hgt = [-hgt[0], -hgt[1], 0];
+  const sp = setPoint(m.phi, dd, g);
+  if (!sp) return;
+  const { ctx, P } = m;
+  const { p0, tPath: t, tHorizon: hgt } = sp;
   // Arc from the horizon to the path
-  const rr = 0.2;
+  const rr = ARC_RADIUS;
   const steps = 18;
   ctx.strokeStyle = col;
   ctx.lineWidth = 1.2;
@@ -52,10 +50,10 @@ export function angleArc(m: Marks, dd: number, g: SunsetGeometry, col: string): 
   }
   ctx.stroke();
   ctx.globalAlpha = 1;
-  const sp = P(p0);
+  const dotPt = P(p0);
   ctx.fillStyle = col;
   ctx.beginPath();
-  ctx.arc(sp[0], sp[1], 2.6, 0, FULL_CIRCLE);
+  ctx.arc(dotPt[0], dotPt[1], 2.6, 0, FULL_CIRCLE);
   ctx.fill();
 }
 
@@ -83,4 +81,47 @@ export function sunDot(m: Marks, dd: number, hourAngleDeg: number, col: string):
   ctx.lineWidth = 1.4;
   ctx.stroke();
   ctx.globalAlpha = 1;
+}
+
+const COMPASS_PX = 10.5;
+/** Face view (task 0032): letters move up off the horizon line, those behind you fade. */
+const COMPASS_LIFT_PX = 12;
+const COMPASS_BEHIND_FADE = 0.9;
+
+/**
+ * Cardinal directions on the horizon; West (where the Sun sets) is
+ * highlighted. `face` is the face-view blend (task 0032), `alpha` the zoom
+ * layer opacity. The boxes of the letters that stay visible go into `taken`.
+ */
+export function drawCompass(
+  m: Pick<Marks, "ctx" | "P" | "c">,
+  cam: Camera,
+  face: number,
+  alpha: number,
+  tx: Text,
+  taken: Rect[],
+): void {
+  const { ctx, P, c } = m;
+  const dirs: ["compassN" | "compassE" | "compassS" | "compassW", Vec3][] = [
+    ["compassN", [0, 1.1, 0]],
+    ["compassE", [1.1, 0, 0]],
+    ["compassS", [0, -1.1, 0]],
+    ["compassW", [-1.1, 0, 0]],
+  ];
+  setMonoFont(ctx, COMPASS_PX, 500);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (const [key, q] of dirs) {
+    const [x, y] = P(q);
+    const py = y - face * COMPASS_LIFT_PX;
+    const behind = 1 - face * COMPASS_BEHIND_FADE * smoothstep(0.2, 0.6, -dot(q, cam.f));
+    const text = tx.t(key);
+    if (behind > 0.5) taken.push(middleTextRect(x, py, ctx.measureText(text).width, COMPASS_PX));
+    ctx.fillStyle = key === "compassW" ? c.brass : c.dim;
+    ctx.globalAlpha = alpha * behind;
+    ctx.fillText(text, x, py);
+    ctx.globalAlpha = 1;
+  }
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
 }

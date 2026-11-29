@@ -24,6 +24,7 @@ export function getElements() {
     zoom: byId("zoom", HTMLInputElement),
     zoomEarth: byId("zoomEarth", HTMLButtonElement),
     zoomSky: byId("zoomSky", HTMLButtonElement),
+    faceSet: byId("faceSet", HTMLButtonElement),
     orbit: byId("orbit", HTMLCanvasElement),
     horizon: byId("horizon", HTMLCanvasElement),
     seasonChips: chips("#seasonChips .chip[data-lam]", "lam"),

@@ -108,4 +108,11 @@ export default {
   earthScaleNote: "SPHÈRE CÉLESTE PAS À L’ÉCHELLE",
   zoomCaption:
     "En reculant (« La Terre dans l’espace ») : la petite sphère est posée sur la Terre là où vous vous trouvez (repère « VOUS », à la latitude φ). Votre horizon est le plan qui touche la Terre en ce point. L’axe du monde est parallèle à l’axe de la Terre, et l’équateur céleste parallèle au plan de l’équateur terrestre – c’est pourquoi l’axe du monde s’élève exactement de φ au-dessus de votre horizon. La lumière et l’ombre sont celles du jour choisi. L’image tourne avec la Terre ; ici, c’est donc la lumière du Soleil qui fait le tour de la Terre : dès que votre lieu passe du côté de la nuit, le Soleil se couche pour vous. La sphère céleste est dessinée bien trop petite – en réalité, elle est infiniment lointaine et la même pour tous les lieux de la Terre.",
+  // Look at the sunset point (task 0032)
+  faceSet: "Face au point de coucher",
+  skyTangentPlane: "PLAN TANGENT",
+  skyOnScreen: "À L’ÉCRAN {angle}°",
+  skyOnScreenTrue: "À L’ÉCRAN {angle}° = γ",
+  faceCaption:
+    "Pourquoi l’angle au point de coucher n’a-t-il pas la même allure sur la sphère que dans la loupe ? L’angle d’intersection γ se trouve dans le <strong>plan tangent</strong> : le plan qui touche la sphère céleste au point de coucher. Quand vous faites tourner la sphère ou appuyez sur « Face au point de coucher », il apparaît sous la forme d’un carré clair. Vu de biais, ce carré devient un quadrilatère penché, et tout angle qu’il contient paraît déformé – plus grand ou plus petit que γ (valeur « À L’ÉCRAN » à côté de l’arc). Le bouton fait tourner la vue jusqu’à ce que vous regardiez, depuis le centre de la sphère, droit vers le point de coucher, comme lorsque vous suivez des yeux le Soleil qui se couche. Le carré redevient alors un carré, et l’angle à l’écran vaut exactement γ. La vue de l’horizon ci-dessous montre ce même regard : c’est pourquoi les courses diurnes y coupent l’horizon sous le vrai angle γ. (Le soleil rose y part en miroir vers la gauche, pour bien distinguer les deux.)",
 } satisfies SunsetCatalog;

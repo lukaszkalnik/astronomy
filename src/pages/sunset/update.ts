@@ -1,5 +1,6 @@
 /** Readouts and the figures that change only with the state (not every animation frame). */
 
+import { syncFaceAvailability } from "./controls";
 import type { Elements } from "./elements";
 import type { Text } from "./i18n";
 import { sameEclLon } from "./orbitGeometry";
@@ -56,6 +57,7 @@ export function update(el: Elements, st: SunsetState, c: Theme, tx: Text): void 
     chip.button.setAttribute("aria-pressed", String(sameEclLon(st.eclLonDeg, chip.value)));
   }
 
+  syncFaceAvailability(el, st);
   drawOrbit(el.orbit, st, scene, c, tx);
   drawSky(el.sky, st, scene, c, tx);
 }

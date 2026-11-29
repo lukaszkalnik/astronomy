@@ -107,4 +107,11 @@ export default {
   earthScaleNote: "SFERA NIEBIESKA NIE W SKALI",
   zoomCaption:
     "Po oddaleniu („Ziemia w kosmosie”): mała kula leży na Ziemi tam, gdzie stoisz (znacznik „TY”, na szerokości φ). Twój horyzont to płaszczyzna, która dotyka Ziemi w tym punkcie. Oś świata jest równoległa do osi Ziemi, a równik niebieski – do płaszczyzny równika Ziemi; dlatego oś świata wznosi się nad twoim horyzontem dokładnie o φ. Światło i cień odpowiadają wybranemu dniowi. Obraz obraca się razem z Ziemią, więc tutaj to światło słoneczne okrąża Ziemię: gdy tylko twoje miejsce znajdzie się po stronie nocnej, Słońce u ciebie zachodzi. Sfera niebieska jest narysowana o wiele za mała – w rzeczywistości jest nieskończenie daleko i taka sama dla każdego miejsca na Ziemi.",
+  // Look at the sunset point (task 0032)
+  faceSet: "Patrz na punkt zachodu",
+  skyTangentPlane: "PŁASZCZYZNA STYCZNA",
+  skyOnScreen: "NA EKRANIE {angle}°",
+  skyOnScreenTrue: "NA EKRANIE {angle}° = γ",
+  faceCaption:
+    "Dlaczego kąt w punkcie zachodu wygląda na sferze inaczej niż w lupie kąta? Kąt przecięcia γ leży w <strong>płaszczyźnie stycznej</strong>: płaszczyźnie, która dotyka sfery niebieskiej w punkcie zachodu. Gdy przeciągasz sferę albo naciskasz „Patrz na punkt zachodu”, widać ją jako jasny kwadrat. Oglądany z ukosa kwadrat zmienia się w przekrzywiony czworokąt, a każdy kąt w nim wygląda na zniekształcony – większy lub mniejszy niż γ (wartość „NA EKRANIE” obok łuku). Przycisk obraca widok, aż ze środka sfery patrzysz prosto na punkt zachodu – tak jak wtedy, gdy stoisz i odprowadzasz wzrokiem zachodzące Słońce. Wtedy kwadrat znów jest kwadratem, a kąt na ekranie wynosi dokładnie γ. Ten sam widok pokazuje wyścig poniżej – dlatego drogi przecinają tam horyzont pod prawdziwym kątem γ. (Różowe słońce biegnie tam w lustrzanym odbiciu w lewo, żeby oba łatwo odróżnić.)",
 } satisfies SunsetCatalog;

@@ -10,7 +10,6 @@ import { samplePolyline, type Obstacles, type Rect } from "../../../lib/labelLay
 import { angleInsetLayout, drawAngleInset } from "./skyInset";
 import {
   baseline,
-  middleTextRect,
   placeAxisLabel,
   placeHorizonLabel,
   placePathLabel,
@@ -18,14 +17,15 @@ import {
 } from "./skyLabels";
 import { camera, eachSegment, visibleRuns } from "./skyGeometry";
 import { drawEarth } from "./skyEarth";
-import { angleArc, sunDot } from "./skyMarks";
-import { zoomCamera, zoomLayers, zoomView } from "../zoomGeometry";
+import { angleArc, drawCompass, sunDot } from "./skyMarks";
+import { smoothstep, zoomLayers, zoomView } from "../zoomGeometry";
+import { facedPath, projectedAngleDeg, setPoint, skyCameraDeg } from "../faceGeometry";
+import { drawFaceMarks, tangentOutline } from "./skyFace";
 
 type Pt = readonly [number, number];
 
 /** Spacing of the points that stand for a drawn line when placing labels. */
 const LABEL_SAMPLE_PX = 2;
-const COMPASS_PX = 10.5;
 const CAPTION_PX = 10;
 
 /** Below this |declination| the selected path is not labelled (it lies on the equator). */
@@ -35,6 +35,11 @@ const HORIZON_LABEL_RADII = [0.78, 0.6, 0.45] as const;
 /** Candidate spots for the horizon label: steps round the disc from its front point. */
 const HORIZON_LABEL_STEPS = [0, -1, 1, -2, 2, -3, 3] as const;
 const HORIZON_LABEL_STEP_RAD = 0.35;
+/** Face view: drop of the extra horizon-label spots below the (edge-on) horizon. */
+const HORIZON_LABEL_BELOW_PX = 15;
+
+/** The face-view marks fade in over this first part of the turn. */
+const FACE_MARKS_FADE = 0.15;
 
 /** Step of the hour angle when sampling a daily path, degrees. */
 const PATH_STEP_DEG = 1.5;
@@ -52,8 +57,11 @@ export function drawSky(
   ctx.fillRect(0, 0, w, h);
 
   // Zoom (task 0031): at st.zoom = 1 the view is radius 1 around the observer.
-  const camDeg = zoomCamera(st.camAzDeg, st.camElDeg, st.zoom);
+  // Face view (task 0032): blended towards looking at the setting point.
+  const camDeg = skyCameraDeg(st, scene);
   const cam = camera(camDeg.azDeg, camDeg.elDeg);
+  const faced = facedPath(scene);
+  const face = faced.g.state === "ok" ? st.face : 0;
   const view = zoomView(st.zoom);
   const layers = zoomLayers(st.zoom);
   const R = Math.min(w, h) * 0.4;
@@ -161,10 +169,19 @@ export function drawSky(
     w: ctx.measureText(caption).width,
     h: CAPTION_PX * 1.2,
   };
+  // Tangent plane and on-screen angle while turning or dragging (task 0032)
+  const sp = setPoint(phi, faced.declDeg, faced.g);
+  // Machine-readable angle on screen (E2E checks it against γ)
+  canvas.dataset.screenAngleDeg = sp
+    ? (projectedAngleDeg(cam, sp.tPath, sp.tHorizon)?.toFixed(2) ?? "")
+    : "";
+  const faceAlpha = (st.dragging ? 1 : smoothstep(0, FACE_MARKS_FADE, face)) * layers.skyLabels;
+  const square = sp && faceAlpha > 0 ? tangentOutline(sp, P) : [];
   const lines = [
     ...visibleRuns(ptsEq).map((r) => r.map(P)),
     ...visibleRuns(ptsSel).map((r) => r.map(P)),
     hp,
+    square,
   ].flatMap((run) => samplePolyline(run, LABEL_SAMPLE_PX));
   const taken: Rect[] = [inset.box, captionRect];
   const obstacles = (): Obstacles => ({
@@ -173,27 +190,7 @@ export function drawSky(
     bounds: { x: 2, y: 2, w: w - 4, h: h - 4 },
   });
 
-  // Cardinal directions; West (where the Sun sets) is highlighted.
-  const dirs: ["compassN" | "compassE" | "compassS" | "compassW", Vec3][] = [
-    ["compassN", [0, 1, 0]],
-    ["compassE", [1, 0, 0]],
-    ["compassS", [0, -1, 0]],
-    ["compassW", [-1, 0, 0]],
-  ];
-  setMonoFont(ctx, COMPASS_PX, 500);
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  for (const [key, v] of dirs) {
-    const p = P([v[0] * 1.1, v[1] * 1.1, 0]);
-    const text = tx.t(key);
-    taken.push(middleTextRect(p[0], p[1], ctx.measureText(text).width, COMPASS_PX));
-    ctx.fillStyle = key === "compassW" ? c.brass : c.dim;
-    ctx.globalAlpha = layers.compass;
-    ctx.fillText(text, p[0], p[1]);
-    ctx.globalAlpha = 1;
-  }
-  ctx.textAlign = "left";
-  ctx.textBaseline = "alphabetic";
+  drawCompass({ ctx, P, c }, cam, face, layers.compass, tx, taken);
 
   const drawLabel = (l: PlacedLabel | undefined, col: string): void => {
     if (!l) return;
@@ -212,7 +209,8 @@ export function drawSky(
     ctx.globalAlpha = 1;
     eachSegment(pts, (a, b) => {
       if (a[2] < 0 || b[2] < 0) return;
-      ctx.globalAlpha = depth(a) > 0 ? 0.45 : 1;
+      // Far side faded – in the face view the side behind you instead.
+      ctx.globalAlpha = depth(a) > 0 ? 0.45 + 0.55 * face : 1 - 0.8 * face;
       line(P(a), P(b));
     });
     ctx.globalAlpha = 1;
@@ -229,6 +227,8 @@ export function drawSky(
       return P([Math.sin(az) * rr, Math.cos(az) * rr, 0]);
     }),
   );
+  // Seen edge on (face view, task 0032) the disc is a line: also try just below it.
+  if (face > 0) spots.push(...spots.map(([x, y]): Pt => [x, y + HORIZON_LABEL_BELOW_PX]));
   drawLabel(placeHorizonLabel(ctx, tx.t("skyHorizon"), spots, w, obstacles()), c.dim);
 
   // Path names (task 0023); the equinox path lies on the celestial equator.
@@ -245,6 +245,18 @@ export function drawSky(
   const marks = { ctx, P, phi, c };
   angleArc(marks, 0, scene.eq, c.cyan);
   if (scene.showSel) angleArc(marks, d, scene.sel, c.rose);
+
+  if (sp && faced.g.state === "ok" && faceAlpha > 0) {
+    drawFaceMarks(
+      { ctx, P, cam, c, tx, w },
+      sp,
+      faced.g.gammaDeg,
+      scene.showSel ? c.rose : c.cyan,
+      faceAlpha,
+      obstacles(),
+      taken,
+    );
+  }
   sunDot(marks, 0, st.hourAngleDeg, c.cyan);
   sunDot(marks, d, st.hourAngleDeg, c.rose);
 

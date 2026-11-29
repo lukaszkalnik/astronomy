@@ -18,6 +18,15 @@ export interface SunsetState {
   zoom: number;
   /** Zoom the figure is flying to, or null when it is not flying. */
   zoomTarget: number | null;
+  /**
+   * "Look at the sunset point" (task 0032): 0 = the user's camera, 1 = facing
+   * the selected day's setting point; in between while turning.
+   */
+  face: number;
+  /** Value `face` is turning to, or null when it is not turning. */
+  faceTarget: number | null;
+  /** True while the user drags the sphere (the on-screen angle is shown). */
+  dragging: boolean;
 }
 
 /** Camera elevation limits for dragging the sphere, degrees. */
@@ -35,5 +44,8 @@ export function createState(reducedMotion: boolean): SunsetState {
     raceMin: 0,
     zoom: 1,
     zoomTarget: null,
+    face: 0,
+    faceTarget: null,
+    dragging: false,
   };
 }

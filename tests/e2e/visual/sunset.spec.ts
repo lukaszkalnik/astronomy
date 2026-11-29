@@ -37,6 +37,13 @@ test.describe("@visual sunset", () => {
     await expect(page.locator("#sky")).toHaveScreenshot("sky-earth.png");
   });
 
+  test("sky: facing the sunset point (task 0032)", async ({ page }) => {
+    await open(page);
+    await page.getByRole("button", { name: "Blick zum Untergangspunkt" }).click();
+    await page.clock.runFor(100);
+    await expect(page.locator("#sky")).toHaveScreenshot("sky-face.png");
+  });
+
   const SEASONS = [
     ["Frühlingspunkt", "spring"],
     ["Sommersonnenwende", "summer"],

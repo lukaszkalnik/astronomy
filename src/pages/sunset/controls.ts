@@ -3,6 +3,7 @@
 import type { Elements } from "./elements";
 import type { Text } from "./i18n";
 import { eclLonFromOrbitPoint } from "./orbitGeometry";
+import { facedPath, skyCameraDeg } from "./faceGeometry";
 import { DRAG_AZ_PER_PX, DRAG_EL_PER_PX, drawSky } from "./render/sky";
 import { sceneOf } from "./scene";
 import { CAM_EL_MAX_DEG, CAM_EL_MIN_DEG, type SunsetState } from "./state";
@@ -14,6 +15,43 @@ export const ZOOM_SLIDER_MAX = 100;
 /** Move the zoom slider to the state's zoom. */
 export function showZoom(el: Elements, st: SunsetState): void {
   el.zoom.value = String(Math.round(st.zoom * ZOOM_SLIDER_MAX));
+}
+
+/** Is the face view on (turned there or turning there)? */
+function faceOn(st: SunsetState): boolean {
+  return st.faceTarget === null ? st.face > 0 : st.faceTarget > 0;
+}
+
+/** Press state of the "look at the sunset point" toggle (task 0032). */
+export function showFace(el: Elements, st: SunsetState): void {
+  const on = String(faceOn(st) && !el.faceSet.disabled);
+  if (el.faceSet.getAttribute("aria-pressed") !== on) el.faceSet.setAttribute("aria-pressed", on);
+}
+
+/**
+ * Without a sunset there is no point to face: the toggle is disabled (the
+ * warning under the readout gives the reason) and the sky shows the user's
+ * camera. The choice is kept, so sliding the latitude through polar day and
+ * back returns to the face view.
+ */
+export function syncFaceAvailability(el: Elements, st: SunsetState): void {
+  el.faceSet.disabled = facedPath(sceneOf(st)).g.state !== "ok";
+  showFace(el, st);
+}
+
+/** Leave the face view where it is: its current camera becomes the user's camera. */
+function bakeFace(st: SunsetState): void {
+  if (st.face <= 0) return;
+  const scene = sceneOf(st);
+  const now = skyCameraDeg(st, scene);
+  const user = skyCameraDeg({ ...st, face: 0 }, scene);
+  st.camAzDeg += now.azDeg - user.azDeg;
+  st.camElDeg = Math.max(
+    CAM_EL_MIN_DEG,
+    Math.min(CAM_EL_MAX_DEG, st.camElDeg + now.elDeg - user.elDeg),
+  );
+  st.face = 0;
+  st.faceTarget = null;
 }
 
 function showPlaying(play: HTMLButtonElement, playing: boolean, tx: Text): void {
@@ -78,11 +116,29 @@ export function wireControls(
   el.zoomEarth.addEventListener("click", () => flyTo(0));
   el.zoomSky.addEventListener("click", () => flyTo(1));
 
+  // Look straight at the setting point and back (task 0032)
+  el.faceSet.addEventListener("click", () => {
+    const target = faceOn(st) ? 0 : 1;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      st.face = target;
+      st.faceTarget = null;
+      redrawSky();
+    } else {
+      st.faceTarget = target; // the animation loop turns the camera
+    }
+    showFace(el, st);
+  });
+
   // Rotate the celestial sphere
   let drag: { x: number; y: number; azDeg: number; elDeg: number } | null = null;
   el.sky.addEventListener("pointerdown", (e) => {
+    // Dragging leaves the face view from where it is now (task 0032).
+    bakeFace(st);
+    showFace(el, st);
+    st.dragging = true;
     drag = { x: e.clientX, y: e.clientY, azDeg: st.camAzDeg, elDeg: st.camElDeg };
     el.sky.setPointerCapture(e.pointerId);
+    redrawSky();
   });
   el.sky.addEventListener("pointermove", (e) => {
     if (!drag) return;
@@ -95,6 +151,8 @@ export function wireControls(
   });
   const endSkyDrag = (): void => {
     drag = null;
+    st.dragging = false;
+    redrawSky();
   };
   el.sky.addEventListener("pointerup", endSkyDrag);
   el.sky.addEventListener("pointercancel", endSkyDrag);

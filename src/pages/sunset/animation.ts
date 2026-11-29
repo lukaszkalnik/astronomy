@@ -4,7 +4,7 @@
  * a long gap counts as at most one 50 ms step.
  */
 
-import { showZoom } from "./controls";
+import { showFace, showZoom } from "./controls";
 import type { Elements } from "./elements";
 import type { Text } from "./i18n";
 import { drawHorizon } from "./render/horizon";
@@ -36,6 +36,11 @@ export function startAnimation(el: Elements, st: SunsetState, c: Theme, tx: Text
       showZoom(el, st);
       skyChanged = true;
     }
+    if (st.faceTarget !== null) {
+      st.face = flyStep(st.face, st.faceTarget, dt);
+      if (st.face === st.faceTarget) st.faceTarget = null;
+      skyChanged = true;
+    }
     if (st.playing) {
       st.hourAngleDeg = (st.hourAngleDeg + dt * HOUR_ANGLE_DEG_PER_S) % 360;
       st.raceMin += dt * RACE_MIN_PER_S;
@@ -43,6 +48,7 @@ export function startAnimation(el: Elements, st: SunsetState, c: Theme, tx: Text
       skyChanged = true;
     }
     if (skyChanged) drawSky(el.sky, st, scene, c, tx);
+    showFace(el, st);
     const maxMin = drawHorizon(el.horizon, st.raceMin, scene, c, tx);
     el.clock.textContent = tx.t("minutes", {
       value: tx.fmt.decimal(Math.min(st.raceMin, maxMin), 2),

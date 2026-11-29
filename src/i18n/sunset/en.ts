@@ -107,4 +107,11 @@ export default {
   earthScaleNote: "CELESTIAL SPHERE NOT TO SCALE",
   zoomCaption:
     "Zoomed out (“Earth in space”): the small sphere sits on the Earth where you stand (mark “YOU”, at latitude φ). Your horizon is the plane that touches the Earth at that point. The celestial axis is parallel to the Earth’s axis, and the celestial equator parallel to the plane of the Earth’s equator – that is why the celestial axis stands exactly φ above your horizon. Light and shadow are those of the selected day. The picture turns with the Earth, so here the sunlight moves round the Earth: as soon as your place reaches the night side, the Sun sets for you. The celestial sphere is drawn far too small – in reality it is infinitely far away and the same for every place on Earth.",
+  // Look at the sunset point (task 0032)
+  faceSet: "Face the sunset point",
+  skyTangentPlane: "TANGENT PLANE",
+  skyOnScreen: "ON SCREEN {angle}°",
+  skyOnScreenTrue: "ON SCREEN {angle}° = γ",
+  faceCaption:
+    "Why does the angle at the sunset point look different on the sphere than in the close-up? The crossing angle γ lies in the <strong>tangent plane</strong>: the plane that touches the celestial sphere at the sunset point. When you drag the sphere or press “Face the sunset point”, it appears as a pale square. Seen at a slant, the square turns into a skewed four-sided shape, and every angle in it looks distorted – larger or smaller than γ (the “ON SCREEN” value next to the arc). The button turns the view until you look from the centre of the sphere straight at the sunset point, just as you do when you stand and watch the Sun go down. Then the square is a square again, and the angle on screen is exactly γ. The race below shows this same view, which is why its paths cross the horizon at the true angle γ. (There the pink sun is mirrored to run to the left, to keep the two apart.)",
 } satisfies SunsetCatalog;

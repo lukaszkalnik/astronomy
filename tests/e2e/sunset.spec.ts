@@ -133,8 +133,94 @@ test("zoom: slider and buttons fly between the Earth and the sky (task 0031)", a
   expectNoProblems(problems);
 });
 
+/** Angle between path and horizon as drawn on the sky canvas (task 0032), degrees. */
+async function screenAngle(page: Page): Promise<number> {
+  return Number(await page.locator("#sky").getAttribute("data-screen-angle-deg"));
+}
+
+/** True crossing angle γ from the readout ("32,1°"). */
+async function gamma(page: Page): Promise<number> {
+  const text = (await page.locator("#gam").textContent()) ?? "";
+  return Number(text.replace("°", "").replace(",", "."));
+}
+
+test("face the sunset point: the camera turns until the angle on screen is γ (task 0032)", async ({
+  page,
+}) => {
+  const problems = trackProblems(page);
+  await pauseClock(page);
+  await page.goto("de/sunset.html");
+  await page.locator("#play").click(); // stop the suns, so only the camera changes the sky
+  await page.clock.runFor(100);
+  const face = page.getByRole("button", { name: "Blick zum Untergangspunkt" });
+  await expect(face).toHaveAttribute("aria-pressed", "false");
+  const sky = await canvasData(page, "#sky");
+  const g = await gamma(page);
+  expect(Math.abs((await screenAngle(page)) - g)).toBeGreaterThan(5); // seen at a slant
+
+  await face.click();
+  await expect(face).toHaveAttribute("aria-pressed", "true");
+  await page.clock.runFor(150);
+  expect(await canvasData(page, "#sky")).not.toBe(sky); // turning
+  await page.clock.runFor(4000);
+  expect(Math.abs((await screenAngle(page)) - g)).toBeLessThanOrEqual(0.5);
+
+  // Other seasons and latitudes: the view follows the setting point.
+  for (const [lat, season] of [
+    ["0", "Wintersonnenwende"],
+    ["69.5", "Frühlingspunkt"],
+  ] as const) {
+    await page.locator("#lat").fill(lat);
+    await page.getByRole("button", { name: season }).click();
+    await page.clock.runFor(100);
+    expect(Math.abs((await screenAngle(page)) - (await gamma(page)))).toBeLessThanOrEqual(0.5);
+  }
+
+  // Second press returns to the free camera.
+  await page.locator("#lat").fill("51");
+  await page.getByRole("button", { name: "Sommersonnenwende" }).click();
+  await face.click();
+  await expect(face).toHaveAttribute("aria-pressed", "false");
+  await page.clock.runFor(4000);
+  expect(await canvasData(page, "#sky")).toBe(sky);
+  expectNoProblems(problems);
+});
+
+test("face the sunset point: disabled without a sunset, keyboard operable (task 0032)", async ({
+  page,
+}) => {
+  await pauseClock(page);
+  await page.goto("de/sunset.html");
+  const face = page.locator("#faceSet");
+  await expect(face).toHaveAttribute("aria-describedby", "warn");
+  await face.focus();
+  await page.keyboard.press("Enter");
+  await expect(face).toHaveAttribute("aria-pressed", "true");
+  await page.clock.runFor(4000);
+
+  // Midnight sun: nothing to face – disabled, the warning gives the reason.
+  await page.locator("#lat").fill("70");
+  await expect(face).toBeDisabled();
+  await expect(face).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("#warn")).toContainText("Mitternachtssonne");
+
+  // Back below the polar circle the face view returns.
+  await page.locator("#lat").fill("51");
+  await expect(face).toBeEnabled();
+  await expect(face).toHaveAttribute("aria-pressed", "true");
+  expect(Math.abs((await screenAngle(page)) - (await gamma(page)))).toBeLessThanOrEqual(0.5);
+});
+
 test.describe("with prefers-reduced-motion", () => {
   test.use({ reducedMotion: "reduce" });
+
+  test("face the sunset point jumps without animation (task 0032)", async ({ page }) => {
+    await pauseClock(page);
+    await page.goto("de/sunset.html");
+    await page.clock.runFor(100);
+    await page.getByRole("button", { name: "Blick zum Untergangspunkt" }).click();
+    expect(Math.abs((await screenAngle(page)) - (await gamma(page)))).toBeLessThanOrEqual(0.5);
+  });
 
   test("zoom buttons jump without animation", async ({ page }) => {
     await pauseClock(page);
