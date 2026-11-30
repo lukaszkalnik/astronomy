@@ -48,9 +48,24 @@ export function sceneLayout(tMs: number, sc: SceneScale): SceneLayout {
   };
 }
 
+/** Orbit samples start at whole periods after this moment (J2000.0, 2000-01-01 12:00 UTC). */
+const ORBIT_EPOCH_MS = Date.UTC(2000, 0, 1, 12);
+
 /**
- * `count` points of `position` at `tMs + k · periodMs / count` (k = 0 … count − 1):
- * one closed orbit that passes exactly through the position at `tMs`.
+ * Start of the sampled orbit that holds `tMs`: the last whole period after
+ * the epoch (task 0039). Anchored like this, the samples – and the dashes of
+ * the Moon's orbit, which count from the first sample – stay put while time
+ * runs, instead of turning with the body.
+ */
+export function orbitStartMs(tMs: number, periodMs: number): number {
+  return ORBIT_EPOCH_MS + Math.floor((tMs - ORBIT_EPOCH_MS) / periodMs) * periodMs;
+}
+
+/**
+ * `count` points of `position` at `start + k · periodMs / count` (k = 0 … count − 1)
+ * with `start = orbitStartMs(tMs, periodMs)`: one closed orbit that holds the
+ * body at `tMs` (between two samples). Point k marks the same place on the
+ * orbit for every `tMs` of that period.
  */
 function sampleOrbit(
   tMs: number,
@@ -58,20 +73,24 @@ function sampleOrbit(
   count: number,
   position: (t: number) => Vec3,
 ): Vec3[] {
-  return Array.from({ length: count }, (_, k) => position(tMs + (k * periodMs) / count));
+  const start = orbitStartMs(tMs, periodMs);
+  return Array.from({ length: count }, (_, k) => position(start + (k * periodMs) / count));
 }
 
-/** The Earth's orbit around the Sun: one sidereal year of positions from `tMs` on, AU. */
+export const EARTH_ORBIT_PERIOD_MS = SIDEREAL_YEAR_DAYS * MS_PER_DAY;
+export const MOON_ORBIT_PERIOD_MS = SIDEREAL_MONTH_DAYS * MS_PER_DAY;
+
+/** The Earth's orbit around the Sun: one sidereal year of positions (see `sampleOrbit`), AU. */
 export function earthOrbitAu(tMs: number, count: number): Vec3[] {
-  return sampleOrbit(tMs, SIDEREAL_YEAR_DAYS * MS_PER_DAY, count, earthHeliocentricAu);
+  return sampleOrbit(tMs, EARTH_ORBIT_PERIOD_MS, count, earthHeliocentricAu);
 }
 
 /**
  * The Moon's orbit around the Earth (relative to the Earth's centre, with the
- * scale blend's distance factor): one sidereal month from `tMs` on, AU.
+ * scale blend's distance factor): one sidereal month of positions (see `sampleOrbit`), AU.
  */
 export function moonOrbitAu(tMs: number, count: number, sc: SceneScale): Vec3[] {
-  return sampleOrbit(tMs, SIDEREAL_MONTH_DAYS * MS_PER_DAY, count, (t) =>
+  return sampleOrbit(tMs, MOON_ORBIT_PERIOD_MS, count, (t) =>
     scale(moonGeocentricAu(t), sc.factors.moonDistance),
   );
 }

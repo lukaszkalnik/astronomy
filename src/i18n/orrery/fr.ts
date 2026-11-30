@@ -70,12 +70,15 @@ export default {
   phaseWaningGibbous: "Gibbeuse décroissante",
   phaseLastQuarter: "Dernier quartier",
   phaseWaningCrescent: "Dernier croissant",
+  phaseShortWaxing: "croissante",
+  phaseShortWaning: "décroissante",
+  phaseIconAria: "{phase}, éclairée à {percent}",
 
   // Surface view (task 0029)
   viewSurface: "Se tenir sur la Terre",
   enlargeSky: "Agrandir le Soleil et la Lune",
   viewHintSurface:
-    "Sur la Terre : faites glisser pour regarder autour de vous, zoomez pour voir plus ou moins de ciel ; en dézoomant encore, vous remontez dans l’espace.",
+    "Sur la Terre : faites glisser pour regarder autour de vous, zoomez pour voir plus ou moins de ciel. Continuez à dézoomer franchement pour décoller et remonter dans l’espace ; un petit dézoom vous laisse au sol.",
   viewAriaDescent: "en descente vers le lieu d’observation : {place}.",
   viewAriaSurface:
     "vu depuis le sol à {place}, regard vers {direction}, {sky} : Soleil {sun} ; Lune {moon}.",

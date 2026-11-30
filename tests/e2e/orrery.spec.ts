@@ -383,14 +383,18 @@ test.describe("surface view (task 0029)", () => {
     expect(landed).toMatchObject({ desc: "1", place: "cologne" });
     expect(Number(landed["fov"])).toBeLessThan(70);
 
-    // The same way back: into orbit, at the closest distance again.
-    for (let i = 0; i < 4; i++) {
+    // Back out: the first step widens the view and only pulls against the ground (task 0039) …
+    await page.mouse.wheel(0, 400);
+    await page.clock.runFor(100);
+    await expect(scene).toHaveAttribute("aria-label", /vom Boden in Köln gesehen/);
+    // … more zoom lifts off and runs the same path back into orbit.
+    for (let i = 0; i < 5; i++) {
       await page.mouse.wheel(0, 400);
       await page.clock.runFor(100);
     }
     await expect(scene).toHaveAttribute("aria-label", /die Erde mit geneigter Achse aus der Nähe/);
     expect((await surfaceParams(page))["desc"]).toBeNull();
-    expect((await cameraParams(page)).dist).toBeCloseTo(0.00013, 6);
+    expect((await cameraParams(page)).dist).toBeGreaterThan(0.00013);
     expectNoProblems(problems);
   });
 

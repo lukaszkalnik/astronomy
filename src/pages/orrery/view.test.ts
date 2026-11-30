@@ -3,7 +3,9 @@ import { MAX_DISTANCE_AU, MIN_DISTANCE_AU, SYSTEM_VIEW } from "./camera";
 import {
   clampView,
   DEFAULT_LOOK,
+  DESCENT_FLIGHT_WEIGHT,
   DESCENT_ZOOM_E,
+  flightDepth,
   interpolateView,
   lookAfterDrag,
   MAX_ZOOM_DEPTH,
@@ -11,11 +13,13 @@ import {
   surfaceView,
   SURFACE_FOV_MAX_DEG,
   SURFACE_FOV_MIN_DEG,
+  TAKE_OFF_PULL_E,
   viewAfterKey,
   viewAtDepth,
   viewsClose,
   zoomDepth,
   zoomView,
+  zoomWithDetent,
   type SurfaceLook,
   type ViewState,
 } from "./view";
@@ -161,5 +165,73 @@ describe("viewsClose", () => {
     expect(viewsClose(near, other)).toBe(true);
     const s = surfaceView(near.orbit, LANDING);
     expect(viewsClose(s, { ...s, look: { ...s.look, lookAzDeg: 99 } })).toBe(false);
+  });
+});
+
+describe("take-off detent (task 0039)", () => {
+  const ground = surfaceView(near.orbit, LANDING);
+  const notch = 1 / 0.95 ** 3; // one wheel notch out
+
+  it("a few notches out only pull against the ground", () => {
+    let r = { view: ground, pull: 0 };
+    for (let i = 0; i < 4; i++) r = zoomWithDetent(r.view, notch, LANDING, r.pull);
+    expect(r.view.descent).toBe(1);
+    expect(r.view.look.fovDeg).toBe(SURFACE_FOV_MAX_DEG);
+    expect(r.pull).toBeCloseTo(4 * Math.log(notch), 9);
+  });
+
+  it("zoom beyond the pull lifts the camera by the excess only", () => {
+    const r = zoomWithDetent(ground, Math.exp(TAKE_OFF_PULL_E + 0.2), LANDING, 0);
+    expect(r.pull).toBe(0);
+    expect(r.view.descent).toBeCloseTo(1 - 0.2 / DESCENT_ZOOM_E, 9);
+  });
+
+  it("zooming in first releases the pull", () => {
+    const pulled = zoomWithDetent(ground, Math.exp(0.5), LANDING, 0);
+    const back = zoomWithDetent(pulled.view, Math.exp(-0.3), LANDING, pulled.pull);
+    expect(back.pull).toBeCloseTo(0.2, 9);
+    const deeper = zoomWithDetent(back.view, Math.exp(-0.5), LANDING, back.pull);
+    expect(deeper.pull).toBe(0);
+    expect(deeper.view.look.fovDeg).toBeCloseTo(SURFACE_FOV_MAX_DEG * Math.exp(-0.3), 6);
+  });
+
+  it("a narrow view zooms out to the widest view, then pulls", () => {
+    const narrow = surfaceView(near.orbit, { ...LANDING, fovDeg: SURFACE_FOV_MAX_DEG / Math.E });
+    const r = zoomWithDetent(narrow, Math.exp(1.3), LANDING, 0);
+    expect(r.view.look.fovDeg).toBeCloseTo(SURFACE_FOV_MAX_DEG, 9);
+    expect(r.pull).toBeCloseTo(0.3, 9);
+  });
+
+  it("works as plain zoom away from the ground", () => {
+    const r = zoomWithDetent(near, 0.5, LANDING, 0.3);
+    expect(r).toEqual({ view: zoomView(near, 0.5, LANDING), pull: 0 });
+  });
+});
+
+describe("flight depth (task 0039)", () => {
+  it("stretches the descent and is continuous and increasing", () => {
+    const orbitEnd = zoomDepth(near);
+    expect(flightDepth(orbitEnd)).toBeCloseTo(orbitEnd, 9);
+    expect(flightDepth(orbitEnd + DESCENT_ZOOM_E) - flightDepth(orbitEnd)).toBeCloseTo(
+      DESCENT_ZOOM_E * DESCENT_FLIGHT_WEIGHT,
+      9,
+    );
+    let last = -1;
+    for (let d = 0; d <= MAX_ZOOM_DEPTH; d += 0.05) {
+      expect(flightDepth(d)).toBeGreaterThan(last);
+      last = flightDepth(d);
+    }
+  });
+
+  it("a flight to the ground spends a good part of its time in the descent", () => {
+    const from = orbitView({ distance: 0.3, azimuthDeg: 30, elevationDeg: 10 });
+    const to = surfaceView(near.orbit, LANDING);
+    const steps = 100;
+    let descending = 0;
+    for (let i = 0; i <= steps; i++) {
+      const v = interpolateView(from, to, i / steps);
+      if (v.descent > 0 && v.descent < 1) descending++;
+    }
+    expect(descending / steps).toBeGreaterThan(0.4);
   });
 });

@@ -14,6 +14,9 @@ import {
   parseSpeed,
   SPEED_KEYS,
   SPEEDS,
+  speedForView,
+  SURFACE_MAX_SPEED,
+  type OrreryState,
 } from "./state";
 
 const T0 = Date.UTC(2026, 5, 21, 12);
@@ -108,5 +111,40 @@ describe("createState view, place and sky size", () => {
     const st = createState(T0, false, { location: { latDeg: -33, lonDeg: 18 }, enlargeSky: true });
     expect(st.location).toEqual({ latDeg: -33, lonDeg: 18 });
     expect(st.enlargeSky).toBe(true);
+  });
+});
+
+describe("speedForView (task 0039)", () => {
+  const T = Date.UTC(2026, 5, 21, 12);
+  const orbit = createState(T, false);
+  const down = (st: OrreryState, descent: number): OrreryState => ({
+    ...st,
+    view: { ...st.view, descent },
+  });
+
+  it("slows time to one hour per second on the way down and restores it back in orbit", () => {
+    const fast = { ...orbit, speed: "month" as const };
+    const landed = speedForView(down(fast, 0.1), 0, null);
+    expect(landed.st.speed).toBe(SURFACE_MAX_SPEED);
+    expect(landed.remembered).toBe("month");
+    const onGround = speedForView(down(landed.st, 1), 0.1, landed.remembered);
+    expect(onGround.st.speed).toBe("hour");
+    const back = speedForView(down(onGround.st, 0), 1, onGround.remembered);
+    expect(back.st.speed).toBe("month");
+    expect(back.remembered).toBeNull();
+  });
+
+  it("leaves slow speeds alone", () => {
+    const slow = { ...orbit, speed: "realTime" as const };
+    const r = speedForView(down(slow, 1), 0, null);
+    expect(r.st.speed).toBe("realTime");
+    expect(r.remembered).toBeNull();
+  });
+
+  it("keeps a speed the visitor chose on the ground", () => {
+    const landed = speedForView(down({ ...orbit, speed: "week" }, 1), 0, null);
+    const chosen = speedForView({ ...landed.st, speed: "day" }, 1, landed.remembered);
+    expect(chosen.remembered).toBeNull();
+    expect(speedForView(down(chosen.st, 0), 1, chosen.remembered).st.speed).toBe("day");
   });
 });

@@ -14,9 +14,16 @@ import type { Text } from "./i18n";
 import { startLoop } from "./loop";
 import { createSceneRenderer } from "./render/renderer";
 import { readSceneTheme } from "./render/theme";
-import { advance, createState, MAX_FRAME_MS, type OrreryState } from "./state";
+import {
+  advance,
+  createState,
+  MAX_FRAME_MS,
+  speedForView,
+  type OrreryState,
+  type SpeedBeforeLanding,
+} from "./state";
 import { orrerySearch, parseOrreryUrl, viewFromUrl } from "./url";
-import { interpolateView, orbitView, zoomDepth, type ViewState } from "./view";
+import { flightDepth, interpolateView, orbitView, zoomDepth, type ViewState } from "./view";
 
 const tx: Text = await initPageI18n("orrery", orreryLoaders);
 const canvas = byId("scene", HTMLCanvasElement);
@@ -87,6 +94,10 @@ const labels = createFigureLabels(
   tx,
 );
 
+/** Descent of the last drawn view, and the speed a landing slowed down (task 0039). */
+let descentBefore = 0;
+let speedBeforeLanding: SpeedBeforeLanding = null;
+
 /** Draw the state; a drag or zoom of the visitor comes back as a new view. */
 function draw(): void {
   if (!renderer) return;
@@ -95,6 +106,9 @@ function draw(): void {
     st = { ...st, view: drawn.view };
     cameraChosen();
   }
+  // On the way down time runs at most one hour per second; back in orbit as before.
+  ({ st, remembered: speedBeforeLanding } = speedForView(st, descentBefore, speedBeforeLanding));
+  descentBefore = st.view.descent;
   // Texts first: the labels keep clear of the scale badge as it now reads.
   controls?.show(st);
   labels.update(drawn, st);
@@ -111,7 +125,11 @@ const loop = renderer
           flight.elapsedMs += Math.min(dtMs, MAX_FRAME_MS);
           const u = flight.elapsedMs / flight.durationMs;
           st = { ...st, view: interpolateView(flight.from, flight.to, u) };
-          if (u >= 1) flight = null;
+          if (u >= 1) {
+            flight = null;
+            // The link shows where the flight ended, not where it started.
+            urlSync.schedule();
+          }
         }
         draw();
         // Time stopped at the end of the model's range: the link keeps that moment.
@@ -125,11 +143,13 @@ const loop = renderer
 
 /**
  * Preset flights take `PRESET_ANIMATION_MS` for an ordinary move and up to
- * twice that for the long way from the whole system down to the surface.
+ * `MAX_FLIGHT_FACTOR` times that for the long way down to the surface, whose
+ * descent counts extra (view.ts `flightDepth`, task 0039).
  */
+const MAX_FLIGHT_FACTOR = 4;
 function flightMs(from: ViewState, to: ViewState): number {
-  const span = Math.abs(zoomDepth(to) - zoomDepth(from));
-  return PRESET_ANIMATION_MS * Math.min(2, Math.max(1, span / 6));
+  const span = Math.abs(flightDepth(zoomDepth(to)) - flightDepth(zoomDepth(from)));
+  return PRESET_ANIMATION_MS * Math.min(MAX_FLIGHT_FACTOR, Math.max(1, span / 6));
 }
 
 const controls = renderer
@@ -137,7 +157,8 @@ const controls = renderer
       tx,
       getState: () => st,
       now: () => Date.now(),
-      update(next, linked) {
+      update(next, linked, speedChosen) {
+        if (speedChosen) speedBeforeLanding = null;
         const paused = st.playing && !next.playing;
         const enlargeToggled = next.enlargeSky !== st.enlargeSky;
         st = next;
@@ -152,6 +173,12 @@ const controls = renderer
         loop?.wake();
       },
       moveCamera(to, animate) {
+        // A flight down to the ground slows time from the start, not only once it descends.
+        if (to.descent > 0 && st.view.descent === 0) {
+          const slowed = speedForView({ ...st, view: to }, 0, speedBeforeLanding);
+          st = { ...slowed.st, view: st.view };
+          speedBeforeLanding = slowed.remembered;
+        }
         flight =
           animate && !reducedMotion
             ? { from: st.view, to, elapsedMs: 0, durationMs: flightMs(st.view, to) }

@@ -1,6 +1,6 @@
-/** Moon phase icon: dark disc plus the lit part as an SVG path. */
+/** Moon phase icon: dark disc plus the lit part as an SVG path (moon path page, orrery readout – task 0039). */
 
-import { svgEl } from "../../../i18n/dom";
+import { svgEl } from "../../i18n/dom";
 
 /**
  * SVG path of the lit part of the Moon disc. `k` is the illuminated fraction.

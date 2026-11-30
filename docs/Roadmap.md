@@ -122,7 +122,9 @@ storage change goes into it.
 | E6 | 0030 | [Explanations, labels, accessibility, performance](tasks/0030-orrery-content-and-polish.md) | 0029 | ✅ |
 | E7 | 0036 | [Follow-ups: landing, sky, camera near the Sun, label spots](tasks/0036-orrery-follow-ups.md) | 0030 | ✅ |
 | E8 | 0037 | [Planets in the sky, check on a real phone](tasks/0037-orrery-planets-and-phone-check.md) | 0036 | ✅ |
-| E9 | 0038 | [Check on a real phone (owner)](tasks/0038-orrery-real-phone-check.md) | 0037 | ⬜ |
+| E9 | 0039 | [Motion glitches: readout, labels, dashes, landing, take-off](tasks/0039-orrery-motion-glitches.md) | 0037 | ✅ |
+| E10 | 0040 | [Wider view on the ground, Moon phase visible, level horizon](tasks/0040-orrery-surface-view-field-and-moon.md) | 0039 | ⬜ |
+| E11 | 0038 | [Check on a real phone (owner)](tasks/0038-orrery-real-phone-check.md) | 0037 | ⬜ |
 
 Why this order:
 - **0025 first:** the rendering library (three.js – the site's first runtime
@@ -138,8 +140,10 @@ Why this order:
   site's next big explainer; the Phase 2 tasks improve existing pages and
   carry over to the orrery afterwards (see the requirements in 0011 / 0012).
 - **0036** collected the epic's rough edges (done). **0037** added the
-  planets (done). **0038** (real-phone check) needs the owner's phone and
-  can run any time.
+  planets (done). **0039** fixed what the owner saw moving (done).
+  **0040** next: the surface view's field of view, Moon and horizon (owner
+  reports, 2026-11-30). **0038** (real-phone check) needs the owner's phone
+  and can run any time.
 
 ## Phase 2 – Better astronomy
 
@@ -150,6 +154,7 @@ After the Phase 4 epic (owner decision, 2026-11-29).
 | 17 | 0011 | [Atmospheric refraction and rise/set times](tasks/0011-refraction-and-rise-set.md) | 0004 | ⬜ |
 | 18 | 0012 | [Free location choice (geolocation + map/coordinates input)](tasks/0012-free-location.md) | 0010 | ⬜ |
 | 19 | 0015 | [Language menu](tasks/0015-language-menu.md) | 0014, 0008 | ⬜ |
+| 19a | 0041 | [Southern hemisphere: moon path page and a check of every page](tasks/0041-southern-hemisphere.md) | – | ⬜ |
 | — | — | Accuracy page: document model, sources, error vs. JPL Horizons | 0011 | idea |
 | — | — | Twilight phases (civil / nautical / astronomical) on the sunset page | 0011 | idea |
 

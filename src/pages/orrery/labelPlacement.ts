@@ -26,6 +26,12 @@ export interface LabelRequest<K extends string = string> {
   key: K;
   /** Candidate boxes, best first. */
   candidates: readonly Rect[];
+  /**
+   * Names of the candidates (same order), stable from frame to frame – e.g.
+   * "right of the Earth" – so the spot a label had can be kept (task 0039).
+   * Default: the candidate's index.
+   */
+  ids?: readonly string[];
   /** A body this label marks a feature of (terminator, observer): its disc is no obstacle for it. */
   onBody?: string;
   /**
@@ -37,6 +43,13 @@ export interface LabelRequest<K extends string = string> {
 
 /** Room for a label: other boxes and the figure's edge (`labelCost` adds a word space). */
 const BLOCKED_COST = 1000;
+/**
+ * A label keeps the spot it had while that spot stays free of other boxes
+ * and costs at most this much more than the best one (a few line points,
+ * `labelCost` counts 10 per point): moving things then do not make labels
+ * jump from side to side every frame (task 0039).
+ */
+export const KEEP_SPOT_COST = 40;
 
 /**
  * Boxes of `size` around a point: right, left, above, below, then the four
@@ -68,13 +81,17 @@ export function discRect(p: Pt, radiusPx: number): Rect {
 
 /**
  * Place `requests` in order (the first wins a contested spot). Returns the
- * chosen box per key, or null for a label that has no free spot.
+ * chosen box per key, or null for a label that has no free spot. `kept`
+ * (optional, read and updated) remembers the spot each label had in the last
+ * frame: a label stays there while the spot is still good enough (see
+ * `KEEP_SPOT_COST`).
  */
 export function placeLabels<K extends string>(
   requests: readonly LabelRequest<K>[],
   obstacles: readonly Obstacle[],
   lines: readonly Pt[],
   bounds: Rect,
+  kept?: Map<K, string>,
 ): Map<K, Rect | null> {
   const placed: Rect[] = [];
   const out = new Map<K, Rect | null>();
@@ -83,16 +100,39 @@ export function placeLabels<K extends string>(
       ...placed,
       ...obstacles.filter((o) => o.body === undefined || o.body !== req.onBody).map((o) => o.rect),
     ];
-    let best: Rect | null = null;
+    const ob = { rects, lines, bounds };
+    const idOf = (i: number): string => req.ids?.[i] ?? String(i);
+    let best = -1;
     let bestCost = BLOCKED_COST;
-    for (const c of req.candidates) {
-      const cost = labelCost(c, { rects, lines, bounds });
-      if (cost >= bestCost || (req.accept && !req.accept(c))) continue;
-      [best, bestCost] = [c, cost];
-      if (cost === 0) break;
+    req.candidates.forEach((c, i) => {
+      if (bestCost === 0) return;
+      const cost = labelCost(c, ob);
+      if (cost >= bestCost || (req.accept && !req.accept(c))) return;
+      [best, bestCost] = [i, cost];
+    });
+    const lastId = kept?.get(req.key);
+    if (lastId !== undefined && best >= 0 && idOf(best) !== lastId) {
+      const i = req.candidates.findIndex((_, k) => idOf(k) === lastId);
+      const c = req.candidates[i];
+      if (c) {
+        const cost = labelCost(c, ob);
+        if (
+          cost < BLOCKED_COST &&
+          cost <= bestCost + KEEP_SPOT_COST &&
+          (!req.accept || req.accept(c))
+        ) {
+          best = i;
+        }
+      }
     }
-    out.set(req.key, best);
-    if (best) placed.push(best);
+    const box = req.candidates[best] ?? null;
+    out.set(req.key, box);
+    if (box) {
+      placed.push(box);
+      kept?.set(req.key, idOf(best));
+    } else {
+      kept?.delete(req.key);
+    }
   }
   return out;
 }

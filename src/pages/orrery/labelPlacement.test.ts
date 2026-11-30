@@ -90,4 +90,31 @@ describe("placeLabels", () => {
     expect(placed.get("a")).toEqual(candidates[1]);
     expect(placed.get("b")).toBeNull();
   });
+
+  it("keeps the spot a label had while it stays free, so labels do not jump (task 0039)", () => {
+    const candidates = aroundPoint([100, 100], 10, SIZE);
+    const kept = new Map<string, string>();
+    // Last frame the label went left (the right side was taken).
+    const blocker = { rect: candidates[0] ?? { x: 0, y: 0, w: 0, h: 0 } };
+    placeLabels([{ key: "a", candidates }], [blocker], [], BOUNDS, kept);
+    expect(kept.get("a")).toBe("1");
+    // Now the right side is free again, but the label stays left …
+    expect(placeLabels([{ key: "a", candidates }], [], [], BOUNDS, kept).get("a")).toEqual(
+      candidates[1],
+    );
+    // … until its spot is taken.
+    const left = { rect: candidates[1] ?? { x: 0, y: 0, w: 0, h: 0 } };
+    expect(placeLabels([{ key: "a", candidates }], [left], [], BOUNDS, kept).get("a")).toEqual(
+      candidates[0],
+    );
+    expect(kept.get("a")).toBe("0");
+  });
+
+  it("names candidates by their ids when given", () => {
+    const candidates = aroundPoint([100, 100], 10, SIZE);
+    const kept = new Map([["a", "left"]]);
+    const ids = ["right", "left", "up", "down", "ur", "dr", "ul", "dl"];
+    const placed = placeLabels([{ key: "a", candidates, ids }], [], [], BOUNDS, kept);
+    expect(placed.get("a")).toEqual(candidates[1]);
+  });
 });

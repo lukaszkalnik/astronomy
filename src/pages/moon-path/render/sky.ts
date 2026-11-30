@@ -4,7 +4,7 @@ import { localDayStartMs, sunMoonPosition, type SunMoonPosition } from "../../..
 import { svgEl } from "../../../i18n/dom";
 import type { Text } from "../i18n";
 import type { MoonPathState } from "../state";
-import { moonIcon } from "./phaseIcon";
+import { moonIcon } from "../../shared/phaseIcon";
 import { gapMarker, hourMarks, LABEL_HALO } from "./skyLabels";
 import {
   first,

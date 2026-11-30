@@ -26,7 +26,9 @@ French, Polish (task 0014), each under its own path prefix `/de/ /en/ /fr/ /pl/`
   year, 18.6 years), glossary and the "not to scale" explanation (task 0030);
   seamless landing, twilight glow and bright stars, camera kept out of the
   Sun, unambiguous orbit labels (task 0036); the five naked-eye planets in
-  the night sky (task 0037).
+  the night sky (task 0037); calm motion – throttled readout with a phase
+  icon, labels that keep their spot, fixed orbit dashes, time slowed to
+  ≤ 1 h/s on the ground, a gentle landing and a take-off detent (task 0039).
   Shared design of the epic (frames, scale blend, camera) in task 0025.
 - `/index.html` sends visitors to their browser language (English fallback);
   `/404.html` shows "not found" in all languages.
@@ -119,6 +121,7 @@ src/
                             #   assets/ (Earth map + LICENSES/)
     shared/                 # used by several pages: shareLink.ts (address bar + "copy link"),
                             #   location.ts (place presets, site.location storage, place/lat/lon URL codec, place menu)
+                            #   phaseIcon.ts (Moon phase icon: moon path, orrery readout)
     language-select/        # page.html + main.ts of the root redirect
     not-found/              # page.html + style.css of 404.html
   styles/
@@ -193,6 +196,16 @@ npm audit --audit-level=high  # dependency audit (also runs in CI)
      each season, polar day) – and look at them: overlaps, cut-off or
      wrapping text, labels on lines, wrong highlighted controls, contrast.
      Also look at every regenerated visual baseline before committing.
+   - **Animations: always a video analysis** (owner rule, task 0039).
+     Anything that moves (time running at each speed, preset flights,
+     zoom / descent / take-off, labels following bodies) is checked on a
+     recording, not on stills: record with Playwright (`recordVideo` in
+     `browser.newContext`, into the scratchpad), cut it into frame sheets
+     (`ffmpeg -i v.webm -vf "fps=2,scale=500:-1,tile=4x3" f_%02d.png`, more
+     fps for fast motion) and look at them; for flicker also log label
+     positions / texts every ~100 ms. Look for jumping or flickering text
+     and labels, duplicates, parts that turn or pop, too sudden or too slow
+     moves.
    - Fix what you find, or record it as a leftover in the task's
      "Notes / log"; mention the review and its findings in the summary.
    - **Every leftover must land in an open task on the Roadmap** – a new task
@@ -435,7 +448,12 @@ visitor privacy. Background and review findings: task 0016.
   the state back each frame; limits, the Sun → Earth target hand-over,
   keyboard steps, presets and keeping the camera out of the enlarged Sun
   (`keepOutOfSun`) live in the pure `camera.ts` / `view.ts`, the
-  descent's camera pose in `pose.ts`. The surface view is its own small
+  descent's camera pose in `pose.ts`. Zooming out on the ground first pulls
+  against it (`zoomWithDetent`, `TAKE_OFF_PULL_E`); preset flights move in
+  `flightDepth` (descent stretched); entering the descent caps the speed
+  (`speedForView`, task 0039). Orbits are sampled from whole periods after
+  J2000 (`orbitStartMs`), so the dashes never turn; label spots are kept
+  between frames (`placeLabels(…, kept)`) while the scale does not jump. The surface view is its own small
   scene in the observer's local frame (`render/sky.ts`, conversion
   `localToRenderFrame()` in `frame.ts`), drawn over the space scene and
   faded in at the end of the descent, its horizon lowered to the Earth's

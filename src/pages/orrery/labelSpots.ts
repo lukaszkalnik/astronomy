@@ -55,7 +55,10 @@ export const AXIS_LABEL_FROM_PX = 14;
 export const SURFACE_DETAIL_FROM_PX = 60;
 /** The axis line (render/bodies.ts) reaches this many Earth radii beyond the centre on each side. */
 export const AXIS_LENGTH_RADII = 1.6;
-/** Fractions of an orbit ahead of the body where its line is labelled (candidates, best first). */
+/**
+ * Fractions of a sampled orbit (scene.ts: fixed places on the orbit, not
+ * moving with the body – task 0039) where its line is labelled (candidates, best first).
+ */
 const ORBIT_LABEL_AT = [0.25, 0.75, 0.5, 0.125, 0.375, 0.625, 0.875];
 
 /** Screen position (px) of a world point, or null behind the camera. */
@@ -98,9 +101,14 @@ export interface SpaceInput {
   layout: SceneLayout;
   /** The observer's zenith (world frame, unit), or null when the observer is not drawn. */
   observerUp: Vec3 | null;
-  /** Points of the Earth's and the Moon's orbit as drawn (world frame, AU), starting at the body. */
+  /** Points of the Earth's and the Moon's orbit as drawn (world frame, AU), sampled as scene.ts does. */
   earthOrbitAu: readonly Vec3[];
   moonOrbitAu: readonly Vec3[];
+  /**
+   * A short, densely sampled arc of the Earth's orbit around the Earth (world
+   * frame, AU): in close-ups the label goes on its part in view (task 0039).
+   */
+  earthOrbitNearAu?: readonly Vec3[];
   size(key: SpaceLabelKey): Size;
 }
 
@@ -148,18 +156,100 @@ export function outsideBox(p: Pt, c: Pt, gapPx: number, size: Size): Rect | null
   };
 }
 
-/** Fallback anchors when none of the usual points is on screen: up to this many points of the line in view. */
+/** Fallback anchors when none of the usual points is on screen: this many points of the line in view. */
 const ORBIT_FALLBACK_POINTS = 6;
 
+/** The part of the segment a–b inside the view (Liang–Barsky), or null. */
+function clipToView(a: Pt, b: Pt, vp: Viewport): [Pt, Pt] | null {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  let t0 = 0;
+  let t1 = 1;
+  const edges: [number, number][] = [
+    [-dx, a[0]],
+    [dx, vp.w - a[0]],
+    [-dy, a[1]],
+    [dy, vp.h - a[1]],
+  ];
+  for (const [pk, qk] of edges) {
+    if (pk === 0) {
+      if (qk < 0) return null;
+      continue;
+    }
+    const r = qk / pk;
+    if (pk < 0) t0 = Math.max(t0, r);
+    else t1 = Math.min(t1, r);
+    if (t0 > t1) return null;
+  }
+  return [
+    [a[0] + dx * t0, a[1] + dy * t0],
+    [a[0] + dx * t1, a[1] + dy * t1],
+  ];
+}
+
 /**
- * Candidate boxes for an orbit's label (task 0036). Points of the orbit ahead
- * of its body (those on screen) are tried farthest from the other orbit's
- * line first, so the label cannot be read as naming that line; at each point
- * the box outside the orbit (away from its centre `centre` on screen) comes
- * first, then the boxes all round it. When none of these points is on screen
- * (close-ups: the Earth's orbit leaves the figure) a few points of the line
- * that are in view are used. `accept` turns down boxes not clearly nearer
- * their own line than the other orbit's (by a label's height).
+ * `count` points evenly along the longest stretch of the closed polyline
+ * `pts` that is in view (at fractions 1/(count+1) … count/(count+1) of its
+ * length on screen). In close-ups the Earth's orbit is a line through the
+ * figure whose few sample points race along it while time runs; points at
+ * fixed places on the line in view keep its label still (task 0039).
+ */
+export function alongVisibleLine(pts: readonly (Pt | null)[], vp: Viewport, count: number): Pt[] {
+  const n = pts.length;
+  const seg = (i: number): [Pt, Pt] | null => {
+    const a = pts[i % n];
+    const b = pts[(i + 1) % n];
+    return a && b ? clipToView(a, b, vp) : null;
+  };
+  // Stretches of consecutive visible segments; the loop may wrap past index 0.
+  const start = Array.from({ length: n }, (_, i) => i).find((i) => !seg(i)) ?? 0;
+  let best: [Pt, Pt][] = [];
+  let bestLen = 0;
+  let run: [Pt, Pt][] = [];
+  let runLen = 0;
+  for (let k = 1; k <= n; k++) {
+    const sgm = seg(start + k);
+    if (sgm) {
+      run.push(sgm);
+      runLen += Math.hypot(sgm[1][0] - sgm[0][0], sgm[1][1] - sgm[0][1]);
+    }
+    if (!sgm || k === n) {
+      if (runLen > bestLen) [best, bestLen] = [run, runLen];
+      [run, runLen] = [[], 0];
+    }
+  }
+  const out: Pt[] = [];
+  if (!(bestLen > 0)) return out;
+  let walked = 0;
+  let j = 0;
+  for (let k = 1; k <= count; k++) {
+    const at = (bestLen * k) / (count + 1);
+    for (; j < best.length; j++) {
+      const [a, b] = best[j] ?? [
+        [0, 0],
+        [0, 0],
+      ];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (walked + len >= at) {
+        const u = len > 0 ? (at - walked) / len : 0;
+        out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]);
+        break;
+      }
+      walked += len;
+    }
+  }
+  return out;
+}
+
+/**
+ * Candidate boxes for an orbit's label (task 0036). Fixed points of the orbit
+ * (those on screen) are tried farthest from the other orbit's line first, so
+ * the label cannot be read as naming that line; at each point the box
+ * outside the orbit (away from its centre `centre` on screen) comes first,
+ * then the boxes all round it. Then a few points along the part of the line
+ * in view (`near`, close-ups: the Earth's orbit leaves the figure). `accept` turns down boxes not clearly nearer
+ * their own line than the other orbit's (by a label's height). `ids` name
+ * each box by its orbit point, so a label can keep its spot (task 0039).
  */
 function orbitCandidates(
   pts: readonly (Pt | null)[],
@@ -167,35 +257,41 @@ function orbitCandidates(
   other: readonly (Pt | null)[],
   size: Size,
   vp: Viewport,
-): { candidates: Rect[]; accept: (box: Rect) => boolean } {
+  near: readonly (Pt | null)[] = pts,
+): { candidates: Rect[]; ids: string[]; accept: (box: Rect) => boolean } {
   const n = Math.max(1, pts.length);
-  let anchors: Pt[] = [];
+  const anchors: { p: Pt; id: string }[] = [];
   for (const f of ORBIT_LABEL_AT) {
-    const p = pts[Math.round(f * pts.length) % n];
-    if (p && inside(p, vp)) anchors.push(p);
+    const i = Math.round(f * pts.length) % n;
+    const p = pts[i];
+    if (p && inside(p, vp)) anchors.push({ p, id: String(i) });
   }
-  if (anchors.length === 0) {
-    const shown = pts.filter((p): p is Pt => p !== null && inside(p, vp));
-    const step = Math.max(1, Math.floor(shown.length / ORBIT_FALLBACK_POINTS));
-    anchors = shown.filter((_, i) => i % step === Math.floor(step / 2));
-  }
+  // Then points along the part of the line in view (close-ups, or when the
+  // fixed points' boxes are all taken).
+  alongVisibleLine(near, vp, ORBIT_FALLBACK_POINTS).forEach((p, k) =>
+    anchors.push({ p, id: `f${k}` }),
+  );
   // Farthest from the other orbit first (stable sort keeps the order along the orbit otherwise).
   const ranked = anchors
-    .map((p) => ({ p, rival: distanceToLinePx(p, other) }))
+    .map((a) => ({ ...a, rival: distanceToLinePx(a.p, other) }))
     .sort(
       (a, b) => Math.min(b.rival, 4 * (size.w + size.h)) - Math.min(a.rival, 4 * (size.w + size.h)),
     );
   const candidates: Rect[] = [];
+  const ids: string[] = [];
   const anchorOf = new Map<Rect, (typeof ranked)[number]>();
-  const push = (box: Rect, a: (typeof ranked)[number]): void => {
+  const push = (box: Rect, a: (typeof ranked)[number], id: string): void => {
     candidates.push(box);
+    ids.push(id);
     anchorOf.set(box, a);
   };
   for (const a of ranked) {
     const box = centre ? outsideBox(a.p, centre, LABEL_GAP_PX, size) : null;
-    if (box) push(box, a);
+    if (box) push(box, a, `${a.id}.out`);
   }
-  for (const a of ranked) for (const box of aroundPoint(a.p, LABEL_GAP_PX, size)) push(box, a);
+  for (const a of ranked) {
+    aroundPoint(a.p, LABEL_GAP_PX, size).forEach((box, k) => push(box, a, `${a.id}.${k}`));
+  }
   // A box not clearly nearer its own line (by a label's height) could read as naming the
   // other orbit – e.g. where the lines cross: better no label than a wrong one. Cheap
   // test first (this runs every frame): the box centre c is at most r = |c − anchor| from
@@ -208,7 +304,7 @@ function orbitCandidates(
     if (a.rival > 2 * r + size.h) return true;
     return distanceToLinePx(c, pts) + size.h < distanceToLinePx(c, other);
   };
-  return { candidates, accept };
+  return { candidates, ids, accept };
 }
 
 /** Labels of the space view, best first: bodies, then axis, orbits, terminator, observer. */
@@ -236,7 +332,11 @@ export function spaceLabelSpots(inp: SpaceInput): Spots<SpaceLabelKey> {
   const project = (pts: readonly Vec3[]): (Pt | null)[] => pts.map((q) => pointToPx(pose, q, vp));
   const earthOrbit = project(inp.earthOrbitAu);
   const moonOrbit = project(inp.moonOrbitAu);
-  const lines: Pt[] = [...earthOrbit, ...moonOrbit].filter((p): p is Pt => p !== null);
+  const earthNear = inp.earthOrbitNearAu ? project(inp.earthOrbitNearAu) : earthOrbit;
+  // Lines labels keep off: the dense arc near the Earth as well, where the samples are far apart.
+  const lines: Pt[] = [...earthOrbit, ...earthNear, ...moonOrbit].filter(
+    (p): p is Pt => p !== null,
+  );
 
   const toCamera = normalize(sub(pose.positionAu, layout.earthAu));
   const R = sc.earthRadiusAu;
@@ -255,7 +355,7 @@ export function spaceLabelSpots(inp: SpaceInput): Spots<SpaceLabelKey> {
   }
   requests.push({
     key: "earthOrbit",
-    ...orbitCandidates(earthOrbit, sunPx, moonOrbit, inp.size("earthOrbit"), vp),
+    ...orbitCandidates(earthOrbit, sunPx, moonOrbit, inp.size("earthOrbit"), vp, earthNear),
   });
   requests.push({
     key: "moonOrbit",

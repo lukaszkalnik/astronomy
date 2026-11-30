@@ -16,6 +16,7 @@ import {
   type MoonPhaseKey,
 } from "../../lib/astro";
 import { fillPlaces, placeFromMenu, placeMenuValue, presetAt } from "../shared/location";
+import { moonIcon } from "../shared/phaseIcon";
 import { earthViewCamera, systemViewCamera, targetBlend } from "./camera";
 import { compassKey, directionKey } from "./compass";
 import type { Text } from "./i18n";
@@ -49,6 +50,14 @@ const SKY_KEYS = { day: "skyDay", twilight: "skyTwilight", night: "skyNight" } a
  */
 const ARIA_EVERY_MS = 1000;
 
+/**
+ * While time runs, the readout (moment, Moon phase, Sun, Moon, planets) and
+ * the date and time inputs are written at most this often (ms, task 0039):
+ * numbers changing every frame cannot be read, and their changing length
+ * made the text jump. Paused, every change is written at once.
+ */
+export const READOUT_EVERY_MS = 500;
+
 /** Below this elevation (deg, either side) the figure's label says "seen edge-on". */
 const SIDE_EDGE_DEG = 10;
 
@@ -58,8 +67,10 @@ export interface ControlsDeps {
   /**
    * Apply a change made by the visitor. `linked` names what the address bar
    * should carry from now on: the chosen moment (date, time, "now") or place.
+   * `speedChosen`: the visitor chose the speed (menu, a "things to try"
+   * button) – a landing then no longer restores the speed it slowed down.
    */
-  update(next: OrreryState, linked?: "time" | "place"): void;
+  update(next: OrreryState, linked?: "time" | "place", speedChosen?: boolean): void;
   /** Move the camera (chosen by the visitor): `animate` for presets, false for single key steps. */
   moveCamera(to: ViewState, animate: boolean): void;
   /** Date.now(), passed in so the page's clock can be faked in tests. */
@@ -86,6 +97,7 @@ export function wireControls(deps: ControlsDeps): Controls {
     badge: byId("scaleBadge", HTMLParagraphElement),
     when: byId("whenTxt", HTMLElement),
     phase: byId("phaseTxt", HTMLElement),
+    phaseIcon: byId("phaseIcon", SVGSVGElement),
     sun: byId("sunTxt", HTMLElement),
     moon: byId("moonTxt", HTMLElement),
     planets: byId("planetsTxt", HTMLElement),
@@ -123,7 +135,7 @@ export function wireControls(deps: ControlsDeps): Controls {
       const st = deps.getState();
       const aspect = el.canvas.clientWidth / Math.max(1, el.canvas.clientHeight);
       const { view, speed } = tourView(key, st, aspect);
-      deps.update({ ...st, speed, playing: true });
+      deps.update({ ...st, speed, playing: true }, undefined, true);
       deps.moveCamera(view, true);
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       el.canvas.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
@@ -160,7 +172,7 @@ export function wireControls(deps: ControlsDeps): Controls {
   });
   el.speed.addEventListener("change", () => {
     const speed = parseSpeed(el.speed.value);
-    if (speed) deps.update({ ...deps.getState(), speed });
+    if (speed) deps.update({ ...deps.getState(), speed }, undefined, true);
   });
   const onDateTime = (): void => {
     const tMs = parseDateTimeInputs(el.date.value, el.time.value);
@@ -200,26 +212,44 @@ export function wireControls(deps: ControlsDeps): Controls {
     else ariaTimer ??= setTimeout(writeAria, wait);
   };
 
+  /**
+   * The Moon's phase as a picture (task 0039): the lit part of the disc as
+   * seen from the chosen place (mirrored south of the equator), with a short
+   * word – "waxing" / "waning", or the name at new and full moon. The picture's
+   * label gives the full name and how much of the disc is lit.
+   */
+  let iconShown = "";
+  const showPhase = (
+    key: MoonPhaseKey,
+    name: string,
+    lit: number,
+    waxing: boolean,
+    latDeg: number,
+  ): void => {
+    const word =
+      key === "new" || key === "full"
+        ? name
+        : tx.t(waxing ? "phaseShortWaxing" : "phaseShortWaning");
+    setText(el.phase, word);
+    const percent = Math.round(lit * 100);
+    setAttr(
+      el.phaseIcon,
+      "aria-label",
+      tx.t("phaseIconAria", { phase: name, percent: tx.fmt.percent(percent / 100) }),
+    );
+    // Redrawn only when the lit part visibly changes (whole percent, side, hemisphere).
+    const icon = `${percent}|${waxing}|${latDeg < 0}`;
+    if (icon === iconShown) return;
+    iconShown = icon;
+    el.phaseIcon.replaceChildren(moonIcon(12, 12, 11, percent / 100, waxing, latDeg));
+  };
+
+  /** When the readout was last written (performance.now(), ms). */
+  let readoutAt = -Infinity;
+
   return {
     show(st) {
       const { t, fmt } = tx;
-      const when = t("dateTime", { date: fmt.longDate(st.tMs), time: fmt.time(st.tMs) });
-      const phase = t(PHASE_KEYS[moonPhaseAt(st.tMs)]);
-      const { latDeg, lonDeg } = st.location;
-      const pos = sunMoonPosition(st.tMs, latDeg, lonDeg);
-      const sunTxt = bodyText(pos.sun);
-      const moonTxt = bodyText(pos.moon);
-      // Planets above the horizon (readout), and those bright enough to show in the figure (aria-label).
-      const planets = PLANETS.map((key) => ({
-        name: t(PLANET_TEXT[key]),
-        ...planetPosition(key, st.tMs, latDeg, lonDeg),
-      }));
-      const above = planets.filter((p) => p.altDeg > 0).map((p) => p.name);
-      const planetsTxt = above.length
-        ? t("planetsAbove", { list: fmt.list(above) })
-        : t("planetsNone");
-      const visibility = starVisibility(pos.sun.altDeg);
-      const shining = planets.filter((p) => planetLabelled(p, visibility)).map((p) => p.name);
       const v = st.view;
       const surface = onSurface(v);
       const sc = scaleForCamera(v.orbit);
@@ -233,16 +263,43 @@ export function wireControls(deps: ControlsDeps): Controls {
               body: fmt.integer(sc.factors.body),
               distance: fmt.integer(sc.factors.moonDistance),
             });
-      setText(el.when, when);
-      setText(el.phase, phase);
-      setText(el.sun, sunTxt);
-      setText(el.moon, moonTxt);
-      setText(el.planets, planetsTxt);
       setText(el.badge, scale);
       setText(el.play, t(st.playing ? "pause" : "play"));
       el.enlarge.hidden = v.descent === 0;
       setAttr(el.enlarge, "aria-pressed", String(st.enlargeSky));
       setAttr(el.viewSurface, "aria-pressed", String(surface));
+      if (el.speed.value !== st.speed) el.speed.value = st.speed;
+      const placeValue = placeMenuValue(st.location);
+      if (el.place.value !== placeValue) el.place.value = placeValue;
+
+      // Readout, inputs and the figure's aria-label: throttled while time runs.
+      const nowMs = performance.now();
+      if (st.playing && nowMs - readoutAt < READOUT_EVERY_MS) return;
+      readoutAt = nowMs;
+
+      const when = t("dateTime", { date: fmt.longDate(st.tMs), time: fmt.time(st.tMs) });
+      const { latDeg, lonDeg } = st.location;
+      const pos = sunMoonPosition(st.tMs, latDeg, lonDeg);
+      const phaseKey = moonPhaseAt(st.tMs);
+      const phase = t(PHASE_KEYS[phaseKey]);
+      const sunTxt = bodyText(pos.sun);
+      const moonTxt = bodyText(pos.moon);
+      // Planets above the horizon (readout), and those bright enough to show in the figure (aria-label).
+      const planets = PLANETS.map((key) => ({
+        name: t(PLANET_TEXT[key]),
+        ...planetPosition(key, st.tMs, latDeg, lonDeg),
+      }));
+      const above = planets.filter((p) => p.altDeg > 0).map((p) => p.name);
+      const planetsTxt = above.length
+        ? t("planetsAbove", { list: fmt.list(above) })
+        : t("planetsNone");
+      const visibility = starVisibility(pos.sun.altDeg);
+      const shining = planets.filter((p) => planetLabelled(p, visibility)).map((p) => p.name);
+      setText(el.when, when);
+      showPhase(phaseKey, phase, pos.illuminatedFraction, pos.waxing, latDeg);
+      setText(el.sun, sunTxt);
+      setText(el.moon, moonTxt);
+      setText(el.planets, planetsTxt);
       const place = presetAt(st.location);
       const placeName = place ? t(place.nameKey) : t("placeCustom");
       let view: string;
@@ -278,9 +335,6 @@ export function wireControls(deps: ControlsDeps): Controls {
         }),
         st.playing,
       );
-      if (el.speed.value !== st.speed) el.speed.value = st.speed;
-      const placeValue = placeMenuValue(st.location);
-      if (el.place.value !== placeValue) el.place.value = placeValue;
       // Leave an input alone while the visitor is typing in it.
       const focused = document.activeElement;
       const date = dateInputValue(st.tMs);

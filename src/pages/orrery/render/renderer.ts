@@ -7,11 +7,18 @@
  * over it and, once landed, alone.
  */
 import { AmbientLight, Color, PointLight, Scene, WebGLRenderer } from "three";
-import { earthHeliocentricAu, MS_PER_DAY, observerFrame, type Vec3 } from "../../../lib/astro";
+import { earthHeliocentricAu, observerFrame, type Vec3 } from "../../../lib/astro";
 import { renderPixelRatio, rotationToRenderFrame, toRenderFrame } from "../frame";
 import type { CameraPose } from "../pose";
 import { scaleForCamera } from "../scale";
-import { earthOrbitAu, moonOrbitAu, sceneLayout } from "../scene";
+import {
+  EARTH_ORBIT_PERIOD_MS,
+  earthOrbitAu,
+  MOON_ORBIT_PERIOD_MS,
+  moonOrbitAu,
+  orbitStartMs,
+  sceneLayout,
+} from "../scene";
 import { landingLook, SKY_ENLARGE_FACTOR, skyAt, skyLight, starVisibility, toLocal } from "../sky";
 import type { OrreryState } from "../state";
 import type { ViewState } from "../view";
@@ -47,15 +54,6 @@ export interface SceneRenderer {
 /** Points per drawn orbit. */
 const EARTH_ORBIT_POINTS = 360;
 const MOON_ORBIT_POINTS = 240;
-/**
- * Orbits are sampled again once simulated time has moved this far (or the
- * scale changed). Each sample covers one orbit from its start time on, so
- * between resamples the bodies stay on their lines; the orbits themselves
- * turn only slowly (the Moon's in 8.85 / 18.6 years), so a day / ten days are
- * plenty – and cheap at "30 days per second" on a slow phone.
- */
-const EARTH_ORBIT_RESAMPLE_MS = 10 * MS_PER_DAY;
-const MOON_ORBIT_RESAMPLE_MS = MS_PER_DAY;
 /**
  * Sunlight: a point light at the Sun without fall-off (the Earth–Moon
  * distances in the scene are far too small for a visible difference), plus a
@@ -188,21 +186,17 @@ export function createSceneRenderer(
 
     const rescaled = sc.s !== lastScaleS;
     lastScaleS = sc.s;
-    if (
-      rescaled ||
-      earthOrbitAt === null ||
-      Math.abs(st.tMs - earthOrbitAt) > EARTH_ORBIT_RESAMPLE_MS
-    ) {
+    // Each orbit is sampled once per period (scene.ts `orbitStartMs`), so its points – and the
+    // Moon's dashes – stay put while time runs (task 0039); again when the scale changes.
+    const earthStart = orbitStartMs(st.tMs, EARTH_ORBIT_PERIOD_MS);
+    if (earthOrbitAt !== earthStart) {
       earthOrbit.setPoints(earthOrbitAu(st.tMs, EARTH_ORBIT_POINTS).map(toRender));
-      earthOrbitAt = st.tMs;
+      earthOrbitAt = earthStart;
     }
-    if (
-      rescaled ||
-      moonOrbitAt === null ||
-      Math.abs(st.tMs - moonOrbitAt) > MOON_ORBIT_RESAMPLE_MS
-    ) {
+    const moonStart = orbitStartMs(st.tMs, MOON_ORBIT_PERIOD_MS);
+    if (rescaled || moonOrbitAt !== moonStart) {
       moonOrbit.setPoints(moonOrbitAu(st.tMs, MOON_ORBIT_POINTS, sc).map(toRender));
-      moonOrbitAt = st.tMs;
+      moonOrbitAt = moonStart;
     }
 
     renderer.render(scene, rig.camera);

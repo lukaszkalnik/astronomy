@@ -12,7 +12,7 @@ import type { Elements } from "./elements";
 import { latitudeText, PHASE_KEYS, type Text } from "./i18n";
 import { placeMenuValue } from "../shared/location";
 import { drawCycle, type CycleLayout } from "./render/cycle";
-import { moonIcon } from "./render/phaseIcon";
+import { moonIcon } from "../shared/phaseIcon";
 import { drawSky } from "./render/sky";
 import { maxBy, MOON_STEP_MS } from "./render/skyGeometry";
 import { drawYear, type YearLayout } from "./render/year";

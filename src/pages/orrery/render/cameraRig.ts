@@ -23,7 +23,14 @@ import {
 } from "../camera";
 import { fromRenderFrame, toRenderFrame } from "../frame";
 import { viewPose, type CameraPose } from "../pose";
-import { lookAfterDrag, viewsClose, zoomView, type SurfaceLook, type ViewState } from "../view";
+import {
+  lookAfterDrag,
+  TAKE_OFF_PULL_E,
+  viewsClose,
+  zoomWithDetent,
+  type SurfaceLook,
+  type ViewState,
+} from "../view";
 
 /** Near and far clipping planes (AU); the logarithmic depth buffer copes with the ratio. */
 const NEAR_AU = 1e-6;
@@ -41,6 +48,14 @@ const LINE_PX = 16;
 const PAGE_PX = 100;
 /** Inertia after a drag (fraction of the remaining turn applied per frame). */
 const DAMPING_FACTOR = 0.1;
+/**
+ * The pull against the ground (view.ts `zoomWithDetent`, task 0039) springs
+ * back once no zoom came for this long (ms), losing this fraction per frame.
+ */
+const PULL_HOLD_MS = 250;
+const PULL_SPRING_BACK = 0.2;
+/** While pulling, the view widens by up to this fraction – the visitor feels the ground hold. */
+const PULL_WIDEN = 0.12;
 
 export interface CameraRigOptions {
   /** Inertia after a drag; off when the visitor prefers reduced motion. */
@@ -100,6 +115,9 @@ export function createCameraRig(canvas: HTMLCanvasElement, opts: CameraRigOption
   let dragY = 0;
   /** Whether a drag turns the look (on the way down / on the surface) rather than the orbit. */
   let looking = false;
+  /** Zoom out against the ground so far (e-folds), and when zoom input last came (ms). */
+  let pull = 0;
+  let zoomedAt = 0;
 
   const inputStart = (): void => {
     pending = true;
@@ -127,6 +145,7 @@ export function createCameraRig(canvas: HTMLCanvasElement, opts: CameraRigOption
       const px = e.deltaY * (e.deltaMode === 1 ? LINE_PX : e.deltaMode === 2 ? PAGE_PX : 1);
       const f = 0.95 ** (ZOOM_SPEED * Math.abs(px) * 0.01);
       zoomFactor *= px < 0 ? f : 1 / f;
+      zoomedAt = performance.now();
       inputStart();
     },
     { passive: false },
@@ -161,7 +180,10 @@ export function createCameraRig(canvas: HTMLCanvasElement, opts: CameraRigOption
     p.x = e.clientX;
     p.y = e.clientY;
     const after = spread();
-    if (pointers.size >= 2 && before > 0 && after > 0) zoomFactor *= (before / after) ** ZOOM_SPEED;
+    if (pointers.size >= 2 && before > 0 && after > 0) {
+      zoomFactor *= (before / after) ** ZOOM_SPEED;
+      zoomedAt = performance.now();
+    }
     if (interacting) input();
   });
   const release = (e: PointerEvent): void => {
@@ -226,9 +248,13 @@ export function createCameraRig(canvas: HTMLCanvasElement, opts: CameraRigOption
         v = { ...v, orbit: readOrbit() };
       }
       if (zoomFactor !== 1) {
-        v = zoomView(v, zoomFactor, ctx.landing);
+        ({ view: v, pull } = zoomWithDetent(v, zoomFactor, ctx.landing, pull));
         zoomFactor = 1;
+      } else if (pull > 0 && performance.now() - zoomedAt > PULL_HOLD_MS && pointers.size < 2) {
+        // Let go short of taking off: the ground pulls the view back.
+        pull = pull < 0.01 ? 0 : pull * (1 - PULL_SPRING_BACK);
       }
+      if (v.descent < 1) pull = 0;
       if ((dragX !== 0 || dragY !== 0) && v.descent > 0) {
         const fov = viewPose(v, ctx.earthAu, ctx.frame).fovDeg;
         v = { ...v, look: lookAfterDrag(v.look, dragX, dragY, canvas.clientHeight, fov) };
@@ -244,10 +270,15 @@ export function createCameraRig(canvas: HTMLCanvasElement, opts: CameraRigOption
       last = moved ? v : view;
       looking = last.descent > 0;
       controls.enabled = !looking;
-      const pose = viewPose(last, ctx.earthAu, ctx.frame);
+      const posed = viewPose(last, ctx.earthAu, ctx.frame);
+      // Pulling against the ground widens the view a little (the labels follow this pose).
+      const pose =
+        pull > 0
+          ? { ...posed, fovDeg: posed.fovDeg * (1 + (PULL_WIDEN * pull) / TAKE_OFF_PULL_E) }
+          : posed;
       apply(last, pose, ctx.earthAu);
       return { view: last, pose };
     },
-    moving: () => interacting || moved || pending,
+    moving: () => interacting || moved || pending || pull > 0,
   };
 }

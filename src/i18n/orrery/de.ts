@@ -78,12 +78,15 @@ export default {
   phaseWaningGibbous: "Abnehmender Mond",
   phaseLastQuarter: "Abnehmender Halbmond",
   phaseWaningCrescent: "Abnehmende Sichel",
+  phaseShortWaxing: "zunehmend",
+  phaseShortWaning: "abnehmend",
+  phaseIconAria: "{phase}, {percent} beleuchtet",
 
   // Surface view (task 0029)
   viewSurface: "Auf der Erde stehen",
   enlargeSky: "Sonne und Mond vergrößern",
   viewHintSurface:
-    "Auf der Erde: Ziehen dreht deinen Blick, Zoomen ändert den Ausschnitt; zoomst du weiter heraus, geht es zurück ins All.",
+    "Auf der Erde: Ziehen dreht deinen Blick, Zoomen ändert den Ausschnitt. Zoomst du kräftig weiter heraus, hebst du ab und es geht zurück ins All; ein kurzes Zoomen hält dich am Boden.",
   viewAriaDescent: "auf dem Weg hinunter zum Beobachtungsort {place}.",
   viewAriaSurface:
     "vom Boden in {place} gesehen, Blick nach {direction}, {sky}: Sonne {sun}; Mond {moon}.",

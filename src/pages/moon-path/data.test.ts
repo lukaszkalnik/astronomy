@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { expectClose, legacy } from "../../../tests/fixtures/moonPathLegacy";
 import { cycleData, yearData } from "./data";
-import { phasePath } from "./render/phaseIcon";
+import { phasePath } from "../shared/phaseIcon";
 
 describe("yearData matches legacy yearData()", () => {
   it.each(legacy.yearData.map((y) => [`${y.year} ${y.place}`, y] as const))("%s", (_, y) => {

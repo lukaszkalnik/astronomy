@@ -68,12 +68,15 @@ export default {
   phaseWaningGibbous: "Księżyc ubywający",
   phaseLastQuarter: "Ostatnia kwadra",
   phaseWaningCrescent: "Sierp ubywający",
+  phaseShortWaxing: "przybywa",
+  phaseShortWaning: "ubywa",
+  phaseIconAria: "{phase}, tarcza oświetlona w {percent}",
 
   // Surface view (task 0029)
   viewSurface: "Stań na Ziemi",
   enlargeSky: "Powiększ Słońce i Księżyc",
   viewHintSurface:
-    "Na Ziemi: przeciągnij, żeby się rozejrzeć; przybliżanie i oddalanie zmienia wycinek nieba, a dalsze oddalanie zabiera cię z powrotem w kosmos.",
+    "Na Ziemi: przeciągnij, żeby się rozejrzeć; przybliżanie i oddalanie zmienia wycinek nieba. Oddalaj dalej zdecydowanie, a wzniesiesz się z powrotem w kosmos; krótkie oddalenie zostawia cię na ziemi.",
   viewAriaDescent: "w drodze w dół do miejsca obserwacji: {place}.",
   viewAriaSurface:
     "widok z ziemi w miejscu {place}, spojrzenie na {direction}, {sky}: Słońce {sun}; Księżyc {moon}.",

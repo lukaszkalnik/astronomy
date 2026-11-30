@@ -155,6 +155,37 @@ export function zoomView(v: ViewState, factor: number, landing: SurfaceLook): Vi
 }
 
 /**
+ * Zooming out on the ground (task 0039) first only pulls against it: this
+ * much zoom (e-folds, ≈ 5 wheel notches, or a small pinch) builds up before
+ * the camera takes off, so a little too much zoom does not throw the
+ * visitor off the surface. A pull that stops short springs back (cameraRig.ts).
+ */
+export const TAKE_OFF_PULL_E = 0.75;
+
+/**
+ * `zoomView` with the detent at the ground: on the surface, zoom out past
+ * the widest view goes into `pull` (e-folds) until it reaches
+ * `TAKE_OFF_PULL_E`; only the zoom beyond that lifts the camera. Zooming in
+ * first releases the pull. Returns the view and the pull now.
+ */
+export function zoomWithDetent(
+  v: ViewState,
+  factor: number,
+  landing: SurfaceLook,
+  pull: number,
+): { view: ViewState; pull: number } {
+  if (!(factor > 0) || factor === 1) return { view: v, pull };
+  if (!onSurface(v)) return { view: zoomView(v, factor, landing), pull: 0 };
+  const target = zoomDepth(v) - Math.log(factor) - pull;
+  if (target >= SURFACE_DEPTH) return { view: viewAtDepth(v, target, landing), pull: 0 };
+  const total = SURFACE_DEPTH - target;
+  if (total <= TAKE_OFF_PULL_E) {
+    return { view: viewAtDepth(v, SURFACE_DEPTH, landing), pull: total };
+  }
+  return { view: viewAtDepth(v, SURFACE_DEPTH - (total - TAKE_OFF_PULL_E), landing), pull: 0 };
+}
+
+/**
  * The look after a drag of (`dxPx`, `dyPx`) on a view `heightPx` high with
  * the field of view `fovDeg`: the sky follows the finger (drag right → look
  * further left, drag down → look higher).
@@ -214,9 +245,36 @@ export function viewAfterKey(v: ViewState, key: string, landing: SurfaceLook): V
 }
 
 /**
+ * Preset flights (task 0039) spend this many times longer per e-fold of the
+ * descent than per e-fold of the orbit zoom: the camera sinks gently to the
+ * ground instead of dropping in the flight's last moment.
+ */
+export const DESCENT_FLIGHT_WEIGHT = 5;
+
+/**
+ * "Flight depth": the zoom depth with the descent stretched by
+ * `DESCENT_FLIGHT_WEIGHT`. A flight moves evenly in it (eased), and its
+ * duration follows its span.
+ */
+export function flightDepth(depth: number): number {
+  if (depth <= ORBIT_DEPTH) return depth;
+  const descent = Math.min(depth, SURFACE_DEPTH) - ORBIT_DEPTH;
+  return ORBIT_DEPTH + descent * DESCENT_FLIGHT_WEIGHT + Math.max(0, depth - SURFACE_DEPTH);
+}
+
+/** The zoom depth at a flight depth (inverse of `flightDepth`). */
+function depthAtFlight(f: number): number {
+  if (f <= ORBIT_DEPTH) return f;
+  const descentEnd = ORBIT_DEPTH + DESCENT_ZOOM_E * DESCENT_FLIGHT_WEIGHT;
+  if (f <= descentEnd) return ORBIT_DEPTH + (f - ORBIT_DEPTH) / DESCENT_FLIGHT_WEIGHT;
+  return SURFACE_DEPTH + (f - descentEnd);
+}
+
+/**
  * The view a fraction `u` ∈ [0, 1] of the way from `a` to `b` (preset
- * flights), eased in and out: the zoom depth moves evenly (so a flight from
- * the whole system to the surface first approaches the Earth, then descends),
+ * flights), eased in and out: the flight depth moves evenly (so a flight from
+ * the whole system to the surface first approaches the Earth, then descends
+ * slowly),
  * the orbit directions as camera.ts interpolates them, and the look – which
  * only shows during a descent – is the target's when landing, the start's
  * when taking off.
@@ -224,7 +282,8 @@ export function viewAfterKey(v: ViewState, key: string, landing: SurfaceLook): V
 export function interpolateView(a: ViewState, b: ViewState, u: number): ViewState {
   const e = smoothstep(u);
   if (e >= 1) return b;
-  const depth = zoomDepth(a) + (zoomDepth(b) - zoomDepth(a)) * e;
+  const fa = flightDepth(zoomDepth(a));
+  const depth = depthAtFlight(fa + (flightDepth(zoomDepth(b)) - fa) * e);
   const orbitDir = interpolateCamera(a.orbit, b.orbit, u);
   const look: SurfaceLook =
     a.descent > 0 && b.descent > 0

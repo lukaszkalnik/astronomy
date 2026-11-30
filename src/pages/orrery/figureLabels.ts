@@ -10,7 +10,14 @@
  * The container's `data-mode` says which set shows ("space", "surface" or
  * "none" on the way down).
  */
-import { MS_PER_DAY, PLANETS, type Vec3, add, observerFrame } from "../../lib/astro";
+import {
+  earthHeliocentricAu,
+  MS_PER_DAY,
+  PLANETS,
+  type Vec3,
+  add,
+  observerFrame,
+} from "../../lib/astro";
 import { PLANET_TEXT } from "./planetText";
 import type { Rect } from "../../lib/labelLayout";
 import { COMPASS_POINTS } from "./compass";
@@ -29,7 +36,14 @@ import {
 } from "./labelSpots";
 import type { Drawn } from "./render/renderer";
 import { scaleForCamera, type SceneScale } from "./scale";
-import { earthOrbitAu, moonOrbitAu, sceneLayout } from "./scene";
+import {
+  EARTH_ORBIT_PERIOD_MS,
+  earthOrbitAu,
+  MOON_ORBIT_PERIOD_MS,
+  moonOrbitAu,
+  orbitStartMs,
+  sceneLayout,
+} from "./scene";
 import { SKY_ENLARGE_FACTOR, skyAt, starVisibility } from "./sky";
 import type { OrreryState } from "./state";
 
@@ -38,8 +52,31 @@ const SURFACE_FROM_FADE = 0.5;
 /** Orbit points used to keep labels off the lines (fewer than drawn; resampled like the renderer). */
 const EARTH_ORBIT_POINTS = 96;
 const MOON_ORBIT_POINTS = 72;
-const EARTH_ORBIT_RESAMPLE_MS = 10 * MS_PER_DAY;
-const MOON_ORBIT_RESAMPLE_MS = MS_PER_DAY;
+/**
+ * The arc of the Earth's orbit around the Earth used in close-ups (task 0039):
+ * it reaches `NEAR_ARC_CAMERA_DISTANCES` camera distances (at most
+ * `NEAR_ARC_MAX_DAYS`) to either side, in `NEAR_ARC_STEPS` steps – dense
+ * enough to keep labels off the line and to place its label.
+ */
+const NEAR_ARC_CAMERA_DISTANCES = 3;
+const NEAR_ARC_MAX_DAYS = 15;
+const NEAR_ARC_STEPS = 120;
+/** The Earth's mean speed along its orbit, AU per day (2π AU per sidereal year). */
+const EARTH_AU_PER_DAY = (2 * Math.PI) / 365.256;
+
+/** The Earth's orbit around `tMs` for a camera `cameraAu` from the Earth (world frame, AU). */
+function earthOrbitNear(tMs: number, cameraAu: number): Vec3[] {
+  const halfDays = Math.min(
+    NEAR_ARC_MAX_DAYS,
+    (NEAR_ARC_CAMERA_DISTANCES * cameraAu) / EARTH_AU_PER_DAY,
+  );
+  return Array.from({ length: NEAR_ARC_STEPS + 1 }, (_, k) =>
+    earthHeliocentricAu(tMs + ((2 * k) / NEAR_ARC_STEPS - 1) * halfDays * MS_PER_DAY),
+  );
+}
+
+/** A change of the scale blend (scale.ts `s`) bigger than this between two frames resets the kept label spots. */
+const KEEP_SCALE_STEP = 0.02;
 /** Labels keep this far from the figure's edge, px. */
 const EDGE_PX = 4;
 
@@ -110,18 +147,16 @@ export function createFigureLabels(
   };
 
   // Orbit samples (relative to the Earth for the Moon), as in the renderer.
-  let earthOrbit: { tMs: number; pts: Vec3[] } | null = null;
-  let moonOrbit: { tMs: number; s: number; pts: Vec3[] } | null = null;
+  let earthOrbit: { start: number; pts: Vec3[] } | null = null;
+  let moonOrbit: { start: number; s: number; pts: Vec3[] } | null = null;
   const orbits = (tMs: number, sc: SceneScale, earthAu: Vec3): [Vec3[], Vec3[]] => {
-    if (!earthOrbit || Math.abs(tMs - earthOrbit.tMs) > EARTH_ORBIT_RESAMPLE_MS) {
-      earthOrbit = { tMs, pts: earthOrbitAu(tMs, EARTH_ORBIT_POINTS) };
+    const earthStart = orbitStartMs(tMs, EARTH_ORBIT_PERIOD_MS);
+    if (earthOrbit?.start !== earthStart) {
+      earthOrbit = { start: earthStart, pts: earthOrbitAu(tMs, EARTH_ORBIT_POINTS) };
     }
-    if (
-      !moonOrbit ||
-      moonOrbit.s !== sc.s ||
-      Math.abs(tMs - moonOrbit.tMs) > MOON_ORBIT_RESAMPLE_MS
-    ) {
-      moonOrbit = { tMs, s: sc.s, pts: moonOrbitAu(tMs, MOON_ORBIT_POINTS, sc) };
+    const moonStart = orbitStartMs(tMs, MOON_ORBIT_PERIOD_MS);
+    if (moonOrbit?.start !== moonStart || moonOrbit.s !== sc.s) {
+      moonOrbit = { start: moonStart, s: sc.s, pts: moonOrbitAu(tMs, MOON_ORBIT_POINTS, sc) };
     }
     return [earthOrbit.pts, moonOrbit.pts.map((p) => add(earthAu, p))];
   };
@@ -137,6 +172,11 @@ export function createFigureLabels(
     }
     return out;
   };
+
+  /** The spot each label had in the last frame (labelPlacement.ts), kept while still good. */
+  const kept = new Map<string, string>();
+  let keptMode = "none";
+  let keptScale = 0;
 
   /** What each label shows now, so an unchanged label is not touched (labels move every frame while time runs). */
   const shown = new Map<string, string>();
@@ -194,11 +234,17 @@ export function createFigureLabels(
           observerUp: observerFrame(st.tMs, latDeg, lonDeg).up,
           earthOrbitAu: earthPts,
           moonOrbitAu: moonPts,
+          earthOrbitNearAu: earthOrbitNear(st.tMs, view.orbit.distance),
           size,
         });
       }
       const obstacles = [...avoidRects().map((rect) => ({ rect })), ...spots.obstacles];
-      show(mode, placeLabels(spots.requests, obstacles, spots.lines, bounds));
+      // Spots are kept through smooth motion only: a new mode or a jump in scale (preset, zoom) starts afresh.
+      const scaleNow = scaleForCamera(view.orbit).s;
+      if (keptMode !== mode || Math.abs(scaleNow - keptScale) > KEEP_SCALE_STEP) kept.clear();
+      keptMode = mode;
+      keptScale = scaleNow;
+      show(mode, placeLabels(spots.requests, obstacles, spots.lines, bounds, kept));
     },
   };
 }

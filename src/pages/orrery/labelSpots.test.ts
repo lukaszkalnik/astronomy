@@ -4,6 +4,7 @@ import { rectsOverlap } from "../../lib/labelLayout";
 import { systemViewCamera } from "./camera";
 import { placeLabels } from "./labelPlacement";
 import {
+  alongVisibleLine,
   angularRadiusPx,
   compassLabelKey,
   distanceToLinePx,
@@ -224,5 +225,27 @@ describe("surface labels (task 0030)", () => {
     );
     // By day no planet is labelled.
     expect(spots(152).requests.some((r) => r.key.startsWith("planet."))).toBe(false);
+  });
+});
+
+describe("alongVisibleLine (task 0039)", () => {
+  const vp = { w: 200, h: 100 };
+  // A loop of 40 points; points 30 … 39 and 0 … 9 lie on a straight line across the view, the rest behind the camera.
+  const loop = Array.from({ length: 40 }, (_, i): [number, number] | null => {
+    const k = (i + 10) % 40; // 0 … 19 on the line
+    return k < 20 ? [10 * k + 5, 50] : null;
+  });
+
+  it("spreads the points evenly along the part of the line in view, across index 0", () => {
+    const pts = alongVisibleLine(loop, vp, 3);
+    expect(pts).toHaveLength(3);
+    expect(pts.map((p) => p[0])).toEqual([52.5, 100, 147.5]);
+  });
+
+  it("stays put when the samples slide along the line", () => {
+    const slid = loop.map((p) => (p ? ([p[0] + 3, p[1]] as [number, number]) : p));
+    const a = alongVisibleLine(loop, vp, 3);
+    const b = alongVisibleLine(slid, vp, 3);
+    a.forEach((p, i) => expect(Math.abs((b[i]?.[0] ?? 0) - p[0])).toBeLessThan(4));
   });
 });

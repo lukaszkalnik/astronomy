@@ -69,12 +69,15 @@ export default {
   phaseWaningGibbous: "Waning gibbous",
   phaseLastQuarter: "Last quarter",
   phaseWaningCrescent: "Waning crescent",
+  phaseShortWaxing: "waxing",
+  phaseShortWaning: "waning",
+  phaseIconAria: "{phase}, {percent} lit",
 
   // Surface view (task 0029)
   viewSurface: "Stand on the Earth",
   enlargeSky: "Enlarge the Sun and Moon",
   viewHintSurface:
-    "On the Earth: drag to look around, zoom to see more or less of the sky; zoom out further to rise back into space.",
+    "On the Earth: drag to look around, zoom to see more or less of the sky. Keep zooming out firmly to lift off and rise back into space; a short zoom keeps you on the ground.",
   viewAriaDescent: "on the way down to the observer’s place, {place}.",
   viewAriaSurface:
     "seen from the ground in {place}, looking {direction}, {sky}: Sun {sun}; Moon {moon}.",
