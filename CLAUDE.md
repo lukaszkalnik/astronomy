@@ -22,7 +22,8 @@ French, Polish (task 0014), each under its own path prefix `/de/ /en/ /fr/ /pl/`
   "whole system" and "Earth", continuous zoom with Sun → Earth target
   hand-over (task 0028), and the surface view: zooming on down lands at the
   chosen place – sky, horizon, Sun and Moon at true altitude / azimuth
-  (task 0029).
+  (task 0029); labels in the scene, "things to try" buttons (one day, month,
+  year, 18.6 years), glossary and the "not to scale" explanation (task 0030).
   Shared design of the epic (frames, scale blend, camera) in task 0025.
 - `/index.html` sends visitors to their browser language (English fallback);
   `/404.html` shows "not found" in all languages.
@@ -105,7 +106,9 @@ src/
                             #   frame.ts (world ↔ three.js frame), scale.ts (scale blend), scene.ts (layout, orbits),
                             #   camera.ts (orbit camera: limits, target hand-over, keys, presets, flight),
                             #   view.ts (whole camera: orbit → descent → look, one zoom path), pose.ts (camera pose,
-                            #   projection), sky.ts (observer's sky, sky colours), compass.ts, skyLabels.ts (horizon labels),
+                            #   projection), sky.ts (observer's sky, sky colours), compass.ts, tours.ts ("things to try"),
+                            #   labelSpots.ts + labelPlacement.ts (pure: where labels go, never overlapping),
+                            #   figureLabels.ts (HTML labels over the canvas),
                             #   render/*.ts (three.js wrapped: renderer, cameraRig (OrbitControls + own zoom / look),
                             #   bodies, orbits, sky (surface scene), theme),
                             #   assets/ (Earth map + LICENSES/)
@@ -430,7 +433,15 @@ visitor privacy. Background and review findings: task 0016.
   scene in the observer's local frame (`render/sky.ts`, conversion
   `localToRenderFrame()` in `frame.ts`), drawn over the space scene and
   faded in at the end of the descent; its Sun / Moon directions come from
-  `sky.ts` and match `sunMoonPosition()` within 0.1° (`sky.test.ts`). The
+  `sky.ts` and match `sunMoonPosition()` within 0.1° (`sky.test.ts`).
+  Labels in the figure (task 0030) are HTML over the canvas: `labelSpots.ts`
+  turns the scene into candidate boxes, `labelPlacement.ts` picks the first
+  free one per label in priority order (clear of other labels, the bodies'
+  discs, the preset chips and the badge; no room ⇒ hidden), and
+  `#figLabels[data-mode]` says which set shows (`space` / `surface` /
+  `none`). The figure's aria-label is throttled to once a second while time
+  runs. three.js is its own chunk (`manualChunks` in `vite.config.ts`;
+  budget in task 0030). The
   Earth map loads asynchronously; `#sceneFig[data-ready]` marks
   the first frame with it, and tests wait for that. Sizes in the scene come
   only from `scale.ts` (Earth's distance from the Sun is always true,

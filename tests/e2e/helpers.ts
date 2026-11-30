@@ -10,9 +10,13 @@ export function trackProblems(page: Page): string[] {
     if (msg.type() === "error") problems.push(`console: ${msg.text()}`);
   });
   page.on("pageerror", (err) => problems.push(`pageerror: ${err.message}`));
-  page.on("requestfailed", (req) =>
-    problems.push(`requestfailed: ${req.url()} (${req.failure()?.errorText ?? "?"})`),
-  );
+  page.on("requestfailed", (req) => {
+    const error = req.failure()?.errorText ?? "?";
+    // Cancelled by the browser when a test navigates on (e.g. the favicon during a reload);
+    // a missing file shows up as an HTTP error below.
+    if (error === "net::ERR_ABORTED") return;
+    problems.push(`requestfailed: ${req.url()} (${error})`);
+  });
   page.on("response", (res) => {
     if (res.status() >= 400) problems.push(`HTTP ${res.status()}: ${res.url()}`);
   });

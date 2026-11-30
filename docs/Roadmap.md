@@ -93,7 +93,7 @@ Parked (owner decision, 2026-11-29):
 |---|------|-------------|--------|
 | 0013 | [Landing page with contents index](tasks/0013-landing-page.md) | the site header nav can no longer show all explainers (e.g. no longer fits at 360 px). Since 0025 (3 explainers) the nav wraps to two rows at 360 px – owner to decide | ⏸ |
 
-## Phase 4 – Epic: 3D Sun–Earth–Moon model (orrery) – next
+## Phase 4 – Epic: 3D Sun–Earth–Moon model (orrery) – done
 
 A new explainer page (`/{lang}/orrery.html`): a 3D simulation of the
 Sun–Earth–Moon system. The visitor zooms continuously from outside the
@@ -119,7 +119,8 @@ storage change goes into it.
 | E3 | 0027 | [Space view and time controls](tasks/0027-orrery-space-view.md) | 0025, 0026 | ✅ |
 | E4 | 0028 | [Grab to tilt / pan, continuous zoom](tasks/0028-orrery-camera-interaction.md) | 0027 | ✅ |
 | E5 | 0029 | [Observer on the Earth's surface](tasks/0029-orrery-surface-view.md) | 0028 | ✅ |
-| E6 | 0030 | [Explanations, labels, accessibility, performance](tasks/0030-orrery-content-and-polish.md) | 0029 | ⬜ |
+| E6 | 0030 | [Explanations, labels, accessibility, performance](tasks/0030-orrery-content-and-polish.md) | 0029 | ✅ |
+| E7 | 0036 | [Follow-ups: landing, sky, camera near the Sun, label spots](tasks/0036-orrery-follow-ups.md) | 0030 | ⬜ |
 
 Why this order:
 - **0025 first:** the rendering library (three.js – the site's first runtime
@@ -134,6 +135,8 @@ Why this order:
 - **Before Phase 2** (owner decision, 2026-11-29): the 3D model is the
   site's next big explainer; the Phase 2 tasks improve existing pages and
   carry over to the orrery afterwards (see the requirements in 0011 / 0012).
+- **0036** collects the epic's rough edges (none blocks the page); it can
+  run before or between the Phase 2 tasks – owner to decide.
 
 ## Phase 2 – Better astronomy
 
@@ -154,8 +157,8 @@ redirect cover the need until then.
 ## Phase 3 – More content
 
 Ideas, not yet specified (no task files yet). The 3D model epic is planned
-separately as [Phase 4](#phase-4--epic-3d-sunearthmoon-model-orrery--next),
-which comes next (before Phase 2).
+separately as [Phase 4](#phase-4--epic-3d-sunearthmoon-model-orrery--done),
+which came first (before Phase 2) and is done (2026-11-30).
 
 - Moon phases explained (why the terminator is curved, earthshine)
 - Analemma / equation of time

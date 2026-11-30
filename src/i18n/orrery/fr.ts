@@ -7,7 +7,6 @@ export default {
   description:
     "Une maquette 3D du Soleil, de la Terre et de la Lune à leurs vraies positions : faites avancer le temps et regardez passer les jours, les mois et l’année.",
 
-  eyebrow: "Maquette 3D · en construction",
   heading: "Soleil, Terre et Lune en 3D",
   standfirst:
     "Le Soleil, la Terre et la Lune sont placés ici là où ils se trouvent vraiment au moment choisi. Faites avancer le temps : la Terre tourne sur elle-même, la Lune tourne autour de la Terre, et toutes deux font le tour du Soleil. Zoomez jusqu’au sol et regardez le Soleil et la Lune traverser le ciel de votre lieu.",
@@ -40,14 +39,10 @@ export default {
   viewSystem: "Tout le système",
   viewEarth: "La Terre de près",
   viewHintDrag: "Faire glisser (souris ou doigt) : tourner et incliner la vue",
-  viewHintZoom:
-    "Molette de la souris ou deux doigts : zoomer – tout près de la Terre, on descend jusqu’au sol",
   viewHintKeys:
     "Au clavier, une fois l’image sélectionnée : les flèches tournent la vue (sur la Terre : regarder autour de soi), + et − zooment",
   viewHintPresets:
     "Boutons en bas de l’image : tout le système, la Terre de près, ou se tenir sur la Terre à votre lieu d’observation",
-  viewHintScale:
-    "Plus vous vous approchez de la Terre, plus les tailles se rapprochent de l’échelle réelle – l’étiquette en haut à gauche de l’image indique de combien elles sont agrandies.",
 
   readoutWhen: "Date et heure",
   readoutPhase: "Phase de la Lune",
@@ -75,10 +70,6 @@ export default {
   phaseWaningGibbous: "Gibbeuse décroissante",
   phaseLastQuarter: "Dernier quartier",
   phaseWaningCrescent: "Dernier croissant",
-
-  statusHeading: "Ce qui reste à venir",
-  statusText:
-    "Cette explication est en construction. Prochaine étape : des explications et des légendes pour ce que montre la maquette.",
 
   // Surface view (task 0029)
   viewSurface: "Se tenir sur la Terre",
@@ -120,4 +111,75 @@ export default {
   legendObserver: "Point rouge sur la Terre : votre lieu d’observation",
   legendHorizon: "Sur la Terre : l’horizon avec les points cardinaux",
   legendGrid: "Sur la Terre : lignes à 30° et 60° de hauteur",
+
+  // Header, view help (final texts, task 0030)
+  eyebrow: "Maquette 3D",
+  viewHintZoom:
+    "Molette de la souris sur la figure ou deux doigts : zoomer – tout près de la Terre, on descend jusqu’au sol. À côté de la figure, la molette fait défiler la page comme d’habitude.",
+
+  // Labels in the figure, things to try, what the model shows (task 0030)
+  labelSun: "Soleil",
+  labelEarth: "Terre",
+  labelMoon: "Lune",
+  labelAxis: "Axe de la Terre",
+  labelEarthOrbit: "Orbite de la Terre (écliptique)",
+  labelMoonOrbit: "Orbite de la Lune",
+  labelTerminator: "Limite jour-nuit",
+  labelObserver: "Votre lieu",
+  tryHeading: "À essayer",
+  tryIntro:
+    "Chaque bouton choisit une vue et une vitesse, puis fait avancer le temps. Vous pouvez l’arrêter à tout moment avec « Arrêter le temps ».",
+  tryDayHeading: "Un jour : la Terre tourne",
+  tryDayText:
+    "La Terre fait un tour sur elle-même en 24 heures. Vue de côté, la limite jour-nuit traverse la Terre. Quand votre lieu – le point rouge – franchit cette limite vers le jour, le Soleil se lève pour vous ; quand il passe du côté de la nuit, le Soleil se couche.",
+  tryDaySpace: "Voir depuis l’espace",
+  tryDayGround: "Voir depuis le sol",
+  tryMonthHeading: "Un mois : les phases de la Lune",
+  tryMonthText:
+    "La Lune fait le tour de la Terre en un mois environ. Vu d’en haut, on le voit bien : la moitié de la Lune tournée vers le Soleil est toujours éclairée. Depuis la Terre, nous voyons plus ou moins de cette moitié éclairée selon la position de la Lune – ce sont les phases de la Lune. La phase est aussi indiquée sous la figure.",
+  tryMonthButton: "Voir l’orbite de la Lune d’en haut",
+  tryYearHeading: "Un an : les saisons",
+  tryYearText:
+    "L’axe de la Terre est incliné et pointe toute l’année dans la même direction de l’espace. En juin, l’hémisphère Nord est donc incliné vers le Soleil – c’est l’été là-bas –, en décembre c’est l’hémisphère Sud.",
+  tryYearButton: "Voir une année",
+  tryYearLink: "Coucher de soleil : pourquoi sa durée change avec les saisons",
+  tryNodesHeading: "18,6 ans : l’orbite de la Lune tourne",
+  tryNodesText:
+    "L’orbite de la Lune est inclinée d’environ 5° par rapport à celle de la Terre. Ses deux nœuds (voir plus bas) en font le tour complet en 18,6 ans – c’est pourquoi la Lune monte plus haut dans le ciel certaines années que d’autres. L’inclinaison n’est pas exagérée dans la maquette, elle est donc faible : le bouton montre la Terre presque exactement de profil.",
+  tryNodesButton: "Voir 18,6 ans",
+  tryNodesLink: "Course de la Lune : jusqu’où la Lune monte pendant ces années",
+  seeHeading: "Ce que montre la maquette",
+  termsSceneHeading: "Les termes de la figure",
+  termEcliptic: "Écliptique",
+  termEclipticDef:
+    "Le plan dans lequel la Terre tourne autour du Soleil (dans la figure : l’orbite de la Terre). Vu de la Terre, le Soleil se déplace le long de l’écliptique à travers les constellations au fil de l’année.",
+  termAxis: "Axe de la Terre",
+  termAxisDef:
+    "La ligne imaginaire passant par les pôles Nord et Sud, autour de laquelle la Terre tourne une fois par jour. Il est incliné d’environ 23,4° par rapport à la perpendiculaire à l’écliptique et pointe toujours dans la même direction, vers l’étoile Polaire.",
+  termTerminator: "Limite jour-nuit (terminateur)",
+  termTerminatorDef:
+    "La ligne qui sépare la moitié de la Terre (ou de la Lune) éclairée par le Soleil de la moitié sombre. Qui s’y trouve voit le Soleil se lever ou se coucher.",
+  termMoonOrbit: "Orbite de la Lune",
+  termMoonOrbitDef:
+    "La Lune fait le tour de la Terre en 27,3 jours environ. Il lui faut environ 29,5 jours pour montrer de nouveau la même phase, car entre-temps la Terre a avancé sur son orbite autour du Soleil.",
+  termNodes: "Nœuds",
+  termNodesDef:
+    "Les deux points où l’orbite de la Lune traverse le plan de l’écliptique. Une éclipse de Soleil ou de Lune n’a lieu que si la nouvelle lune ou la pleine lune tombe près d’un nœud.",
+  termPhase: "Phase de la Lune",
+  termPhaseDef:
+    "La part de la moitié éclairée de la Lune que nous voyons depuis la Terre : de la nouvelle lune (rien) à la pleine lune (tout), en passant par les quartiers.",
+  scaleHeading: "Pourquoi la maquette n’est pas à l’échelle",
+  scaleText:
+    "En réalité, le Soleil est 109 fois plus large que la Terre et se trouve à 150 millions de km d’elle. La Lune est à 384 000 km, environ 30 diamètres terrestres. Vues de loin, la Terre et la Lune seraient trop petites pour être visibles, et toute l’orbite de la Lune serait plus petite que le Soleil.",
+  scaleEnlarged:
+    "Vus de loin, le Soleil, la Terre et la Lune sont dessinés agrandis, et la Lune plus loin de la Terre. L’étiquette en haut à gauche de la figure indique les facteurs.",
+  scaleCloser:
+    "Plus vous vous approchez de la Terre, plus les facteurs diminuent. Près de la Terre et au sol, toutes les tailles sont réelles.",
+  scaleDirections:
+    "Les directions sont toujours exactes, et la Terre est toujours à sa vraie distance du Soleil.",
+  scalePhase:
+    "Comme la Lune est dessinée plus loin quand on la regarde de loin, la lumière du Soleil l’éclaire un peu autrement dans la figure qu’en réalité : autour des quartiers, sa limite jour-nuit peut être inclinée jusqu’à 13° environ. La phase de la Lune indiquée sous la figure est toujours la vraie.",
+  speedHeading: "Pourquoi la Terre tourne bizarrement à grande vitesse",
+  speedText:
+    "À « 1 semaine » et « 30 jours par seconde », la Terre fait 7 à 30 tours par seconde – plus souvent que l’écran n’affiche de nouvelles images. Sa rotation paraît alors aléatoire, voire à l’envers, comme les roues d’une diligence au cinéma.",
 } satisfies OrreryCatalog;

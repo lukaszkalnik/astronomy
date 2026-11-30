@@ -24,6 +24,7 @@ import {
   type Texture,
 } from "three";
 import { RAD_PER_DEG, type Mat3 } from "../../../lib/astro";
+import { AXIS_LENGTH_RADII } from "../labelSpots";
 import type { SceneTheme } from "./theme";
 
 /** Sphere tessellation: smooth at the sizes the space view shows; 96 × 48 cost ~20 % fps on a throttled phone. */
@@ -31,8 +32,6 @@ const SEGMENTS_W = 64;
 const SEGMENTS_H = 32;
 /** The glow sprite's size, in Sun radii (its gradient fades out before the edge). */
 const GLOW_SIZE_RADII = 7;
-/** The axis line reaches this many Earth radii beyond the centre on each side. */
-const AXIS_LENGTH_RADII = 1.6;
 /** Radius of the observer's dot, in Earth radii. */
 const OBSERVER_DOT_RADII = 0.03;
 

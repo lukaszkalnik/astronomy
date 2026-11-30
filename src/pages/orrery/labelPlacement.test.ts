@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import { rectsOverlap } from "../../lib/labelLayout";
+import { aroundPoint, discRect, placeLabels } from "./labelPlacement";
+
+const BOUNDS = { x: 0, y: 0, w: 400, h: 300 };
+const SIZE = { w: 50, h: 14 };
+
+describe("aroundPoint", () => {
+  it("gives right, left, above, below, then the diagonals, each the gap away from the point", () => {
+    const [right, left, above, below, upRight] = aroundPoint([100, 100], 10, SIZE);
+    expect(upRight?.x).toBeCloseTo(100 + 10 * Math.SQRT1_2, 9);
+    expect(right).toEqual({ x: 110, y: 93, w: 50, h: 14 });
+    expect(left).toEqual({ x: 40, y: 93, w: 50, h: 14 });
+    expect(above).toEqual({ x: 75, y: 76, w: 50, h: 14 });
+    expect(below).toEqual({ x: 75, y: 110, w: 50, h: 14 });
+  });
+});
+
+describe("placeLabels", () => {
+  it("takes the first free candidate", () => {
+    const placed = placeLabels(
+      [{ key: "a", candidates: aroundPoint([100, 100], 10, SIZE) }],
+      [],
+      [],
+      BOUNDS,
+    );
+    expect(placed.get("a")).toEqual({ x: 110, y: 93, w: 50, h: 14 });
+  });
+
+  it("moves a later label off an earlier one, and hides it when no spot is free", () => {
+    const placed = placeLabels(
+      [
+        { key: "a", candidates: aroundPoint([100, 100], 10, SIZE) },
+        { key: "b", candidates: aroundPoint([100, 100], 10, SIZE) },
+        { key: "c", candidates: [{ x: 110, y: 93, w: 50, h: 14 }] },
+        { key: "d", candidates: [{ x: 40, y: 93, w: 50, h: 14 }] },
+      ],
+      [],
+      [],
+      BOUNDS,
+    );
+    const a = placed.get("a");
+    const b = placed.get("b");
+    expect(a && b && rectsOverlap(a, b)).toBe(false);
+    expect(placed.get("c")).toBeNull();
+    expect(placed.get("d")).toBeNull();
+  });
+
+  it("keeps labels inside the figure and off obstacles, except a body's own features", () => {
+    const disc = discRect([200, 150], 40);
+    const onDisc = { x: 180, y: 140, w: 50, h: 14 };
+    const placed = placeLabels(
+      [
+        { key: "edge", candidates: [{ x: 380, y: 10, w: 50, h: 14 }] },
+        { key: "covered", candidates: [onDisc] },
+        { key: "feature", candidates: [onDisc], onBody: "earth" },
+      ],
+      [{ rect: disc, body: "earth" }],
+      [],
+      BOUNDS,
+    );
+    expect(placed.get("edge")).toBeNull();
+    expect(placed.get("covered")).toBeNull();
+    expect(placed.get("feature")).toEqual(onDisc);
+  });
+
+  it("prefers a spot clear of lines", () => {
+    const line: [number, number][] = Array.from({ length: 20 }, (_, i) => [110 + i * 3, 100]);
+    const placed = placeLabels(
+      [{ key: "a", candidates: aroundPoint([100, 100], 10, SIZE) }],
+      [],
+      line,
+      BOUNDS,
+    );
+    expect(placed.get("a")?.x).toBe(40);
+  });
+});

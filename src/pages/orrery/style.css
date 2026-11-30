@@ -153,6 +153,17 @@ p {
 .view-presets .chip {
   background: rgb(6 11 22 / 0.78);
 }
+/* Phones: the chips would wrap to two rows over the lower third of the view,
+   where the horizon and its compass points are on the ground (task 0030):
+   they go below the view, still on the figure's dark background. */
+@media (max-width: 560px) {
+  .view-presets {
+    position: static;
+    max-width: none;
+    padding: var(--space-2);
+    border-top: 1px solid var(--line);
+  }
+}
 .hint-list {
   margin: 0.4em 0;
   padding-left: 1.2em;
@@ -282,37 +293,45 @@ p {
   border-top-color: var(--sky-grid-line);
 }
 
-/* ---------- surface view (task 0029): labels on the horizon, place, terms ---------- */
-.sky-labels {
+/* ---------- labels on the figure (tasks 0029, 0030) ----------
+   Placed in px by figureLabels.ts (top-left corner of the box); hidden ones keep
+   their size (visibility), so they can be measured. */
+.fig-labels {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
 }
-.sky-label {
+/* A dark, see-through plate keeps AA contrast on the bright day sky and the Sun's glow. */
+.fig-label {
   position: absolute;
-  color: var(--sky-horizon-line);
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgb(6 11 22 / 0.62);
+  color: var(--text);
   font-size: 13px;
-  line-height: 1;
+  line-height: 1.15;
   white-space: nowrap;
-  text-shadow:
-    0 0 3px rgb(0 0 0 / 0.9),
-    0 0 1px rgb(0 0 0 / 0.9);
 }
-/* Compass points sit just above the horizon line, centred on their direction. */
-.sky-label.compass {
-  transform: translate(-50%, calc(-100% - 4px));
+.fig-label.off {
+  visibility: hidden;
 }
-.sky-label.compass.main {
+.fig-labels:not([data-mode="space"]) .fig-label.space,
+.fig-labels:not([data-mode="surface"]) .fig-label.surface {
+  display: none;
+}
+.fig-label.surface {
+  color: var(--sky-horizon-line);
+}
+.fig-label.compass.main {
   font-size: 16px;
   font-weight: 600;
 }
-/* Altitude degrees sit right of their circle's point, centred on the line. */
-.sky-label.grid {
-  transform: translate(4px, calc(-100% - 2px));
+.fig-label.grid {
   color: var(--sky-grid-line);
   font-size: 12px;
 }
+/* ---------- place and terms (task 0029) ---------- */
 .place-controls {
   margin-top: var(--space-4);
 }
@@ -349,4 +368,39 @@ p {
   .terms dd {
     margin-bottom: 8px;
   }
+}
+
+/* ---------- things to try (task 0030) ---------- */
+.tours {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+.tour {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.tour h3 {
+  margin: 0 0 0.3em;
+  font-size: 17px;
+  font-weight: 600;
+}
+.tour .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.tour .chip {
+  background: var(--bg);
+}
+.tour .more {
+  margin-top: var(--space-3);
+  font-size: 14px;
+}
+.tour a {
+  color: var(--accent);
 }

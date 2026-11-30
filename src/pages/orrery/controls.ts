@@ -9,7 +9,6 @@
 import { byId } from "../../i18n/dom";
 import {
   earthHeliocentricAu,
-  observerFrame,
   sunMoonPosition,
   type Horizontal,
   type MoonPhaseKey,
@@ -20,17 +19,11 @@ import { compassKey, directionKey } from "./compass";
 import type { Text } from "./i18n";
 import { isTrueScale, scaleForCamera } from "./scale";
 import { moonPhaseAt } from "./scene";
-import { landingLook, SKY_ENLARGE_FACTOR, skyAt, skyKind, skyLight } from "./sky";
+import { SKY_ENLARGE_FACTOR, skyKind, skyLight } from "./sky";
 import { clampTime, parseSpeed, type OrreryState } from "./state";
 import { dateInputValue, parseDateTimeInputs, timeInputValue } from "./timeInput";
-import {
-  onSurface,
-  orbitView,
-  surfaceView,
-  viewAfterKey,
-  type SurfaceLook,
-  type ViewState,
-} from "./view";
+import { landingFor, parseTour, standOnEarthView, tourView } from "./tours";
+import { onSurface, orbitView, viewAfterKey, type SurfaceLook, type ViewState } from "./view";
 
 const PHASE_KEYS = {
   new: "phaseNew",
@@ -44,6 +37,14 @@ const PHASE_KEYS = {
 } as const satisfies Record<MoonPhaseKey, string>;
 
 const SKY_KEYS = { day: "skyDay", twilight: "skyTwilight", night: "skyNight" } as const;
+
+/**
+ * While time runs, the figure's aria-label changes at most this often (ms) –
+ * it is long, and would change every frame (task 0030); the latest text is
+ * written once the wait is over. A change while time stands still (the
+ * visitor's own move) is written at once.
+ */
+const ARIA_EVERY_MS = 1000;
 
 /** Below this elevation (deg, either side) the figure's label says "seen edge-on". */
 const SIDE_EDGE_DEG = 10;
@@ -73,27 +74,6 @@ function setText(el: Element, text: string): void {
 }
 function setAttr(el: Element, name: string, value: string): void {
   if (el.getAttribute(name) !== value) el.setAttribute(name, value);
-}
-
-/** Where the observer would look on landing now (towards the Sun or the Moon, see sky.ts). */
-export function landingFor(st: OrreryState): SurfaceLook {
-  const { latDeg, lonDeg } = st.location;
-  return landingLook(skyAt(st.tMs, observerFrame(st.tMs, latDeg, lonDeg)), latDeg);
-}
-
-/**
- * "Stand on the Earth": on the surface at the chosen place, looking as on
- * landing; the orbit camera above the place (for zooming out again).
- */
-export function standOnEarthView(st: OrreryState): ViewState {
-  const { latDeg, lonDeg } = st.location;
-  const [x, y, z] = observerFrame(st.tMs, latDeg, lonDeg).up;
-  const orbit = {
-    distance: 0,
-    azimuthDeg: (Math.atan2(y, x) * 180) / Math.PI,
-    elevationDeg: (Math.asin(z) * 180) / Math.PI,
-  };
-  return surfaceView(orbit, landingFor(st));
 }
 
 export function wireControls(deps: ControlsDeps): Controls {
@@ -131,6 +111,20 @@ export function wireControls(deps: ControlsDeps): Controls {
   el.viewSurface.addEventListener("click", () => {
     deps.moveCamera(standOnEarthView(deps.getState()), true);
   });
+  // "Things to try" (task 0030): a view and a speed, time running, the figure in sight.
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-tour]")) {
+    btn.addEventListener("click", () => {
+      const key = parseTour(btn.dataset["tour"]);
+      if (!key) return;
+      const st = deps.getState();
+      const aspect = el.canvas.clientWidth / Math.max(1, el.canvas.clientHeight);
+      const { view, speed } = tourView(key, st, aspect);
+      deps.update({ ...st, speed, playing: true });
+      deps.moveCamera(view, true);
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.canvas.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+    });
+  }
   el.enlarge.addEventListener("click", () => {
     const st = deps.getState();
     deps.update({ ...st, enlargeSky: !st.enlargeSky });
@@ -179,6 +173,28 @@ export function wireControls(deps: ControlsDeps): Controls {
       az: tx.fmt.deg(p.azDeg),
       dir: tx.t(compassKey(p.azDeg)),
     });
+
+  // Throttled aria-label: written now if the last write is old enough, else once the wait is over.
+  let ariaAt = -Infinity;
+  let ariaPending: string | null = null;
+  let ariaTimer: ReturnType<typeof setTimeout> | null = null;
+  const writeAria = (): void => {
+    ariaTimer = null;
+    if (ariaPending === null) return;
+    setAttr(el.canvas, "aria-label", ariaPending);
+    ariaPending = null;
+    ariaAt = performance.now();
+  };
+  const setAria = (label: string, throttled: boolean): void => {
+    if (label === el.canvas.getAttribute("aria-label")) {
+      ariaPending = null;
+      return;
+    }
+    ariaPending = label;
+    const wait = ariaAt + ARIA_EVERY_MS - performance.now();
+    if (!throttled || wait <= 0) writeAria();
+    else ariaTimer ??= setTimeout(writeAria, wait);
+  };
 
   return {
     show(st) {
@@ -233,9 +249,7 @@ export function wireControls(deps: ControlsDeps): Controls {
           side,
         });
       }
-      setAttr(
-        el.canvas,
-        "aria-label",
+      setAria(
         t("sceneAria", {
           when,
           view,
@@ -243,6 +257,7 @@ export function wireControls(deps: ControlsDeps): Controls {
           scale: `${scale}.`,
           motion: t(st.playing ? "sceneAriaPlaying" : "sceneAriaPaused"),
         }),
+        st.playing,
       );
       if (el.speed.value !== st.speed) el.speed.value = st.speed;
       const placeValue = placeMenuValue(st.location);

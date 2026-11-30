@@ -1,7 +1,7 @@
 /**
- * 3D model of Sun, Earth and Moon (orrery, tasks 0025, 0027) – German source
- * catalog. The page shows the space view with time controls; camera,
- * surface view and explanations follow in tasks 0028–0030 (final page name in 0030).
+ * 3D model of Sun, Earth and Moon (orrery, epic tasks 0025–0030) – German
+ * source catalog: space view, time controls, camera, surface view, labels in
+ * the figure, things to try and what the model shows.
  */
 export default {
   // Head
@@ -10,8 +10,6 @@ export default {
   description:
     "Ein 3D-Modell von Sonne, Erde und Mond an ihren wirklichen Positionen: Lass die Zeit laufen und sieh Tage, Monate und das Jahr vergehen.",
 
-  // Header
-  eyebrow: "3D-Modell · im Aufbau",
   heading: "Sonne, Erde, Mond in 3D",
   standfirst:
     "Sonne, Erde und Mond stehen hier dort, wo sie zum gewählten Zeitpunkt wirklich sind. Lass die Zeit laufen: Die Erde dreht sich, der Mond umrundet die Erde, und beide ziehen um die Sonne. Zoom bis auf die Erde hinunter, dann siehst du Sonne und Mond über den Himmel deines Ortes ziehen.",
@@ -46,14 +44,10 @@ export default {
   viewSystem: "Ganzes System",
   viewEarth: "Erde aus der Nähe",
   viewHintDrag: "Ziehen (Maus oder Finger): Ansicht drehen und kippen",
-  viewHintZoom:
-    "Mausrad oder zwei Finger: zoomen – nah an der Erde geht es weiter hinunter bis auf den Boden",
   viewHintKeys:
     "Tastatur, wenn das Bild ausgewählt ist: Pfeiltasten drehen (auf der Erde: umschauen), + und − zoomen",
   viewHintPresets:
     "Knöpfe unten im Bild: das ganze System, die Erde aus der Nähe oder auf der Erde stehen, an deinem Beobachtungsort",
-  viewHintScale:
-    "Je näher du der Erde kommst, desto näher sind die Größen am wahren Maßstab – das Schild oben links im Bild zeigt, wie stark vergrößert ist.",
 
   // Readout
   readoutWhen: "Zeitpunkt",
@@ -84,11 +78,6 @@ export default {
   phaseWaningGibbous: "Abnehmender Mond",
   phaseLastQuarter: "Abnehmender Halbmond",
   phaseWaningCrescent: "Abnehmende Sichel",
-
-  // Status note
-  statusHeading: "Was hier noch kommt",
-  statusText:
-    "Dieses Erklärstück ist im Aufbau. Als Nächstes kommen Erklärungen und Beschriftungen zu dem, was das Modell zeigt.",
 
   // Surface view (task 0029)
   viewSurface: "Auf der Erde stehen",
@@ -130,4 +119,75 @@ export default {
   legendObserver: "Roter Punkt auf der Erde: dein Beobachtungsort",
   legendHorizon: "Auf der Erde: der Horizont mit den Himmelsrichtungen",
   legendGrid: "Auf der Erde: Linien für 30° und 60° Höhe",
+
+  // Header, view help (final texts, task 0030)
+  eyebrow: "3D-Modell",
+  viewHintZoom:
+    "Mausrad über dem Bild oder zwei Finger: zoomen – nah an der Erde geht es weiter hinunter bis auf den Boden. Neben dem Bild scrollt das Mausrad wie gewohnt die Seite.",
+
+  // Labels in the figure, things to try, what the model shows (task 0030)
+  labelSun: "Sonne",
+  labelEarth: "Erde",
+  labelMoon: "Mond",
+  labelAxis: "Erdachse",
+  labelEarthOrbit: "Erdbahn (Ekliptik)",
+  labelMoonOrbit: "Mondbahn",
+  labelTerminator: "Tag-Nacht-Grenze",
+  labelObserver: "Dein Ort",
+  tryHeading: "Probier es aus",
+  tryIntro:
+    "Jeder Knopf wählt eine Ansicht und eine Geschwindigkeit und lässt die Zeit laufen. Anhalten kannst du jederzeit mit „Zeit anhalten“.",
+  tryDayHeading: "Ein Tag: Die Erde dreht sich",
+  tryDayText:
+    "Die Erde dreht sich in 24 Stunden einmal um ihre Achse. Von der Seite siehst du die Tag-Nacht-Grenze als Linie über die Erde. Dreht dein Ort – der rote Punkt – über diese Grenze in den Tag, geht für dich die Sonne auf; dreht er auf die Nachtseite, geht sie unter.",
+  tryDaySpace: "Aus dem All ansehen",
+  tryDayGround: "Vom Boden ansehen",
+  tryMonthHeading: "Ein Monat: Die Mondphasen",
+  tryMonthText:
+    "Der Mond umrundet die Erde in etwa einem Monat. Von oben siehst du: Die Hälfte des Mondes, die zur Sonne zeigt, ist immer hell. Von der Erde aus sehen wir je nach Stellung des Mondes mal mehr, mal weniger von dieser hellen Hälfte – das sind die Mondphasen. Die Phase steht auch unter dem Bild.",
+  tryMonthButton: "Mondbahn von oben ansehen",
+  tryYearHeading: "Ein Jahr: Die Jahreszeiten",
+  tryYearText:
+    "Die Erdachse ist geneigt und zeigt das ganze Jahr in dieselbe Richtung im Weltall. Im Juni ist deshalb die Nordhalbkugel der Sonne zugeneigt – dort ist Sommer –, im Dezember die Südhalbkugel.",
+  tryYearButton: "Ein Jahr ansehen",
+  tryYearLink: "Sonnenuntergang: warum er je nach Jahreszeit verschieden lang dauert",
+  tryNodesHeading: "18,6 Jahre: Die Mondbahn dreht sich",
+  tryNodesText:
+    "Die Mondbahn ist um etwa 5° gegen die Erdbahn geneigt. Ihre zwei Knoten (siehe unten) wandern in 18,6 Jahren einmal ganz herum – deshalb steigt der Mond in manchen Jahren höher am Himmel als in anderen. Die Neigung ist im Modell nicht übertrieben, also klein: Der Knopf zeigt die Erde fast genau von der Seite.",
+  tryNodesButton: "18,6 Jahre ansehen",
+  tryNodesLink: "Mondbahn: wie hoch der Mond in diesen Jahren steigt",
+  seeHeading: "Was du im Modell siehst",
+  termsSceneHeading: "Begriffe im Bild",
+  termEcliptic: "Ekliptik",
+  termEclipticDef:
+    "Die Ebene, in der die Erde um die Sonne läuft (im Bild: die Erdbahn). Von der Erde aus gesehen wandert die Sonne im Lauf eines Jahres entlang der Ekliptik durch die Sternbilder.",
+  termAxis: "Erdachse",
+  termAxisDef:
+    "Die gedachte Linie durch Nord- und Südpol, um die sich die Erde einmal am Tag dreht. Sie ist um etwa 23,4° gegen die Senkrechte auf der Ekliptik geneigt und zeigt immer in dieselbe Richtung, zum Polarstern.",
+  termTerminator: "Tag-Nacht-Grenze",
+  termTerminatorDef:
+    "Die Linie, die die von der Sonne beleuchtete Hälfte der Erde (oder des Mondes) von der dunklen trennt. Wer gerade auf ihr steht, sieht die Sonne auf- oder untergehen.",
+  termMoonOrbit: "Mondbahn",
+  termMoonOrbitDef:
+    "Der Mond läuft in etwa 27,3 Tagen einmal um die Erde. Bis er wieder dieselbe Phase zeigt, vergehen etwa 29,5 Tage, weil die Erde inzwischen ein Stück weiter um die Sonne gezogen ist.",
+  termNodes: "Knoten",
+  termNodesDef:
+    "Die zwei Punkte, an denen die Mondbahn die Ebene der Ekliptik kreuzt. Nur wenn Neu- oder Vollmond nahe bei einem Knoten steht, gibt es eine Sonnen- oder Mondfinsternis.",
+  termPhase: "Mondphase",
+  termPhaseDef:
+    "Wie viel von der beleuchteten Hälfte des Mondes wir von der Erde aus sehen: vom Neumond (nichts) über den Halbmond bis zum Vollmond (alles).",
+  scaleHeading: "Warum das Modell nicht maßstabsgetreu ist",
+  scaleText:
+    "In Wirklichkeit ist die Sonne 109-mal so breit wie die Erde und 150 Millionen km von ihr entfernt. Der Mond ist 384.000 km weit weg, etwa 30 Erddurchmesser. Aus der Ferne wären Erde und Mond unsichtbar klein, und die ganze Mondbahn wäre kleiner als die Sonne.",
+  scaleEnlarged:
+    "Aus der Ferne sind Sonne, Erde und Mond vergrößert gezeichnet, und der Mond steht weiter von der Erde weg. Das Schild oben links im Bild nennt die Faktoren.",
+  scaleCloser:
+    "Je näher du der Erde kommst, desto kleiner werden die Faktoren. Nah an der Erde und auf dem Boden stimmen alle Größen.",
+  scaleDirections:
+    "Richtungen stimmen immer, und die Erde steht immer im wahren Abstand von der Sonne.",
+  scalePhase:
+    "Weil der Mond aus der Ferne weiter weg gezeichnet ist, fällt das Sonnenlicht im Bild etwas anders auf ihn als in Wirklichkeit: Bei Halbmond kann seine Tag-Nacht-Grenze bis zu etwa 13° schief stehen. Die Mondphase unter dem Bild ist immer die wirkliche.",
+  speedHeading: "Warum sich die Erde bei hoher Geschwindigkeit seltsam dreht",
+  speedText:
+    "Bei „1 Woche“ und „30 Tage pro Sekunde“ dreht sich die Erde 7- bis 30-mal pro Sekunde – öfter, als der Bildschirm neue Bilder zeigt. Ihr Drehen sieht dann zufällig oder sogar rückwärts aus, wie die Räder einer Kutsche im Film.",
 };

@@ -9,11 +9,11 @@ import { loadLocation, saveLocation } from "../shared/location";
 import { createUrlSync } from "../shared/shareLink";
 import { PRESET_ANIMATION_MS, systemViewCamera } from "./camera";
 import { wireControls } from "./controls";
+import { createFigureLabels } from "./figureLabels";
 import type { Text } from "./i18n";
 import { startLoop } from "./loop";
 import { createSceneRenderer } from "./render/renderer";
 import { readSceneTheme } from "./render/theme";
-import { createSkyLabels } from "./skyLabels";
 import { advance, createState, MAX_FRAME_MS, type OrreryState } from "./state";
 import { orrerySearch, parseOrreryUrl, viewFromUrl } from "./url";
 import { interpolateView, orbitView, zoomDepth, type ViewState } from "./view";
@@ -78,7 +78,14 @@ const renderer = createSceneRenderer(
     onInput: () => loop?.wake(),
   },
 );
-const labels = createSkyLabels(byId("skyLabels", HTMLDivElement), tx);
+const viewControls = byId("viewControls", HTMLElement);
+const badge = byId("scaleBadge", HTMLElement);
+const labels = createFigureLabels(
+  byId("figLabels", HTMLDivElement),
+  canvas,
+  () => [badge, ...viewControls.children],
+  tx,
+);
 
 /** Draw the state; a drag or zoom of the visitor comes back as a new view. */
 function draw(): void {
@@ -88,8 +95,9 @@ function draw(): void {
     st = { ...st, view: drawn.view };
     cameraChosen();
   }
-  labels.update(drawn);
+  // Texts first: the labels keep clear of the scale badge as it now reads.
   controls?.show(st);
+  labels.update(drawn, st);
 }
 
 const loop = renderer
@@ -166,6 +174,7 @@ if (!renderer) {
     "timeControls",
     "placeControls",
     "viewHelp",
+    "tryIt",
   ]) {
     byId(id, HTMLElement).hidden = true;
   }
@@ -173,7 +182,13 @@ if (!renderer) {
 } else {
   new ResizeObserver(() => {
     renderer.resize();
+    labels.remeasure();
     draw();
   }).observe(canvas);
+  // Label sizes change once the web fonts are in.
+  void document.fonts.ready.then(() => {
+    labels.remeasure();
+    draw();
+  });
   draw();
 }

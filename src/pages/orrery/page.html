@@ -43,7 +43,7 @@
               tabindex="0"
               data-i18n-aria-label="orrery.figureHeading"
             ></canvas>
-            <div class="sky-labels" id="skyLabels" aria-hidden="true"></div>
+            <div class="fig-labels" id="figLabels" aria-hidden="true"></div>
             <p class="scale-badge" id="scaleBadge"></p>
             <div class="view-presets" id="viewControls" role="group" aria-labelledby="viewHeading">
               <h3 class="visually-hidden" id="viewHeading" data-i18n="orrery.viewHeading"></h3>
@@ -137,7 +137,6 @@
               <li data-i18n="orrery.viewHintPresets"></li>
               <li data-i18n="orrery.viewHintSurface"></li>
             </ul>
-            <p data-i18n="orrery.viewHintScale"></p>
           </div>
           <h3 class="legend-heading" data-i18n="orrery.legendHeading"></h3>
           <ul class="legend">
@@ -169,10 +168,99 @@
         </div>
       </section>
 
-      <section class="band">
+      <section class="band" id="tryIt" aria-labelledby="tryHeading">
         <div class="wrap">
-          <h2 data-i18n="orrery.statusHeading"></h2>
-          <p data-i18n="orrery.statusText"></p>
+          <h2 id="tryHeading" data-i18n="orrery.tryHeading"></h2>
+          <p data-i18n="orrery.tryIntro"></p>
+          <div class="tours">
+            <section class="tour" aria-labelledby="tryDayHeading">
+              <h3 id="tryDayHeading" data-i18n="orrery.tryDayHeading"></h3>
+              <p data-i18n="orrery.tryDayText"></p>
+              <div class="row">
+                <button
+                  class="chip"
+                  type="button"
+                  data-tour="day"
+                  data-i18n="orrery.tryDaySpace"
+                ></button>
+                <button
+                  class="chip"
+                  type="button"
+                  data-tour="dayGround"
+                  data-i18n="orrery.tryDayGround"
+                ></button>
+              </div>
+            </section>
+            <section class="tour" aria-labelledby="tryMonthHeading">
+              <h3 id="tryMonthHeading" data-i18n="orrery.tryMonthHeading"></h3>
+              <p data-i18n="orrery.tryMonthText"></p>
+              <div class="row">
+                <button
+                  class="chip"
+                  type="button"
+                  data-tour="month"
+                  data-i18n="orrery.tryMonthButton"
+                ></button>
+              </div>
+            </section>
+            <section class="tour" aria-labelledby="tryYearHeading">
+              <h3 id="tryYearHeading" data-i18n="orrery.tryYearHeading"></h3>
+              <p data-i18n="orrery.tryYearText"></p>
+              <div class="row">
+                <button
+                  class="chip"
+                  type="button"
+                  data-tour="year"
+                  data-i18n="orrery.tryYearButton"
+                ></button>
+              </div>
+              <p class="more"><a href="sunset.html" data-i18n="orrery.tryYearLink"></a></p>
+            </section>
+            <section class="tour" aria-labelledby="tryNodesHeading">
+              <h3 id="tryNodesHeading" data-i18n="orrery.tryNodesHeading"></h3>
+              <p data-i18n="orrery.tryNodesText"></p>
+              <div class="row">
+                <button
+                  class="chip"
+                  type="button"
+                  data-tour="nodes"
+                  data-i18n="orrery.tryNodesButton"
+                ></button>
+              </div>
+              <p class="more"><a href="./" data-i18n="orrery.tryNodesLink"></a></p>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="seeHeading">
+        <div class="wrap">
+          <h2 id="seeHeading" data-i18n="orrery.seeHeading"></h2>
+          <h3 class="legend-heading" data-i18n="orrery.termsSceneHeading"></h3>
+          <dl class="terms">
+            <dt data-i18n="orrery.termEcliptic"></dt>
+            <dd data-i18n="orrery.termEclipticDef"></dd>
+            <dt data-i18n="orrery.termAxis"></dt>
+            <dd data-i18n="orrery.termAxisDef"></dd>
+            <dt data-i18n="orrery.termTerminator"></dt>
+            <dd data-i18n="orrery.termTerminatorDef"></dd>
+            <dt data-i18n="orrery.termMoonOrbit"></dt>
+            <dd data-i18n="orrery.termMoonOrbitDef"></dd>
+            <dt data-i18n="orrery.termNodes"></dt>
+            <dd data-i18n="orrery.termNodesDef"></dd>
+            <dt data-i18n="orrery.termPhase"></dt>
+            <dd data-i18n="orrery.termPhaseDef"></dd>
+          </dl>
+          <h3 class="legend-heading" data-i18n="orrery.scaleHeading"></h3>
+          <p data-i18n="orrery.scaleText"></p>
+          <ul class="list">
+            <li data-i18n="orrery.scaleEnlarged"></li>
+            <li data-i18n="orrery.scaleCloser"></li>
+            <li data-i18n="orrery.scaleDirections"></li>
+          </ul>
+          <p data-i18n="orrery.scalePhase"></p>
+          <h3 class="legend-heading" data-i18n="orrery.speedHeading"></h3>
+          <p data-i18n="orrery.speedText"></p>
         </div>
       </section>
     </main>

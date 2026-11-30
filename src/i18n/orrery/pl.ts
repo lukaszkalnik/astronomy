@@ -7,7 +7,6 @@ export default {
   description:
     "Model 3D Słońca, Ziemi i Księżyca w ich prawdziwych położeniach: puść czas i zobacz, jak mijają dni, miesiące i rok.",
 
-  eyebrow: "Model 3D · w budowie",
   heading: "Słońce, Ziemia i Księżyc w 3D",
   standfirst:
     "Słońce, Ziemia i Księżyc stoją tu tam, gdzie naprawdę są w wybranej chwili. Puść czas: Ziemia się obraca, Księżyc krąży wokół Ziemi, a oba ciała wędrują wokół Słońca. Przybliż aż do powierzchni Ziemi, a zobaczysz, jak Słońce i Księżyc wędrują po niebie nad twoim miejscem.",
@@ -38,14 +37,10 @@ export default {
   viewSystem: "Cały układ",
   viewEarth: "Ziemia z bliska",
   viewHintDrag: "Przeciąganie (myszą lub palcem): obracanie i przechylanie widoku",
-  viewHintZoom:
-    "Kółko myszy lub dwa palce: przybliżanie i oddalanie – tuż przy Ziemi zjeżdżasz dalej, aż na jej powierzchnię",
   viewHintKeys:
     "Klawiatura, gdy obraz jest zaznaczony: strzałki obracają (na Ziemi: rozglądanie się), + i − przybliżają i oddalają",
   viewHintPresets:
     "Przyciski na dole obrazu: cały układ, Ziemia z bliska albo stanie na Ziemi w twoim miejscu obserwacji",
-  viewHintScale:
-    "Im bliżej Ziemi, tym bardziej rozmiary zbliżają się do prawdziwej skali – etykieta w lewym górnym rogu obrazu pokazuje, jak bardzo są powiększone.",
 
   readoutWhen: "Data i godzina",
   readoutPhase: "Faza Księżyca",
@@ -73,10 +68,6 @@ export default {
   phaseWaningGibbous: "Księżyc ubywający",
   phaseLastQuarter: "Ostatnia kwadra",
   phaseWaningCrescent: "Sierp ubywający",
-
-  statusHeading: "Co jeszcze powstanie",
-  statusText:
-    "To objaśnienie jest w budowie. W kolejnym kroku: objaśnienia i podpisy do tego, co pokazuje model.",
 
   // Surface view (task 0029)
   viewSurface: "Stań na Ziemi",
@@ -118,4 +109,75 @@ export default {
   legendObserver: "Czerwona kropka na Ziemi: twoje miejsce obserwacji",
   legendHorizon: "Na Ziemi: horyzont z kierunkami świata",
   legendGrid: "Na Ziemi: linie na wysokości 30° i 60°",
+
+  // Header, view help (final texts, task 0030)
+  eyebrow: "Model 3D",
+  viewHintZoom:
+    "Kółko myszy nad rysunkiem lub dwa palce: przybliżanie i oddalanie – tuż przy Ziemi zjeżdżasz dalej, aż na jej powierzchnię. Obok rysunku kółko przewija stronę jak zwykle.",
+
+  // Labels in the figure, things to try, what the model shows (task 0030)
+  labelSun: "Słońce",
+  labelEarth: "Ziemia",
+  labelMoon: "Księżyc",
+  labelAxis: "Oś Ziemi",
+  labelEarthOrbit: "Orbita Ziemi (ekliptyka)",
+  labelMoonOrbit: "Orbita Księżyca",
+  labelTerminator: "Granica dnia i nocy",
+  labelObserver: "Twoje miejsce",
+  tryHeading: "Wypróbuj",
+  tryIntro:
+    "Każdy przycisk wybiera widok i prędkość, a potem puszcza czas. Zatrzymasz go w każdej chwili przyciskiem „Zatrzymaj czas”.",
+  tryDayHeading: "Jeden dzień: Ziemia się obraca",
+  tryDayText:
+    "Ziemia obraca się wokół swojej osi raz na 24 godziny. Z boku widać granicę dnia i nocy jako linię na Ziemi. Gdy twoje miejsce – czerwona kropka – przechodzi przez nią na stronę dzienną, wschodzi dla ciebie Słońce; gdy przechodzi na stronę nocną, Słońce zachodzi.",
+  tryDaySpace: "Zobacz z kosmosu",
+  tryDayGround: "Zobacz z ziemi",
+  tryMonthHeading: "Jeden miesiąc: fazy Księżyca",
+  tryMonthText:
+    "Księżyc okrąża Ziemię mniej więcej w miesiąc. Z góry widać, że połowa Księżyca zwrócona do Słońca jest zawsze oświetlona. Z Ziemi widzimy raz więcej, raz mniej tej jasnej połowy – zależnie od położenia Księżyca. To właśnie fazy Księżyca. Fazę podajemy też pod rysunkiem.",
+  tryMonthButton: "Zobacz orbitę Księżyca z góry",
+  tryYearHeading: "Jeden rok: pory roku",
+  tryYearText:
+    "Oś Ziemi jest nachylona i przez cały rok wskazuje ten sam kierunek w przestrzeni. Dlatego w czerwcu półkula północna jest nachylona ku Słońcu – jest tam lato – a w grudniu półkula południowa.",
+  tryYearButton: "Zobacz jeden rok",
+  tryYearLink: "Zachód słońca: dlaczego trwa dłużej lub krócej zależnie od pory roku",
+  tryNodesHeading: "18,6 roku: orbita Księżyca się obraca",
+  tryNodesText:
+    "Orbita Księżyca jest nachylona o około 5° do orbity Ziemi. Jej dwa węzły (zob. niżej) obiegają całe koło w 18,6 roku – dlatego w niektórych latach Księżyc wznosi się na niebie wyżej niż w innych. W modelu nachylenie nie jest przesadzone, więc jest małe: przycisk pokazuje Ziemię niemal dokładnie z boku.",
+  tryNodesButton: "Zobacz 18,6 roku",
+  tryNodesLink: "Droga Księżyca: jak wysoko Księżyc wznosi się w tych latach",
+  seeHeading: "Co pokazuje model",
+  termsSceneHeading: "Pojęcia na rysunku",
+  termEcliptic: "Ekliptyka",
+  termEclipticDef:
+    "Płaszczyzna, w której Ziemia obiega Słońce (na rysunku: orbita Ziemi). Widziane z Ziemi Słońce w ciągu roku wędruje wzdłuż ekliptyki przez gwiazdozbiory.",
+  termAxis: "Oś Ziemi",
+  termAxisDef:
+    "Wyobrażona linia przez biegun północny i południowy, wokół której Ziemia obraca się raz na dobę. Jest nachylona o około 23,4° względem prostopadłej do ekliptyki i zawsze wskazuje ten sam kierunek – w stronę Gwiazdy Polarnej.",
+  termTerminator: "Granica dnia i nocy (terminator)",
+  termTerminatorDef:
+    "Linia oddzielająca oświetloną przez Słońce połowę Ziemi (lub Księżyca) od ciemnej. Kto na niej stoi, widzi wschód lub zachód Słońca.",
+  termMoonOrbit: "Orbita Księżyca",
+  termMoonOrbitDef:
+    "Księżyc obiega Ziemię w około 27,3 dnia. Tę samą fazę pokazuje znowu dopiero po około 29,5 dnia, bo w tym czasie Ziemia przesunęła się dalej po swojej orbicie wokół Słońca.",
+  termNodes: "Węzły",
+  termNodesDef:
+    "Dwa punkty, w których orbita Księżyca przecina płaszczyznę ekliptyki. Zaćmienie Słońca lub Księżyca zdarza się tylko wtedy, gdy nów lub pełnia wypada blisko węzła.",
+  termPhase: "Faza Księżyca",
+  termPhaseDef:
+    "Jaką część oświetlonej połowy Księżyca widzimy z Ziemi: od nowiu (nic) przez kwadry do pełni (całość).",
+  scaleHeading: "Dlaczego model nie jest w skali",
+  scaleText:
+    "W rzeczywistości Słońce jest 109 razy szersze od Ziemi i oddalone od niej o 150 milionów km. Księżyc jest oddalony o 384 000 km, czyli około 30 średnic Ziemi. Z daleka Ziemia i Księżyc byłyby niewidocznie małe, a cała orbita Księżyca byłaby mniejsza od Słońca.",
+  scaleEnlarged:
+    "Z daleka Słońce, Ziemia i Księżyc są narysowane w powiększeniu, a Księżyc dalej od Ziemi. Plakietka w lewym górnym rogu rysunku podaje współczynniki.",
+  scaleCloser:
+    "Im bliżej Ziemi jesteś, tym mniejsze są współczynniki. Blisko Ziemi i na jej powierzchni wszystkie rozmiary są prawdziwe.",
+  scaleDirections:
+    "Kierunki są zawsze prawdziwe, a Ziemia jest zawsze w prawdziwej odległości od Słońca.",
+  scalePhase:
+    "Ponieważ z daleka Księżyc jest narysowany dalej, światło Słońca pada na niego na rysunku nieco inaczej niż w rzeczywistości: w okolicy kwadr jego granica dnia i nocy może być przekrzywiona nawet o około 13°. Faza Księżyca pod rysunkiem jest zawsze prawdziwa.",
+  speedHeading: "Dlaczego przy dużej prędkości Ziemia dziwnie się obraca",
+  speedText:
+    "Przy „1 tydzień” i „30 dni na sekundę” Ziemia obraca się 7–30 razy na sekundę – częściej, niż ekran pokazuje nowe obrazy. Jej obrót wygląda wtedy przypadkowo, a nawet jakby do tyłu, jak koła dyliżansu na filmie.",
 } satisfies OrreryCatalog;

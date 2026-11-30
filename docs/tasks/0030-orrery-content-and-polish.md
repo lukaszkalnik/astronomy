@@ -1,6 +1,6 @@
 # 0030 – 3D model: explanations, labels, accessibility and performance
 
-- **Status:** todo
+- **Status:** done
 - **Phase:** 4
 - **Depends on:** 0029
 - **Estimate:** M
@@ -76,11 +76,86 @@ Leftovers from 0029 (to decide / do here):
   colours are first drafts; no stars yet (out of scope of 0029).
 
 ## Acceptance criteria
-- [ ] Text review in de, en (+ en-US), fr, pl (Workflow 7)
-- [ ] Screenshot review: space view, Earth view, surface by day / night, at
+- [x] Text review in de, en (+ en-US), fr, pl (Workflow 7)
+- [x] Screenshot review: space view, Earth view, surface by day / night, at
       desktop and 360 px, fr and pl; labels never overlap
-- [ ] axe check of the page without serious violations
-- [ ] `@visual` baselines regenerated and reviewed
-- [ ] `npm run check`, build, E2E green; README, CLAUDE.md, Roadmap updated
+- [x] axe check of the page without serious violations
+- [x] `@visual` baselines regenerated and reviewed
+- [x] `npm run check`, build, E2E green; README, CLAUDE.md, Roadmap updated
 
 ## Notes / log
+- 2026-11-30 – done.
+  - **Labels in the figure (req. 2):** HTML over the canvas (crisp in every
+    language), one layer for both scenes (`figureLabels.ts`, replaces
+    `skyLabels.ts`). Space: Sun, Earth, Moon, Earth's axis (from 14 px Earth
+    radius), Earth's orbit "(ecliptic)", Moon's orbit, and close to the Earth
+    (≥ 60 px) the day–night line and "Your place". Surface: Sun, Moon (when
+    up), compass points (main first), altitude degrees (every 45°).
+    `labelSpots.ts` (pure) turns the scene into candidate boxes (right, left,
+    above, below, then diagonals; orbits: several points along the line);
+    `labelPlacement.ts` (pure, on `src/lib/labelLayout.ts`) takes the first
+    free one per label in priority order, clear of other labels, the bodies'
+    discs (a body's own features may lie on it), the preset chips and the
+    badge; lines are avoided where possible; no free spot ⇒ hidden. Labels
+    sit on a dark see-through plate: AA contrast on the bright day sky and
+    the Sun's glow (white text on the light sky was ≈ 1.6:1 before).
+  - **Phones:** the preset chips moved below the view (≤ 560 px): on the
+    figure they wrapped to two rows over the horizon, so the compass labels
+    had no room (0029 leftover).
+  - **Text (req. 1):** final eyebrow, status section removed. New sections:
+    "Things to try" (cards with buttons: one day from space / from the
+    ground, one month from above, one year, 18.6 years edge-on; links to the
+    sunset and moon path pages), "What the model shows" with a glossary
+    (`<dl>`: ecliptic, Earth's axis, day–night line, Moon's orbit, nodes,
+    Moon phase), why the model is not to scale (true sizes, what is
+    enlarged, directions true, the Moon's phase angle off by up to ≈ 13° at
+    the quarters while the readout is real – 0027 leftover) and why the
+    Earth's spin looks odd at 1 week / 30 days per second (stroboscope – 0027
+    leftover: explained rather than frozen). Zoom hint: the wheel zooms only
+    over the figure and scrolls the page beside it (0028 leftover: kept,
+    hinted). Glossary rows added (terminator, node, observer's place).
+  - **Tours (`tours.ts`):** each button sets view + speed and lets time run
+    (also with reduced motion: it is the visitor's own action), then scrolls
+    the figure into view. "One day" looks from 90° clockwise of the Sun,
+    where the boundary in front is the *morning* one (first try showed the
+    evening side; unit test: at sunrise the observer faces the camera, in
+    Cologne and Sydney).
+  - **Moon's tilt (0027 leftover):** not exaggerated – directions stay true;
+    the 18.6-year view is nearly edge-on and the text says the tilt is small.
+  - **Camera in the Sun (0028 leftover):** rare (camera exactly on the Sun's
+    side at 0.6–1 AU), not fixed here → 0036.
+  - **Accessibility (req. 3):** while time runs the aria-label changes at
+    most once a second (the latest text follows when the wait is over); a
+    change while time stands still is written at once. axe: zero violations
+    (all languages, incl. surface view). Labels `aria-hidden` (the aria-label
+    says the same). Nothing by colour alone (labels name the lines too).
+  - **Performance (req. 4), budget:** three.js its own chunk (569 kB min /
+    140 kB gzip; budget: < 600 kB, the warning limit), page code 36 kB
+    (14 kB gzip), Earth map 115 kB WebP – loaded after the first frame
+    (`TextureLoader`, already lazy; `data-ready` marks it), fonts 81 kB.
+    Pixel 7 emulation, 4× CPU throttling, in the cloud container
+    (SwiftShader = CPU rendering, so a pessimistic bound): first frame with
+    the map 1.7 s (system view) / 1.3 s (surface); 47 fps in the space view,
+    33 fps on the ground with time running. Real-phone check → 0036.
+  - **Site (req. 5):** the nav entry exists since 0025; at 360 px it still
+    shows all three explainers on two rows – 0013 stays parked (owner to
+    decide, see Roadmap). README updated; epic marked done.
+  - **E2E:** labels name the bodies and never overlap each other or the
+    chips (fr, pl, desktop + Pixel 7); the tours set speed / view / surface;
+    aria-label throttle; no WebGL hides the tours. The helper ignores
+    `net::ERR_ABORTED` (a request cancelled by the test's own reload – the
+    favicon, now that the page is ready sooner). `@visual`: all ten orrery
+    baselines regenerated and reviewed (labels, chips below the view on
+    phones); the night-moon one had to be deleted first – white label text on
+    the near-black sky stayed inside the tolerance, so the update kept the
+    old PNG. Repeated runs stable.
+  - **Review (Workflow 7):** texts read in de / en / fr / pl (French narrow
+    spaces, Polish and German wording fixed: "mniej więcej w miesiąc", "Bei
+    Halbmond"); en-US needs no variants (no towards / quotes). Screenshots:
+    desktop de / fr / pl space, Earth, surface day / night, day / month /
+    nodes tours; 360 px fr / pl full page and surface. Fixed: stale badge
+    size when laying out labels (labels now after the texts), Moon label lost
+    on phones, low contrast by day, morning / evening side of the day tour.
+  - **Leftovers → [0036](0036-orrery-follow-ups.md):** descent hand-over and
+    blurry map, sky colours / stars, camera inside the Sun, orbit label spots
+    on phones, fps on a real phone.

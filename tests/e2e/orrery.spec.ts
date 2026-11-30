@@ -363,7 +363,7 @@ test.describe("surface view (task 0029)", () => {
     await ready(page);
     const scene = page.locator("#scene");
     await expect(scene).toHaveAttribute("aria-label", /die Erde mit geneigter Achse aus der Nähe/);
-    await expect(page.locator("#skyLabels")).toBeHidden();
+    await expect(page.locator("#figLabels")).toHaveAttribute("data-mode", "space");
     const c = await sceneCentre(page);
     await page.mouse.move(c.x, c.y);
     // Four steps of about 0.6 e-folds each: the descent takes 2, the rest narrows the view.
@@ -377,7 +377,7 @@ test.describe("surface view (task 0029)", () => {
       prev = shot;
     }
     await expect(scene).toHaveAttribute("aria-label", /vom Boden in Köln gesehen, Blick nach/);
-    await expect(page.locator("#skyLabels")).toBeVisible();
+    await expect(page.locator("#figLabels")).toHaveAttribute("data-mode", "surface");
     await expect(page.locator("#scaleBadge")).toHaveText("Maßstabsgetreu");
     const landed = await surfaceParams(page);
     expect(landed).toMatchObject({ desc: "1", place: "cologne" });
@@ -435,7 +435,8 @@ test.describe("surface view (task 0029)", () => {
       /vom Boden in Köln gesehen, Blick nach Südosten, Nacht: Sonne 37° unter dem Horizont/,
     );
     expect(Number((await surfaceParams(page))["laz"])).toBeCloseTo(135, 0);
-    await expect(page.locator("#skyLabels")).toContainText("SO");
+    await expect(page.locator('#figLabels [data-label="compass.compassSE"]')).toHaveText("SO");
+    await expect(page.locator('#figLabels [data-label="skyMoon"]')).toBeVisible();
 
     // Enlarge: the badge says so, the link keeps it.
     await expect(enlarge).toBeVisible();
@@ -541,6 +542,103 @@ test.describe("phone at 360 px", () => {
   });
 });
 
+test.describe("labels, things to try, aria-label (task 0030)", () => {
+  /** Boxes of the labels on show, relative to the figure. */
+  async function shownLabels(page: Page) {
+    return page.locator("#figLabels .fig-label:not(.off)").evaluateAll((els) =>
+      els
+        .filter((el) => getComputedStyle(el).display !== "none")
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return {
+            key: (el as HTMLElement).dataset["label"] ?? "",
+            x: r.x,
+            y: r.y,
+            w: r.width,
+            h: r.height,
+          };
+        }),
+    );
+  }
+  const overlap = (a: { x: number; y: number; w: number; h: number }, b: typeof a): boolean =>
+    a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+  for (const lang of ["fr", "pl"]) {
+    test(`space labels name the bodies and orbits and never overlap (${lang})`, async ({
+      page,
+    }) => {
+      await pauseClock(page);
+      // A week after new moon: the Moon stands clear of the Earth.
+      await page.goto(`${lang}/orrery.html?d=2026-03-27T12:00Z`);
+      await page.clock.runFor(200);
+      await ready(page);
+      await expect(page.locator("#figLabels")).toHaveAttribute("data-mode", "space");
+      const labels = await shownLabels(page);
+      const keys = labels.map((l) => l.key);
+      expect(keys).toEqual(expect.arrayContaining(["sun", "earth", "moon"]));
+      const chips = await page.locator("#viewControls .chip, #scaleBadge").evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          return { key: el.id, x: r.x, y: r.y, w: r.width, h: r.height };
+        }),
+      );
+      const fig = await page.locator("#scene").boundingBox();
+      for (const [i, a] of labels.entries()) {
+        for (const b of [...labels.slice(i + 1), ...chips])
+          expect(overlap(a, b), `${a.key} / ${b.key}`).toBe(false);
+        // Inside the figure.
+        expect(a.x).toBeGreaterThanOrEqual(fig?.x ?? 0);
+        expect(a.x + a.w).toBeLessThanOrEqual((fig?.x ?? 0) + (fig?.width ?? 0));
+      }
+    });
+  }
+
+  test("“One day”: close to the Earth, an hour per second, time running", async ({ page }) => {
+    const problems = trackProblems(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await pauseClock(page);
+    await page.goto("de/orrery.html?d=2026-03-20T12:00Z");
+    await ready(page);
+    await expect(page.locator("#play")).toHaveText("Zeit laufen lassen");
+    await page.getByRole("button", { name: "Aus dem All ansehen" }).click();
+    await expect(page.locator("#speed")).toHaveValue("hour");
+    await expect(page.locator("#play")).toHaveText("Zeit anhalten");
+    await page.clock.runFor(200);
+    expect((await cameraParams(page)).dist).toBeCloseTo(0.003, 6);
+    await expect(page.locator('#figLabels [data-label="terminator"]')).toBeVisible();
+    await expect(page.locator('#figLabels [data-label="axis"]')).toBeVisible();
+
+    await page.getByRole("button", { name: "Vom Boden ansehen" }).click();
+    await page.clock.runFor(200);
+    await expect(page.locator("#viewSurface")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#figLabels")).toHaveAttribute("data-mode", "surface");
+
+    await page.getByRole("button", { name: "Ein Jahr ansehen" }).click();
+    await expect(page.locator("#speed")).toHaveValue("week");
+    await page.getByRole("button", { name: "18,6 Jahre ansehen" }).click();
+    await expect(page.locator("#speed")).toHaveValue("month");
+    await page.getByRole("button", { name: "Mondbahn von oben ansehen" }).click();
+    await expect(page.locator("#speed")).toHaveValue("day");
+    expectNoProblems(problems);
+  });
+
+  test("while time runs, the aria-label changes at most once a second", async ({ page }) => {
+    await pauseClock(page);
+    await page.goto("de/orrery.html?d=2026-03-20T12:00Z");
+    await ready(page);
+    await page.locator("#speed").selectOption("hour");
+    const scene = page.locator("#scene");
+    const seen = new Set<string>();
+    for (let i = 0; i < 30; i++) {
+      await page.clock.runFor(100);
+      seen.add((await scene.getAttribute("aria-label")) ?? "");
+    }
+    // 3 s at an hour per second: three hours pass, the label (to the minute) changes ≤ 4 times.
+    expect(seen.size).toBeGreaterThanOrEqual(2);
+    expect(seen.size).toBeLessThanOrEqual(4);
+  });
+});
+
 test("without WebGL the page explains why instead of showing an empty figure", async ({ page }) => {
   const problems = trackProblems(page);
   await page.addInitScript(() => {
@@ -565,6 +663,7 @@ test("without WebGL the page explains why instead of showing an empty figure", a
   await expect(page.locator("#noWebgl")).toContainText("WebGL");
   await expect(page.locator("#scene")).toBeHidden();
   await expect(page.locator("#timeControls")).toBeHidden();
+  await expect(page.locator("#tryIt")).toBeHidden();
   expectNoProblems(problems);
 });
 

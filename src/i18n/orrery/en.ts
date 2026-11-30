@@ -7,7 +7,6 @@ export default {
   description:
     "A 3D model of the Sun, the Earth and the Moon at their real positions: let time run and watch the days, months and the year go by.",
 
-  eyebrow: "3D model · work in progress",
   heading: "Sun, Earth and Moon in 3D",
   standfirst:
     "The Sun, the Earth and the Moon stand here where they really are at the chosen moment. Let time run: the Earth turns, the Moon circles the Earth, and both travel around the Sun. Zoom all the way down to the Earth and watch the Sun and the Moon cross the sky above your place.",
@@ -39,14 +38,10 @@ export default {
   viewSystem: "Whole system",
   viewEarth: "Earth close up",
   viewHintDrag: "Drag (mouse or finger): turn and tilt the view",
-  viewHintZoom:
-    "Mouse wheel or two fingers: zoom – close to the Earth, it goes on down to the ground",
   viewHintKeys:
     "Keyboard, once the picture is selected: arrow keys turn (on the Earth: look around), + and − zoom",
   viewHintPresets:
     "Buttons at the bottom of the picture: the whole system, the Earth close up, or standing on the Earth at your place",
-  viewHintScale:
-    "The closer you come to the Earth, the closer the sizes get to the true scale – the label at the top left of the picture shows how much they are enlarged.",
 
   readoutWhen: "Date and time",
   readoutPhase: "Moon phase",
@@ -74,10 +69,6 @@ export default {
   phaseWaningGibbous: "Waning gibbous",
   phaseLastQuarter: "Last quarter",
   phaseWaningCrescent: "Waning crescent",
-
-  statusHeading: "What is still to come",
-  statusText:
-    "This explainer is being built. Next up: explanations and labels for what the model shows.",
 
   // Surface view (task 0029)
   viewSurface: "Stand on the Earth",
@@ -119,4 +110,75 @@ export default {
   legendObserver: "Red dot on the Earth: your place",
   legendHorizon: "On the Earth: the horizon with the compass directions",
   legendGrid: "On the Earth: lines at 30° and 60° height",
+
+  // Header, view help (final texts, task 0030)
+  eyebrow: "3D model",
+  viewHintZoom:
+    "Mouse wheel over the figure or two fingers: zoom – close to the Earth, it goes on down to the ground. Next to the figure, the wheel scrolls the page as usual.",
+
+  // Labels in the figure, things to try, what the model shows (task 0030)
+  labelSun: "Sun",
+  labelEarth: "Earth",
+  labelMoon: "Moon",
+  labelAxis: "Earth’s axis",
+  labelEarthOrbit: "Earth’s orbit (ecliptic)",
+  labelMoonOrbit: "Moon’s orbit",
+  labelTerminator: "Day–night line",
+  labelObserver: "Your place",
+  tryHeading: "Things to try",
+  tryIntro:
+    "Each button picks a view and a speed and lets time run. You can stop it at any time with the Pause time button.",
+  tryDayHeading: "One day: the Earth turns",
+  tryDayText:
+    "The Earth turns once about its axis in 24 hours. Seen from the side, the day–night line runs across the Earth. When your place – the red dot – turns across it into daylight, the Sun rises for you; when it turns onto the night side, the Sun sets.",
+  tryDaySpace: "Watch from space",
+  tryDayGround: "Watch from the ground",
+  tryMonthHeading: "One month: the Moon’s phases",
+  tryMonthText:
+    "The Moon circles the Earth in about a month. From above you can see that the half of the Moon facing the Sun is always lit. From the Earth we see more or less of that lit half, depending on where the Moon is – these are the Moon’s phases. The phase is also given below the figure.",
+  tryMonthButton: "View the Moon’s orbit from above",
+  tryYearHeading: "One year: the seasons",
+  tryYearText:
+    "The Earth’s axis is tilted and points in the same direction in space all year round. So in June the northern hemisphere is tilted to the Sun – it is summer there – and in December the southern hemisphere is.",
+  tryYearButton: "Watch one year",
+  tryYearLink: "Sunset: why sunsets last longer or shorter with the seasons",
+  tryNodesHeading: "18.6 years: the Moon’s orbit turns",
+  tryNodesText:
+    "The Moon’s orbit is tilted by about 5° to the Earth’s orbit. Its two nodes (see below) go all the way round once in 18.6 years – which is why the Moon climbs higher in the sky in some years than in others. The tilt is not exaggerated in the model, so it is small: the button shows the Earth almost exactly edge-on.",
+  tryNodesButton: "Watch 18.6 years",
+  tryNodesLink: "Moon path: how high the Moon climbs in these years",
+  seeHeading: "What the model shows",
+  termsSceneHeading: "Terms in the figure",
+  termEcliptic: "Ecliptic",
+  termEclipticDef:
+    "The plane in which the Earth travels around the Sun (in the figure: the Earth’s orbit). Seen from the Earth, the Sun moves along the ecliptic through the constellations over the year.",
+  termAxis: "Earth’s axis",
+  termAxisDef:
+    "The imaginary line through the North and South Poles that the Earth turns about once a day. It is tilted by about 23.4° from the perpendicular to the ecliptic and always points the same way, at the Pole Star.",
+  termTerminator: "Day–night line (terminator)",
+  termTerminatorDef:
+    "The line that separates the half of the Earth (or of the Moon) lit by the Sun from the dark half. Anyone standing on it sees the Sun rise or set.",
+  termMoonOrbit: "Moon’s orbit",
+  termMoonOrbitDef:
+    "The Moon goes once around the Earth in about 27.3 days. It takes about 29.5 days to show the same phase again, because meanwhile the Earth has moved on along its orbit around the Sun.",
+  termNodes: "Nodes",
+  termNodesDef:
+    "The two points where the Moon’s orbit crosses the plane of the ecliptic. A solar or lunar eclipse happens only when a new or full moon falls close to a node.",
+  termPhase: "Moon phase",
+  termPhaseDef:
+    "How much of the Moon’s lit half we see from the Earth: from new moon (none of it) through the quarters to full moon (all of it).",
+  scaleHeading: "Why the model is not to scale",
+  scaleText:
+    "In reality the Sun is 109 times as wide as the Earth and 150 million km away from it. The Moon is 384,000 km away, about 30 Earth diameters. From far away the Earth and the Moon would be invisibly small, and the whole of the Moon’s orbit would be smaller than the Sun.",
+  scaleEnlarged:
+    "From far away, the Sun, the Earth and the Moon are drawn enlarged, and the Moon further from the Earth. The badge at the top left of the figure gives the factors.",
+  scaleCloser:
+    "The closer you come to the Earth, the smaller the factors. Close to the Earth and on the ground, all sizes are true.",
+  scaleDirections:
+    "Directions are always true, and the Earth is always at its true distance from the Sun.",
+  scalePhase:
+    "Because the Moon is drawn further away when seen from afar, sunlight falls on it a little differently in the figure than in reality: around the quarters, its day–night line can be tilted by up to about 13°. The Moon phase below the figure is always the real one.",
+  speedHeading: "Why the Earth seems to spin oddly at high speed",
+  speedText:
+    "At 1 week and 30 days per second, the Earth turns 7 to 30 times a second – more often than the screen shows new pictures. Its spin then looks random or even backwards, like the wheels of a carriage in a film.",
 } satisfies OrreryCatalog;

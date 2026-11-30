@@ -52,7 +52,7 @@ test.describe("@visual orrery", () => {
       await page.clock.setFixedTime(new Date("2026-06-21T12:00:00+02:00"));
       await page.goto(`de/orrery.html?${query}`);
       await expect(page.locator("#sceneFig")).toHaveAttribute("data-ready", "true");
-      await expect(page.locator("#skyLabels")).toBeVisible();
+      await expect(page.locator("#figLabels")).toHaveAttribute("data-mode", "surface");
       await page.mouse.move(1, 1);
       await settle(page);
       await expect(page.locator("#sceneFig")).toHaveScreenshot(name);

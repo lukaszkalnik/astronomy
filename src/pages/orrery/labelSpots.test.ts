@@ -1,0 +1,136 @@
+import { describe, expect, it } from "vitest";
+import { add, earthHeliocentricAu, observerFrame, RAD_PER_DEG } from "../../lib/astro";
+import { rectsOverlap } from "../../lib/labelLayout";
+import { systemViewCamera } from "./camera";
+import { placeLabels } from "./labelPlacement";
+import {
+  angularRadiusPx,
+  compassLabelKey,
+  pointToPx,
+  spaceLabelSpots,
+  surfaceLabelSpots,
+} from "./labelSpots";
+import { viewPose } from "./pose";
+import { scaleForCamera } from "./scale";
+import { earthOrbitAu, moonOrbitAu, sceneLayout } from "./scene";
+import { skyAt, toLocal } from "./sky";
+import { createState } from "./state";
+import { tourView } from "./tours";
+import { orbitView, surfaceView, type ViewState } from "./view";
+
+const VP = { w: 1000, h: 600 };
+const SIZE = { w: 70, h: 15 };
+const BOUNDS = { x: 0, y: 0, w: VP.w, h: VP.h };
+const T = Date.UTC(2026, 2, 20, 12);
+const LAT = 50.94;
+const LON = 6.96;
+const frame = observerFrame(T, LAT, LON);
+
+function spaceSpots(view: ViewState) {
+  const earth = earthHeliocentricAu(T);
+  const pose = viewPose(view, earth, frame);
+  const sc = scaleForCamera(view.orbit);
+  const layout = sceneLayout(T, sc);
+  return spaceLabelSpots({
+    pose,
+    vp: VP,
+    sc,
+    layout,
+    observerUp: frame.up,
+    earthOrbitAu: earthOrbitAu(T, 96),
+    moonOrbitAu: moonOrbitAu(T, 72, sc).map((p) => add(layout.earthAu, p)),
+    size: () => SIZE,
+  });
+}
+
+describe("angularRadiusPx", () => {
+  it("half the field of view fills half the height", () => {
+    expect(angularRadiusPx(20 * RAD_PER_DEG, 40, 600)).toBeCloseTo(300, 6);
+  });
+});
+
+describe("space labels (task 0030)", () => {
+  it("whole system: bodies and orbits, no axis close-ups; placed labels never overlap", () => {
+    const spots = spaceSpots(orbitView(systemViewCamera(VP.w / VP.h)));
+    const keys = spots.requests.map((r) => r.key);
+    expect(keys.slice(0, 3)).toEqual(["sun", "earth", "moon"]);
+    expect(keys).toContain("earthOrbit");
+    expect(keys).toContain("moonOrbit");
+    expect(keys).not.toContain("terminator");
+    const placed = placeLabels(spots.requests, spots.obstacles, spots.lines, BOUNDS);
+    const boxes = [...placed.values()].filter((r) => r !== null);
+    expect(boxes.length).toBeGreaterThanOrEqual(5);
+    for (const [i, a] of boxes.entries()) {
+      for (const b of boxes.slice(i + 1)) expect(rectsOverlap(a, b)).toBe(false);
+      for (const o of spots.obstacles) expect(rectsOverlap(a, o.rect)).toBe(false);
+    }
+  });
+
+  it("the Sun's label sits beside its disc", () => {
+    const view = orbitView(systemViewCamera(VP.w / VP.h));
+    const spots = spaceSpots(view);
+    const sun = spots.requests.find((r) => r.key === "sun");
+    const pose = viewPose(view, earthHeliocentricAu(T), frame);
+    const p = pointToPx(pose, [0, 0, 0], VP);
+    const disc = spots.obstacles.find((o) => o.body === "sun")?.rect;
+    expect(p && sun && disc).toBeTruthy();
+    if (!p || !sun || !disc) return;
+    expect(disc.x + disc.w / 2).toBeCloseTo(p[0], 6);
+    expect(sun.candidates[0]?.x).toBeGreaterThan(disc.x + disc.w);
+  });
+
+  it("close to the Earth: axis, terminator on the Earth's disc and the observer", () => {
+    const st = { ...createState(T, false), location: { latDeg: LAT, lonDeg: LON } };
+    const spots = spaceSpots(tourView("day", st, VP.w / VP.h).view);
+    const keys = spots.requests.map((r) => r.key);
+    expect(keys).toEqual(expect.arrayContaining(["axis", "terminator"]));
+    const disc = spots.obstacles.find((o) => o.body === "earth")?.rect;
+    const term = spots.requests.find((r) => r.key === "terminator");
+    expect(term?.onBody).toBe("earth");
+    // The candidates surround a point on the Earth's disc.
+    const c = term?.candidates[0];
+    expect(disc && c).toBeTruthy();
+    if (!disc || !c) return;
+    const anchorX = c.x - 6;
+    const anchorY = c.y + c.h / 2;
+    expect(
+      Math.hypot(anchorX - (disc.x + disc.w / 2), anchorY - (disc.y + disc.h / 2)),
+    ).toBeLessThanOrEqual(disc.w / 2 + 1);
+  });
+});
+
+describe("surface labels (task 0030)", () => {
+  const sky = skyAt(T, frame);
+  const look = (lookAzDeg: number) => ({ lookAzDeg, lookAltDeg: 15, fovDeg: 60 });
+  function spots(lookAzDeg: number) {
+    const v = surfaceView({ distance: 0, azimuthDeg: 0, elevationDeg: 0 }, look(lookAzDeg));
+    const pose = viewPose(v, earthHeliocentricAu(T), frame);
+    return surfaceLabelSpots({
+      pose: {
+        forward: toLocal(frame, pose.forward),
+        up: toLocal(frame, pose.up),
+        fovDeg: pose.fovDeg,
+      },
+      vp: VP,
+      sky,
+      bodyScale: 1,
+      size: () => SIZE,
+    });
+  }
+
+  it("labels the Sun when it is up and in view, first", () => {
+    expect(sky.sun.altDeg).toBeGreaterThan(10);
+    const s = spots(sky.sun.azDeg);
+    expect(s.requests[0]?.key).toBe("skySun");
+  });
+
+  it("labels the compass points in view, main points first", () => {
+    const s = spots(160);
+    const keys = s.requests.map((r) => r.key);
+    expect(keys).toContain(compassLabelKey("compassS"));
+    expect(keys).not.toContain(compassLabelKey("compassN"));
+    expect(keys.indexOf(compassLabelKey("compassS"))).toBeLessThan(
+      keys.indexOf(compassLabelKey("compassSE")),
+    );
+  });
+});

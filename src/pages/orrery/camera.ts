@@ -152,16 +152,31 @@ export function systemViewCamera(aspect: number): OrbitCamera {
   return clampCamera({ ...SYSTEM_VIEW, distance: Math.max(SYSTEM_VIEW.distance, fit) });
 }
 
-/** "Earth" preset with the Earth at `earthAu`: close to the Earth, its lit side towards the camera. */
-export function earthViewCamera(earthAu: Vec3): OrbitCamera {
+/**
+ * A camera around the Earth at `earthAu`: `distance` AU away, its direction
+ * `fromSunDeg` (counter-clockwise seen from the ecliptic north) from the
+ * direction of the Sun, `elevationDeg` above the ecliptic plane.
+ */
+export function earthCamera(
+  earthAu: Vec3,
+  distance: number,
+  fromSunDeg: number,
+  elevationDeg: number,
+): OrbitCamera {
   const [x, y] = earthAu;
   // Direction from the Earth to the Sun (at the origin), in the ecliptic plane.
   const sunwardDeg = Math.atan2(-y, -x) * DEG_PER_RAD;
-  return clampCamera({
-    distance: EARTH_VIEW_DISTANCE_AU,
-    azimuthDeg: sunwardDeg + EARTH_VIEW_FROM_SUN_DEG,
-    elevationDeg: EARTH_VIEW_ELEVATION_DEG,
-  });
+  return clampCamera({ distance, azimuthDeg: sunwardDeg + fromSunDeg, elevationDeg });
+}
+
+/** "Earth" preset with the Earth at `earthAu`: close to the Earth, its lit side towards the camera. */
+export function earthViewCamera(earthAu: Vec3): OrbitCamera {
+  return earthCamera(
+    earthAu,
+    EARTH_VIEW_DISTANCE_AU,
+    EARTH_VIEW_FROM_SUN_DEG,
+    EARTH_VIEW_ELEVATION_DEG,
+  );
 }
 
 /**
