@@ -32,6 +32,15 @@ const SEGMENTS_W = 64;
 const SEGMENTS_H = 32;
 /** The glow sprite's size, in Sun radii (its gradient fades out before the edge). */
 const GLOW_SIZE_RADII = 7;
+/**
+ * The Earth's sphere on the way down to the surface (task 0036): the coarse
+ * mesh lies up to ≈ 8 km inside the true sphere, which lowered the limb by
+ * about 1° below the surface scene's horizon; this one by < 0.5 km.
+ */
+const FINE_SEGMENTS_W = 256;
+const FINE_SEGMENTS_H = 128;
+/** Anisotropic filtering of the Earth's map (keeps it sharp towards the limb), at most this. */
+const MAX_ANISOTROPY = 8;
 /** Radius of the observer's dot, in Earth radii. */
 const OBSERVER_DOT_RADII = 0.03;
 
@@ -48,6 +57,8 @@ export interface EarthBody extends Body {
   setRotation(m: Mat3): void;
   /** Where the observer stands (task 0029): a small dot on the surface; hidden when `visible` is false. */
   setObserver(latDeg: number, lonDeg: number, visible: boolean): void;
+  /** The finer sphere (on the way down to the surface) or the usual one. */
+  setFine(fine: boolean): void;
 }
 
 /** A radial glow (bright centre fading to transparent) drawn once into a small canvas. */
@@ -99,17 +110,20 @@ export function createSun(theme: SceneTheme): Body {
  * The Earth: a sphere with the day map `textureUrl` (equirectangular,
  * longitude −180° at the left), lit by the Sun so the night side is dark,
  * and its axis as a line through the poles. `onTexture` runs once the map
- * has loaded (draw again).
+ * has loaded (draw again); `maxAnisotropy` is the renderer's limit.
  */
 export function createEarth(
   theme: SceneTheme,
   textureUrl: string,
   onTexture: () => void,
+  maxAnisotropy = 1,
 ): EarthBody {
   const geo = new SphereGeometry(1, SEGMENTS_W, SEGMENTS_H);
+  let fineGeo: SphereGeometry | null = null;
   const mat = new MeshLambertMaterial({ color: "#ffffff" });
   const map = new TextureLoader().load(textureUrl, (tex) => {
     tex.colorSpace = SRGBColorSpace;
+    tex.anisotropy = Math.max(1, Math.min(MAX_ANISOTROPY, maxAnisotropy));
     mat.map = tex;
     mat.needsUpdate = true;
     onTexture();
@@ -126,7 +140,8 @@ export function createEarth(
   const dotGeo = new SphereGeometry(OBSERVER_DOT_RADII, 16, 8);
   const dotMat = new MeshBasicMaterial({ color: theme.observer });
   const dot = new Mesh(dotGeo, dotMat);
-  turned.add(new Mesh(geo, mat), new LineSegments(axisGeo, axisMat), dot);
+  const sphere = new Mesh(geo, mat);
+  turned.add(sphere, new LineSegments(axisGeo, axisMat), dot);
   const object = new Group();
   object.add(turned);
   const m4 = new Matrix4();
@@ -144,8 +159,15 @@ export function createEarth(
       dot.position.set(Math.cos(p) * Math.cos(l), Math.sin(p), -Math.cos(p) * Math.sin(l));
       dot.visible = visible;
     },
+    setFine(fine) {
+      // Built on first use only: most visits never descend.
+      if (fine) fineGeo ??= new SphereGeometry(1, FINE_SEGMENTS_W, FINE_SEGMENTS_H);
+      const g = fine && fineGeo ? fineGeo : geo;
+      if (sphere.geometry !== g) sphere.geometry = g;
+    },
     dispose() {
       for (const d of [geo, mat, map, axisGeo, axisMat, dotGeo, dotMat]) d.dispose();
+      fineGeo?.dispose();
     },
   };
 }

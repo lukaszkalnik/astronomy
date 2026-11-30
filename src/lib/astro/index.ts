@@ -45,6 +45,8 @@ export {
   type BodyPosition,
   type SunMoonPosition,
 } from "./position";
+export { BRIGHT_STARS, type BrightStar } from "./brightStars";
+export { brightStarDirection, PRECESSION_DEG_PER_YEAR, starDirection } from "./stars";
 export { solarDeclinationDeg, sunEcliptic, type EclipticPosition, type SunEcliptic } from "./sun";
 export {
   SUN_DIAMETER_DEG,

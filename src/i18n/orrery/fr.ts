@@ -168,6 +168,9 @@ export default {
   termPhase: "Phase de la Lune",
   termPhaseDef:
     "La part de la moitié éclairée de la Lune que nous voyons depuis la Terre : de la nouvelle lune (rien) à la pleine lune (tout), en passant par les quartiers.",
+  termStars: "Étoiles",
+  termStarsDef:
+    "Depuis le sol, la nuit, vous voyez la centaine d’étoiles les plus brillantes, dont Orion, la Grande Ourse, Cassiopée et la Croix du Sud. Au crépuscule, les plus brillantes apparaissent en premier. Leur position dans le ciel est exacte ; la maquette ne montre pas les planètes.",
   scaleHeading: "Pourquoi la maquette n’est pas à l’échelle",
   scaleText:
     "En réalité, le Soleil est 109 fois plus large que la Terre et se trouve à 150 millions de km d’elle. La Lune est à 384 000 km, environ 30 diamètres terrestres. Vues de loin, la Terre et la Lune seraient trop petites pour être visibles, et toute l’orbite de la Lune serait plus petite que le Soleil.",

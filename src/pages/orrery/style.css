@@ -28,11 +28,14 @@
      ground, horizon and altitude lines. */
   --sky-day-zenith: #2f6fc0;
   --sky-day-horizon: #a9cbec;
-  --sky-twilight-zenith: #1b2d5a;
-  --sky-twilight-horizon: #d98a5a;
-  --sky-twilight-glow: #ffb36b;
+  --sky-twilight-zenith: #22386a;
+  --sky-twilight-horizon: #8f7d98;
+  --sky-twilight-glow: #ff9d50;
   --sky-night-zenith: #03060e;
   --sky-night-horizon: #0d1830;
+  /* Stars (task 0036): white-blue, and orange for the cool ones (Betelgeuse, Antares). */
+  --sky-star: #f2f5ff;
+  --sky-star-warm: #ffc890;
   --ground-day: #4d5a3a;
   --ground-night: #0c0f0b;
   --sky-horizon-line: #f2efe6;
@@ -305,6 +308,8 @@ p {
 /* A dark, see-through plate keeps AA contrast on the bright day sky and the Sun's glow. */
 .fig-label {
   position: absolute;
+  top: 0;
+  left: 0;
   padding: 1px 5px;
   border-radius: 4px;
   background: rgb(6 11 22 / 0.62);

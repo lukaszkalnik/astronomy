@@ -14,6 +14,8 @@ import {
   angleBetweenDeg,
   blendFrames,
   DESCENT_END_ALTITUDE_AU,
+  FADE_END,
+  horizonDipDeg,
   horizontalDirection,
   projectDirection,
   rotateAbout,
@@ -52,6 +54,26 @@ describe("viewPose: orbit camera", () => {
   });
 });
 
+describe("horizon dip (task 0036)", () => {
+  it("is 0 on the ground and about 3.2° from 10 km (no refraction)", () => {
+    expect(horizonDipDeg(0)).toBe(0);
+    expect(horizonDipDeg(-1)).toBe(0);
+    expect(horizonDipDeg(DESCENT_END_ALTITUDE_AU)).toBeCloseTo(3.21, 2);
+  });
+
+  it("matches the limb while the surface scene fades in, then rises to the level", () => {
+    for (let i = 0; i <= 100; i++) {
+      const d = i / 100;
+      const p = viewPose(at(d), earth, frame);
+      if (d <= FADE_END) expect(p.horizonDipDeg).toBeCloseTo(horizonDipDeg(p.altitudeAu), 9);
+    }
+    expect(viewPose(at(FADE_END), earth, frame).skyFade).toBe(1);
+    expect(viewPose(at(1), earth, frame).horizonDipDeg).toBe(0);
+    const o = viewPose(orbitView(orbit), earth, frame);
+    expect(o.horizonDipDeg).toBeCloseTo(horizonDipDeg(o.altitudeAu), 9);
+  });
+});
+
 describe("viewPose: descent", () => {
   it("is continuous: descent 0⁺ equals the orbit camera", () => {
     const a = viewPose(orbitView(orbit), earth, frame);
@@ -84,6 +106,7 @@ describe("viewPose: descent", () => {
       expect(angleBetweenDeg(p.up, prev.up)).toBeLessThan(5);
       expect(p.altitudeAu).toBeLessThan(prev.altitudeAu);
       expect(p.skyFade).toBeGreaterThanOrEqual(prev.skyFade);
+      expect(Math.abs(p.horizonDipDeg - prev.horizonDipDeg)).toBeLessThan(1.5);
       prev = p;
     }
   });

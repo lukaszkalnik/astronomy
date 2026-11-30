@@ -3,6 +3,7 @@ import { add, dot, earthHeliocentricAu, length, sub, type Vec3 } from "../../lib
 import {
   cameraAfterKey,
   cameraFromOffsetWorld,
+  cameraInSun,
   cameraOffsetWorld,
   cameraTargetAu,
   camerasClose,
@@ -12,12 +13,14 @@ import {
   fitDistanceAu,
   FOV_DEG,
   interpolateCamera,
+  keepOutOfSun,
   KEY_TURN_DEG,
   KEY_ZOOM_FACTOR,
   MAX_DISTANCE_AU,
   MAX_ELEVATION_DEG,
   MIN_DISTANCE_AU,
   smoothstep,
+  SUN_CLEARANCE_RADII,
   SYSTEM_VIEW,
   SYSTEM_VIEW_RADIUS_AU,
   systemViewCamera,
@@ -256,5 +259,58 @@ describe("fitDistanceAu", () => {
 
   it("treats a missing aspect as square", () => {
     expect(fitDistanceAu(1, 0, 40, 25)).toBeCloseTo(fitDistanceAu(1, 1, 40, 25), 12);
+  });
+});
+
+describe("keepOutOfSun (task 0036)", () => {
+  // 2026-03-20: the Earth about 1 AU from the Sun.
+  const earthAu = earthHeliocentricAu(Date.UTC(2026, 2, 20));
+  const sunwardDeg = Math.atan2(-earthAu[1], -earthAu[0]) * (180 / Math.PI);
+  const sunR = (d: number): number => scaleForCamera({ distance: d }).sunRadiusAu;
+  const camPos = (c: OrbitCamera): Vec3 =>
+    add(cameraTargetAu(c.distance, earthAu), cameraOffsetWorld(c));
+
+  it("finds cameras on the Sun's side of the Earth inside the enlarged Sun", () => {
+    const c = cam(0.98, sunwardDeg, 0);
+    expect(length(camPos(c))).toBeLessThan(sunR(c.distance));
+    expect(cameraInSun(c, earthAu)).toBe(true);
+  });
+
+  it("shortens the distance in the same direction to just outside the Sun", () => {
+    for (const elevationDeg of [0, 3, -4]) {
+      for (const distance of [0.9, 0.98, 1.0, 1.05]) {
+        const c = cam(distance, sunwardDeg, elevationDeg);
+        if (!cameraInSun(c, earthAu)) continue;
+        const out = keepOutOfSun(c, earthAu);
+        expect(out.azimuthDeg).toBe(c.azimuthDeg);
+        expect(out.elevationDeg).toBe(c.elevationDeg);
+        expect(out.distance).toBeLessThan(c.distance);
+        const r = length(camPos(out)) / sunR(out.distance);
+        expect(r).toBeGreaterThanOrEqual(SUN_CLEARANCE_RADII);
+        expect(r).toBeLessThan(SUN_CLEARANCE_RADII * 1.01);
+      }
+    }
+  });
+
+  it("leaves every camera outside the Sun unchanged (same object)", () => {
+    for (const c of [
+      SYSTEM_VIEW,
+      cam(0.3, sunwardDeg + 50, 20),
+      cam(0.98, sunwardDeg + 180, 0),
+      cam(0.98, sunwardDeg, 30),
+      cam(MIN_DISTANCE_AU, sunwardDeg, 0),
+      cam(MAX_DISTANCE_AU, sunwardDeg, 0),
+    ]) {
+      expect(keepOutOfSun(c, earthAu)).toBe(c);
+    }
+  });
+
+  it("keeps every direction out of the Sun across the 0.6–1.2 AU zoom", () => {
+    for (let az = -10; az <= 10; az += 1) {
+      for (let d = 0.6; d <= 1.2; d += 0.01) {
+        const out = keepOutOfSun(cam(d, sunwardDeg + az, az / 2), earthAu);
+        expect(cameraInSun(out, earthAu)).toBe(false);
+      }
+    }
   });
 });

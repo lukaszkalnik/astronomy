@@ -39,6 +39,13 @@ export interface CameraPose {
   altitudeAu: number;
   /** Opacity of the surface scene (ground, sky) over the space scene: 0 … 1. */
   skyFade: number;
+  /**
+   * How far the surface scene's horizon lies below the level (deg, ≥ 0): on
+   * the way down it matches the Earth's limb seen from the camera's height
+   * (`horizonDipDeg`), so the two scenes meet while one fades into the other;
+   * then it rises to 0 for the landing (task 0036).
+   */
+  horizonDipDeg: number;
 }
 
 /**
@@ -46,19 +53,32 @@ export interface CameraPose {
  * observer's zenith until `SWING_END`, tilts from looking down to looking
  * along the horizon between `TILT_START` and `TILT_END` (early, so the
  * Earth's limb and space show while it comes down, rather than a close-up of
- * the map), and the surface scene fades in from `FADE_START` on.
+ * the map), and the surface scene fades in between `FADE_START` and
+ * `FADE_END`. Its horizon first lies as low as the Earth's limb seen from the
+ * camera, and rises to the level from `FADE_END` on (the "landing", task 0036:
+ * the space scene is hidden by then, so the two horizons never show apart).
  */
 export const SWING_END = 0.5;
 export const TILT_START = 0.2;
 export const TILT_END = 0.9;
 export const FADE_START = 0.75;
+export const FADE_END = 0.92;
 /**
  * Height above the ground where the descent of the space scene ends (AU,
- * 10 km). Lower would show the facets of the sphere (the 64 × 32 mesh lies up
- * to 8 km inside the true sphere); by then the surface scene, which shows
- * directions only, covers it.
+ * 10 km). The finer sphere used on the way down (render/bodies.ts, task
+ * 0036) lies < 0.5 km inside the true one; by then the surface scene, which
+ * shows directions only, covers the space scene.
  */
 export const DESCENT_END_ALTITUDE_AU = 10 / AU_KM;
+
+/**
+ * Dip of the horizon (deg) seen from `altitudeAu` above a sphere of the
+ * Earth's radius: the limb lies acos(R / (R + h)) below the level (no refraction).
+ */
+export function horizonDipDeg(altitudeAu: number): number {
+  if (!(altitudeAu > 0)) return 0;
+  return Math.acos(EARTH_RADIUS_AU / (EARTH_RADIUS_AU + altitudeAu)) * DEG_PER_RAD;
+}
 
 /** Unit vector at (`azDeg` from North clockwise, `altDeg`) in an observer's frame (world frame). */
 export function horizontalDirection(frame: ObserverFrame, azDeg: number, altDeg: number): Vec3 {
@@ -164,13 +184,15 @@ export function viewPose(v: ViewState, earthAu: Vec3, frame: ObserverFrame): Cam
   const up0 = orbitUp(v.orbit.azimuthDeg, v.orbit.elevationDeg);
   if (!(v.descent > 0)) {
     const positionAu = add(cameraTargetAu(v.orbit.distance, earthAu), offset);
+    const altitudeAu = length(sub(positionAu, earthAu)) - EARTH_RADIUS_AU;
     return {
       positionAu,
       forward: scale(dir0, -1),
       up: up0,
       fovDeg: FOV_DEG,
-      altitudeAu: length(sub(positionAu, earthAu)) - EARTH_RADIUS_AU,
+      altitudeAu,
       skyFade: 0,
+      horizonDipDeg: horizonDipDeg(altitudeAu),
     };
   }
   const d = Math.min(v.descent, 1);
@@ -198,7 +220,8 @@ export function viewPose(v: ViewState, earthAu: Vec3, frame: ObserverFrame): Cam
     up,
     fovDeg: FOV_DEG + (v.look.fovDeg - FOV_DEG) * tilt,
     altitudeAu,
-    skyFade: smoothstep((d - FADE_START) / (1 - FADE_START)),
+    skyFade: smoothstep((d - FADE_START) / (FADE_END - FADE_START)),
+    horizonDipDeg: horizonDipDeg(altitudeAu) * (1 - smoothstep((d - FADE_END) / (1 - FADE_END))),
   };
 }
 

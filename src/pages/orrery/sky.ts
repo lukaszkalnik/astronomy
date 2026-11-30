@@ -10,6 +10,8 @@
  * Local frame of the surface scene: east, north, up (x, y, z), unit vectors.
  */
 import {
+  BRIGHT_STARS,
+  brightStarDirection,
   DEG_PER_RAD,
   dot,
   horizontalInFrame,
@@ -36,11 +38,23 @@ export interface SkyBody {
   radiusDeg: number;
 }
 
+/** A star of the night sky (task 0036). */
+export interface SkyStar {
+  /** Direction, local frame (east, north, up), unit vector. */
+  dir: Vec3;
+  /** Visual magnitude (smaller = brighter). */
+  mag: number;
+  /** Orange / red star (Betelgeuse, Antares …). */
+  warm: boolean;
+}
+
 export interface Sky {
   sun: SkyBody;
   moon: SkyBody;
   /** Direction from the Moon to the Sun, local frame, unit vector: the Moon is lit from there. */
   moonToSun: Vec3;
+  /** The brightest stars (astronomy core `BRIGHT_STARS`), also those below the horizon. */
+  stars: SkyStar[];
 }
 
 /** A world-frame direction in the local frame (east, north, up) of `frame`. */
@@ -72,7 +86,40 @@ export function skyAt(tMs: number, frame: ObserverFrame): Sky {
     sun: body(frame, sub(sunGeo, frame.positionAu), SUN_RADIUS_KM / AU_KM),
     moon: body(frame, sub(moonGeo, frame.positionAu), MOON_RADIUS_KM / AU_KM),
     moonToSun: normalize(toLocal(frame, sub(sunGeo, moonGeo))),
+    stars: BRIGHT_STARS.map((star) => ({
+      dir: toLocal(frame, brightStarDirection(star, tMs)),
+      mag: star[2],
+      warm: star[3] === 1,
+    })),
   };
+}
+
+/**
+ * Sun altitudes (deg) between which the stars come out: none while the Sun
+ * is higher than `STARS_FROM_DEG` (the brightest appear in civil twilight),
+ * all at full brightness once it is below `STARS_FULL_DEG` (task 0036).
+ */
+export const STARS_FROM_DEG = -3;
+export const STARS_FULL_DEG = -12;
+
+/** How visible the stars are for the Sun at `sunAltDeg`: 0 (day) … 1 (dark night). */
+export function starVisibility(sunAltDeg: number): number {
+  if (!(sunAltDeg < STARS_FROM_DEG)) return 0;
+  return Math.min(1, (STARS_FROM_DEG - sunAltDeg) / (STARS_FROM_DEG - STARS_FULL_DEG));
+}
+
+/**
+ * Brightness of a star of magnitude `mag` when the stars are `visibility`
+ * visible (0 … 1): brighter stars come out first and shine more; a star of
+ * magnitude 3.4 reaches 0.4, Sirius 1.
+ */
+export function starBrightness(mag: number, visibility: number): number {
+  const v = Math.max(0, Math.min(1, visibility));
+  // 0 … 1 from the faintest (3.4) to the brightest (−1.5) star in the catalogue.
+  const b = Math.max(0, Math.min(1, (3.4 - mag) / 4.9));
+  // Faint stars wait for a darker sky: the threshold falls from 0.6 to 0 as the star gets brighter.
+  const shown = Math.max(0, Math.min(1, (v - 0.6 * (1 - b)) / (1 - 0.6 * (1 - b))));
+  return shown * (0.4 + 0.6 * b);
 }
 
 /**

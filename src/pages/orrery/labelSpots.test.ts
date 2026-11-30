@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { add, earthHeliocentricAu, observerFrame, RAD_PER_DEG } from "../../lib/astro";
+import { add, earthHeliocentricAu, observerFrame, RAD_PER_DEG, type Vec3 } from "../../lib/astro";
 import { rectsOverlap } from "../../lib/labelLayout";
 import { systemViewCamera } from "./camera";
 import { placeLabels } from "./labelPlacement";
 import {
   angularRadiusPx,
   compassLabelKey,
+  distanceToLinePx,
+  outsideBox,
   pointToPx,
   spaceLabelSpots,
   surfaceLabelSpots,
@@ -26,14 +28,14 @@ const LAT = 50.94;
 const LON = 6.96;
 const frame = observerFrame(T, LAT, LON);
 
-function spaceSpots(view: ViewState) {
+function spaceSpots(view: ViewState, vp = VP) {
   const earth = earthHeliocentricAu(T);
   const pose = viewPose(view, earth, frame);
   const sc = scaleForCamera(view.orbit);
   const layout = sceneLayout(T, sc);
   return spaceLabelSpots({
     pose,
-    vp: VP,
+    vp,
     sc,
     layout,
     observerUp: frame.up,
@@ -99,6 +101,78 @@ describe("space labels (task 0030)", () => {
   });
 });
 
+describe("orbit labels (task 0036)", () => {
+  it("outsideBox puts the box beyond the point, away from the centre", () => {
+    const c: [number, number] = [100, 100];
+    for (const p of [
+      [160, 100],
+      [40, 100],
+      [100, 30],
+      [140, 140],
+    ] as [number, number][]) {
+      const b = outsideBox(p, c, 6, SIZE);
+      expect(b).not.toBeNull();
+      if (!b) continue;
+      const centre = [b.x + b.w / 2, b.y + b.h / 2] as const;
+      // Every corner is farther from the orbit's centre than the point.
+      const r = Math.hypot(p[0] - c[0], p[1] - c[1]);
+      for (const [x, y] of [
+        [b.x, b.y],
+        [b.x + b.w, b.y],
+        [b.x, b.y + b.h],
+        [b.x + b.w, b.y + b.h],
+      ] as const) {
+        expect(Math.hypot(x - c[0], y - c[1])).toBeGreaterThan(r);
+      }
+      expect(Math.hypot(centre[0] - c[0], centre[1] - c[1])).toBeGreaterThan(r);
+    }
+    expect(outsideBox(c, c, 6, SIZE)).toBeNull();
+  });
+
+  it("distanceToLinePx measures to the nearest segment and skips gaps", () => {
+    const line: ([number, number] | null)[] = [[0, 0], [10, 0], null, [20, 10], [20, 20]];
+    expect(distanceToLinePx([5, 3], line)).toBeCloseTo(3, 9);
+    expect(distanceToLinePx([15, 0], line)).toBeCloseTo(5, 9);
+    expect(distanceToLinePx([25, 15], line)).toBeCloseTo(5, 9);
+  });
+
+  for (const vp of [VP, { w: 360, h: 420 }]) {
+    it(`whole system ${vp.w} px: the Moon's orbit label sits nearer its own line than the Earth's orbit`, () => {
+      const view = orbitView(systemViewCamera(vp.w / vp.h));
+      const spots = spaceSpots(view, vp);
+      const placed = placeLabels(spots.requests, spots.obstacles, spots.lines, {
+        x: 0,
+        y: 0,
+        ...vp,
+      });
+      const box = placed.get("moonOrbit");
+      // On a phone the small ellipse may have no unambiguous spot: then no label rather than a misleading one.
+      if (vp.w >= 1000) expect(box).toBeTruthy();
+      if (!box) return;
+      const earth = earthHeliocentricAu(T);
+      const pose = viewPose(view, earth, frame);
+      const sc = scaleForCamera(view.orbit);
+      const layout = sceneLayout(T, sc);
+      const proj = (pts: readonly Vec3[]) => pts.map((q) => pointToPx(pose, q, vp));
+      const moonLine = proj(moonOrbitAu(T, 72, sc).map((p) => add(layout.earthAu, p)));
+      const earthLine = proj(earthOrbitAu(T, 96));
+      const c: [number, number] = [box.x + box.w / 2, box.y + box.h / 2];
+      expect(distanceToLinePx(c, moonLine) + SIZE.h / 2).toBeLessThan(
+        distanceToLinePx(c, earthLine),
+      );
+    });
+  }
+
+  it("close to the Earth the Earth's orbit still gets candidates where its line is on screen", () => {
+    const st = { ...createState(T, false), location: { latDeg: LAT, lonDeg: LON } };
+    const spots = spaceSpots(tourView("day", st, VP.w / VP.h).view);
+    const req = spots.requests.find((r) => r.key === "earthOrbit");
+    const earthLine = spots.lines.length;
+    expect(earthLine).toBeGreaterThan(0);
+    expect(req?.candidates.length ?? 0).toBeGreaterThan(0);
+  });
+});
+
 describe("surface labels (task 0030)", () => {
   const sky = skyAt(T, frame);
   const look = (lookAzDeg: number) => ({ lookAzDeg, lookAltDeg: 15, fovDeg: 60 });
@@ -114,6 +188,7 @@ describe("surface labels (task 0030)", () => {
       vp: VP,
       sky,
       bodyScale: 1,
+      horizonDipDeg: 0,
       size: () => SIZE,
     });
   }

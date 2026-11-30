@@ -120,7 +120,8 @@ storage change goes into it.
 | E4 | 0028 | [Grab to tilt / pan, continuous zoom](tasks/0028-orrery-camera-interaction.md) | 0027 | ✅ |
 | E5 | 0029 | [Observer on the Earth's surface](tasks/0029-orrery-surface-view.md) | 0028 | ✅ |
 | E6 | 0030 | [Explanations, labels, accessibility, performance](tasks/0030-orrery-content-and-polish.md) | 0029 | ✅ |
-| E7 | 0036 | [Follow-ups: landing, sky, camera near the Sun, label spots](tasks/0036-orrery-follow-ups.md) | 0030 | ⬜ |
+| E7 | 0036 | [Follow-ups: landing, sky, camera near the Sun, label spots](tasks/0036-orrery-follow-ups.md) | 0030 | ✅ |
+| E8 | 0037 | [Planets in the sky, check on a real phone](tasks/0037-orrery-planets-and-phone-check.md) | 0036 | ⬜ |
 
 Why this order:
 - **0025 first:** the rendering library (three.js – the site's first runtime
@@ -135,8 +136,8 @@ Why this order:
 - **Before Phase 2** (owner decision, 2026-11-29): the 3D model is the
   site's next big explainer; the Phase 2 tasks improve existing pages and
   carry over to the orrery afterwards (see the requirements in 0011 / 0012).
-- **0036** collects the epic's rough edges (none blocks the page); it can
-  run before or between the Phase 2 tasks – owner to decide.
+- **0036** collected the epic's rough edges (done). **0037** (planets, a
+  real-phone check) can run before or between the Phase 2 tasks – owner to decide.
 
 ## Phase 2 – Better astronomy
 

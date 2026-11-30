@@ -28,6 +28,11 @@ export interface LabelRequest<K extends string = string> {
   candidates: readonly Rect[];
   /** A body this label marks a feature of (terminator, observer): its disc is no obstacle for it. */
   onBody?: string;
+  /**
+   * Extra check of a candidate that would otherwise be chosen (e.g. an orbit
+   * label must not sit nearer the other orbit); run lazily, as it may be costly.
+   */
+  accept?: (candidate: Rect) => boolean;
 }
 
 /** Room for a label: other boxes and the figure's edge (`labelCost` adds a word space). */
@@ -82,7 +87,8 @@ export function placeLabels<K extends string>(
     let bestCost = BLOCKED_COST;
     for (const c of req.candidates) {
       const cost = labelCost(c, { rects, lines, bounds });
-      if (cost < bestCost) [best, bestCost] = [c, cost];
+      if (cost >= bestCost || (req.accept && !req.accept(c))) continue;
+      [best, bestCost] = [c, cost];
       if (cost === 0) break;
     }
     out.set(req.key, best);

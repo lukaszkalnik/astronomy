@@ -74,4 +74,20 @@ describe("placeLabels", () => {
     );
     expect(placed.get("a")?.x).toBe(40);
   });
+
+  it("skips candidates the request's accept() turns down, and hides the label if none is left (task 0036)", () => {
+    const candidates = aroundPoint([100, 100], 10, SIZE);
+    const right = candidates[0];
+    const placed = placeLabels(
+      [
+        { key: "a", candidates, accept: (c) => c !== right },
+        { key: "b", candidates, accept: () => false },
+      ],
+      [],
+      [],
+      BOUNDS,
+    );
+    expect(placed.get("a")).toEqual(candidates[1]);
+    expect(placed.get("b")).toBeNull();
+  });
 });

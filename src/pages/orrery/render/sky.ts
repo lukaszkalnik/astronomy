@@ -23,6 +23,8 @@ import {
   MeshBasicMaterial,
   MeshLambertMaterial,
   PerspectiveCamera,
+  Points,
+  PointsMaterial,
   Scene,
   SphereGeometry,
   Sprite,
@@ -32,13 +34,14 @@ import {
   type Object3D,
   type WebGLRenderer,
 } from "three";
-import { RAD_PER_DEG, type Vec3 } from "../../../lib/astro";
+import { BRIGHT_STARS, RAD_PER_DEG, type Vec3 } from "../../../lib/astro";
 import { localToRenderFrame } from "../frame";
-import type { Sky, SkyLight } from "../sky";
+import { starBrightness, type Sky, type SkyLight } from "../sky";
 import type { SceneTheme } from "./theme";
 
 /** Radii of the layers (scene units; only their order matters). */
 const DOME_R = 100;
+const STAR_R = 95;
 const BODY_R = 90;
 const GROUND_R = 80;
 const LINE_R = 79;
@@ -47,6 +50,13 @@ const GRID_ALTITUDES_DEG = [30, 60];
 /** The Sun's glow: this many solar radii, but never less than this angle (deg), so it reads at true size. */
 const SUN_GLOW_RADII = 7;
 const SUN_GLOW_MIN_DEG = 3;
+/**
+ * Stars (task 0036): drawn as round points in three sizes (CSS px; three.js
+ * scales them by the pixel ratio), the brightest largest; `STAR_SIZE_MAGS`
+ * are the upper magnitude bounds of the first two sizes.
+ */
+const STAR_SIZES_PX = [4, 3, 2];
+const STAR_SIZE_MAGS = [0.5, 1.8];
 /** Strong, so the lit side saturates close to the terminator: the phase reads crisply (Lambert alone fades it). */
 const SUN_LIGHT_INTENSITY = 8;
 
@@ -62,6 +72,10 @@ export interface SkyFrameInput {
   fade: number;
   /** Size factor for the Sun and Moon discs (1 = true size). */
   bodyScale: number;
+  /** How far the horizon (ground's edge, horizon line) lies below the level, deg (pose.ts). */
+  horizonDipDeg: number;
+  /** How visible the stars are, 0 (day) … 1 (dark night) – sky.ts `starVisibility`. */
+  starVisibility: number;
 }
 
 export interface SkyLayer {
@@ -90,6 +104,24 @@ function glowTexture(color: string): CanvasTexture {
   const tex = new CanvasTexture(canvas);
   tex.colorSpace = SRGBColorSpace;
   return tex;
+}
+
+/** A round, soft-edged dot for the stars. */
+function dotTexture(): CanvasTexture {
+  const size = 32;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    g.addColorStop(0, "#fff");
+    g.addColorStop(0.5, "#fff");
+    g.addColorStop(1, "transparent");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+  return new CanvasTexture(canvas);
 }
 
 /** A circle at altitude `altDeg` around the observer (render frame of the surface scene). */
@@ -133,6 +165,8 @@ export function createSkyLayer(theme: SceneTheme): SkyLayer {
     twilightGlow: c(theme.skyTwilightGlow),
     nightZenith: c(theme.skyNightZenith),
     nightHorizon: c(theme.skyNightHorizon),
+    star: c(theme.skyStar),
+    starWarm: c(theme.skyStarWarm),
     groundDay: c(theme.groundDay),
     groundNight: c(theme.groundNight),
   };
@@ -146,6 +180,32 @@ export function createSkyLayer(theme: SceneTheme): SkyLayer {
   domeGeo.setAttribute("color", domeColors);
   const domeMat = track(new MeshBasicMaterial({ vertexColors: true, side: BackSide }));
   scene.add(layer(new Mesh(domeGeo, domeMat), 0));
+
+  // Stars: one point cloud per size; positions and brightness set per frame.
+  const dotTex = dotTexture();
+  const starGroups = STAR_SIZES_PX.map((sizePx, i) => {
+    const lo = i === 0 ? -Infinity : (STAR_SIZE_MAGS[i - 1] ?? Infinity);
+    const hi = STAR_SIZE_MAGS[i] ?? Infinity;
+    // Indices into BRIGHT_STARS (and so into `Sky.stars`, which keeps its order).
+    const members = BRIGHT_STARS.flatMap((s, k) => (s[2] >= lo && s[2] < hi ? [k] : []));
+    const geo = new BufferGeometry();
+    const position = new Float32BufferAttribute(new Float32Array(members.length * 3), 3);
+    const color = new Float32BufferAttribute(new Float32Array(members.length * 3), 3);
+    geo.setAttribute("position", position);
+    geo.setAttribute("color", color);
+    const mat = track(
+      new PointsMaterial({
+        size: sizePx,
+        sizeAttenuation: false,
+        map: dotTex,
+        vertexColors: true,
+        blending: AdditiveBlending,
+      }),
+    );
+    const points = layer(new Points(geo, mat), 0.5);
+    scene.add(points);
+    return { points, geo, members, position, color };
+  });
 
   // Sun: a bright disc with a glow.
   const sunGeo = new SphereGeometry(1, 32, 16);
@@ -167,13 +227,15 @@ export function createSkyLayer(theme: SceneTheme): SkyLayer {
   // Ground: the lower half of a sphere, opaque, hiding the Sun and the Moon below the horizon.
   const groundGeo = new SphereGeometry(GROUND_R, 48, 12, 0, 2 * Math.PI, Math.PI / 2, Math.PI / 2);
   const groundMat = track(new MeshBasicMaterial({ color: theme.groundDay, side: BackSide }));
-  scene.add(layer(new Mesh(groundGeo, groundMat), 4));
+  const ground = layer(new Mesh(groundGeo, groundMat), 4);
+  scene.add(ground);
 
   // Horizon and altitude circles.
   const horizonMat = track(new LineBasicMaterial({ color: theme.horizonLine }));
   const gridMat = track(new LineBasicMaterial({ color: theme.gridLine }));
+  const horizonLine = layer(altitudeCircle(0, horizonMat), 5);
   const lines = [
-    layer(altitudeCircle(0, horizonMat), 5),
+    horizonLine,
     ...GRID_ALTITUDES_DEG.map((a) => layer(altitudeCircle(a, gridMat), 5)),
   ];
   scene.add(...lines);
@@ -208,17 +270,38 @@ export function createSkyLayer(theme: SceneTheme): SkyLayer {
       // Horizon colour low down, zenith colour high up.
       const k = Math.sqrt(Math.max(0, y));
       mix.copy(horizon).lerp(zenith, k);
-      // In twilight the sky glows on the Sun's side, near the horizon.
+      // In twilight the sky glows orange on the Sun's side, low down and about
+      // a third of the way round the horizon; the far side keeps the cool
+      // twilight colour (task 0036, after twilight photos: the glow is local).
       const h = Math.hypot(x, z) || 1;
       const towardsSun = Math.max(0, (x * sx + z * sz) / (h * sunH));
-      const g = light.twilight * towardsSun ** 3 * (1 - k);
-      mix.lerp(palette.twilightGlow, g * 0.8);
+      const g = light.twilight * towardsSun ** 2 * (1 - k) ** 1.5;
+      mix.lerp(palette.twilightGlow, g * 0.9);
       domeColors.setXYZ(i, mix.r, mix.g, mix.b);
     }
     domeColors.needsUpdate = true;
     groundMat.color
       .copy(palette.groundNight)
       .lerp(palette.groundDay, Math.min(1, light.day + 0.35 * light.twilight));
+  };
+
+  /** Put the stars where they stand now, as bright as the sky lets them be. */
+  const placeStars = (sky: Sky, visibility: number): void => {
+    for (const g of starGroups) {
+      g.points.visible = visibility > 0;
+      if (!g.points.visible) continue;
+      g.members.forEach((k, i) => {
+        const star = sky.stars[k];
+        if (!star) return;
+        const [x, y, z] = toRender(star.dir);
+        g.position.setXYZ(i, x * STAR_R, y * STAR_R, z * STAR_R);
+        mix.copy(star.warm ? palette.starWarm : palette.star);
+        mix.multiplyScalar(starBrightness(star.mag, visibility));
+        g.color.setXYZ(i, mix.r, mix.g, mix.b);
+      });
+      g.position.needsUpdate = true;
+      g.color.needsUpdate = true;
+    }
   };
 
   const place = (o: Object3D, dir: Vec3, radius: number): void => {
@@ -236,6 +319,11 @@ export function createSkyLayer(theme: SceneTheme): SkyLayer {
       place(glow, sky.sun.dir, Math.max(sunRadius * SUN_GLOW_RADII, tan(SUN_GLOW_MIN_DEG)) * 2);
       place(moon, sky.moon.dir, tan(sky.moon.radiusDeg * input.bodyScale));
       sunlight.position.set(...toRender(sky.moonToSun));
+      placeStars(sky, input.starVisibility);
+      // Lowering the ground and the horizon line by R · tan(dip) puts their edge `dip` below the level.
+      const dipTan = Math.tan(Math.max(0, input.horizonDipDeg) * RAD_PER_DEG);
+      ground.position.y = -GROUND_R * dipTan;
+      horizonLine.position.y = -LINE_R * dipTan;
       for (const m of materials) m.opacity = input.fade;
 
       camera.fov = input.fovDeg;
@@ -253,6 +341,8 @@ export function createSkyLayer(theme: SceneTheme): SkyLayer {
         g.dispose();
       }
       glowTex.dispose();
+      dotTex.dispose();
+      for (const g of starGroups) g.geo.dispose();
     },
   };
 }

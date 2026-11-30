@@ -40,7 +40,7 @@ function looksLikeProse(text: string): boolean {
   if (MESSAGES.has(s)) return true;
   if (!/\p{L}{3,}/u.test(s)) return false;
   if (/^[a-z][\w.-]*$/.test(s)) return false; // identifier, attribute, key or event name
-  if (/^(#|\.|\[|--|var\(|url\(|rgba?\(|\(prefers-)/.test(s)) return false; // CSS
+  if (/^(#|\.|\[|--|var\(|url\(|rgba?\(|translate\(|\(prefers-)/.test(s)) return false; // CSS
   return true;
 }
 

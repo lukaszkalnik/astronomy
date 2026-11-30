@@ -34,6 +34,8 @@ behind it are internal (also enforced by ESLint).
 | `bodies.ts` | `AU_KM`, `EARTH_RADIUS_KM`, `SUN_RADIUS_KM`, `MOON_RADIUS_KM` | IAU 2012 B2 (AU), WGS 84 (Earth, equatorial), IAU 2015 B3 (Sun), IAU WGCCRE 2015 (Moon) |
 | `vectors.ts` | `eclipticToCartesian`, `cartesianToEcliptic`, `sunGeocentricAu`, `earthHeliocentricAu`, `moonGeocentricAu`, `AU_PER_EARTH_RADIUS` | Schlyter's Sun and Moon as Cartesian vectors (ecliptic of date, AU) |
 | `earthOrientation.ts` | `earthOrientation` (axis, rotation angle = GMST, Earth-fixed → ecliptic `Mat3`), `observerFrame` (position, east / north / up), `horizontalInFrame` | Rotation by GMST about the axis, then by −ε; spherical Earth (same as the Moon's parallax) |
+| `brightStars.ts` | `BRIGHT_STARS`: ~100 stars ≤ 2.5 mag (+ Plough, Cassiopeia, Orion, Southern Cross ≤ 3.4), J2000 RA / Dec, magnitude, warm colour | Yale Bright Star Catalogue, 5th ed. (Hoffleit & Warren 1991) |
+| `stars.ts` | `starDirection`, `brightStarDirection` (unit vector, ecliptic of date), `PRECESSION_DEG_PER_YEAR` | J2000 equatorial → ecliptic, general precession 50.29″/yr in longitude (Meeus ch. 21); no proper motion, aberration, nutation |
 
 **3D frame (orrery, task 0026):** ecliptic of date, right-handed, x towards
 the March equinox, z towards the ecliptic north pole, lengths in AU. The Earth
@@ -72,6 +74,7 @@ ecliptic J2000 vectors precessed to the date):
 | Earth heliocentric direction / distance (vectors, 2026 + 2030) | ≤ 0.004° / ≤ 4 × 10⁻⁵ AU | 0.01° / 10⁻⁴ AU |
 | Moon geocentric direction / distance (vectors) | ≤ 0.04° / ≤ 0.15 % | 0.5° / 1 % |
 | 3D observer frame vs. `sunMoonPosition` (Sun / Moon) | < 10⁻⁹° / ≤ 0.008° | 0.05° |
+| Star alt / az vs. rigorous precession (Meeus 21.2–21.4), 2000–2050 (`stars.test.ts`) | < 0.05° | 0.05° |
 
 Not modelled: atmospheric refraction (≈ 0.57° at the horizon, makes the Sun
 and Moon rise earlier and set later – task 0011), nutation, aberration, light

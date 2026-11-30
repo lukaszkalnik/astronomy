@@ -9,7 +9,15 @@ import {
 } from "../../lib/astro";
 import { SYSTEM_VIEW } from "./camera";
 import { projectDirection, viewPose } from "./pose";
-import { landingLook, skyAt, skyKind, skyLight, toLocal } from "./sky";
+import {
+  landingLook,
+  skyAt,
+  skyKind,
+  skyLight,
+  starBrightness,
+  starVisibility,
+  toLocal,
+} from "./sky";
 import { surfaceView } from "./view";
 
 /** Angle between two (alt, az) directions, deg. */
@@ -173,5 +181,49 @@ describe("skyLight", () => {
     expect(skyKind(skyLight(20))).toBe("day");
     expect(skyKind(skyLight(-2))).toBe("twilight");
     expect(skyKind(skyLight(-15))).toBe("night");
+  });
+});
+
+describe("stars (task 0036)", () => {
+  it("come out between −3° and −12° Sun altitude", () => {
+    expect(starVisibility(20)).toBe(0);
+    expect(starVisibility(-3)).toBe(0);
+    expect(starVisibility(-7.5)).toBeCloseTo(0.5, 9);
+    expect(starVisibility(-12)).toBe(1);
+    expect(starVisibility(-40)).toBe(1);
+    expect(starVisibility(Number.NaN)).toBe(0);
+  });
+
+  it("bright stars first and brighter; nothing by day", () => {
+    expect(starBrightness(-1.46, 0)).toBe(0);
+    expect(starBrightness(3.4, 0)).toBe(0);
+    expect(starBrightness(-1.46, 0.2)).toBeGreaterThan(0);
+    expect(starBrightness(3.4, 0.5)).toBe(0);
+    expect(starBrightness(-1.46, 1)).toBeCloseTo(1, 2);
+    expect(starBrightness(3.4, 1)).toBeCloseTo(0.4, 9);
+    for (const v of [0.3, 0.7, 1]) {
+      expect(starBrightness(0, v)).toBeGreaterThanOrEqual(starBrightness(2, v));
+    }
+  });
+
+  it("places Polaris near the north at the latitude's altitude, Sirius low in the south on a winter night", () => {
+    const t = Date.parse("2026-12-21T23:00Z");
+    const sky = skyAt(t, observerFrame(t, 50.94, 6.96));
+    const altAz = (d: readonly number[]) => ({
+      altDeg: Math.asin(d[2] ?? 0) * DEG_PER_RAD,
+      azDeg: (Math.atan2(d[0] ?? 0, d[1] ?? 0) * DEG_PER_RAD + 360) % 360,
+    });
+    // Polaris (α UMi, HR 424): the catalogue's only star within 1° of the pole.
+    const polaris = sky.stars.find((s) => s.mag === 2.02);
+    const sirius = sky.stars[0];
+    expect(polaris && sirius).toBeTruthy();
+    if (!polaris || !sirius) return;
+    expect(Math.abs(altAz(polaris.dir).altDeg - 50.94)).toBeLessThan(1);
+    const s = altAz(sirius.dir);
+    expect(s.altDeg).toBeGreaterThan(15);
+    expect(s.altDeg).toBeLessThan(25);
+    // Sirius culminates about 40 min after local midnight in late December: still south-east of south.
+    expect(s.azDeg).toBeGreaterThan(150);
+    expect(s.azDeg).toBeLessThan(180);
   });
 });

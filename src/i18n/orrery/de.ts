@@ -176,6 +176,9 @@ export default {
   termPhase: "Mondphase",
   termPhaseDef:
     "Wie viel von der beleuchteten Hälfte des Mondes wir von der Erde aus sehen: vom Neumond (nichts) über den Halbmond bis zum Vollmond (alles).",
+  termStars: "Sterne",
+  termStarsDef:
+    "Vom Boden aus siehst du nachts die etwa 100 hellsten Sterne, darunter Orion, den Großen Wagen, Kassiopeia und das Kreuz des Südens. In der Dämmerung erscheinen die hellsten zuerst. Ihre Orte am Himmel stimmen; Planeten zeigt das Modell nicht.",
   scaleHeading: "Warum das Modell nicht maßstabsgetreu ist",
   scaleText:
     "In Wirklichkeit ist die Sonne 109-mal so breit wie die Erde und 150 Millionen km von ihr entfernt. Der Mond ist 384.000 km weit weg, etwa 30 Erddurchmesser. Aus der Ferne wären Erde und Mond unsichtbar klein, und die ganze Mondbahn wäre kleiner als die Sonne.",

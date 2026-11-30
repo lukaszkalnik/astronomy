@@ -16,6 +16,7 @@ import {
   cameraFromOffsetWorld,
   cameraTargetAu,
   FOV_DEG,
+  keepOutOfSun,
   MAX_DISTANCE_AU,
   MAX_ELEVATION_DEG,
   MIN_DISTANCE_AU,
@@ -234,6 +235,11 @@ export function createCameraRig(canvas: HTMLCanvasElement, opts: CameraRigOption
       }
       dragX = 0;
       dragY = 0;
+      // Never inside the (enlarged) Sun: zooming out or time moving the Earth stops in front of it.
+      if (v.descent === 0) {
+        const orbit = keepOutOfSun(v.orbit, ctx.earthAu);
+        if (orbit !== v.orbit) v = { ...v, orbit };
+      }
       moved = !viewsClose(v, view);
       last = moved ? v : view;
       looking = last.descent > 0;

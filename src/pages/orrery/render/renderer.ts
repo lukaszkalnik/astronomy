@@ -12,7 +12,7 @@ import { renderPixelRatio, rotationToRenderFrame, toRenderFrame } from "../frame
 import type { CameraPose } from "../pose";
 import { scaleForCamera } from "../scale";
 import { earthOrbitAu, moonOrbitAu, sceneLayout } from "../scene";
-import { landingLook, SKY_ENLARGE_FACTOR, skyAt, skyLight, toLocal } from "../sky";
+import { landingLook, SKY_ENLARGE_FACTOR, skyAt, skyLight, starVisibility, toLocal } from "../sky";
 import type { OrreryState } from "../state";
 import type { ViewState } from "../view";
 import { createEarth, createMoon, createSun } from "./bodies";
@@ -102,7 +102,12 @@ export function createSceneRenderer(
   scene.add(new PointLight(0xffffff, SUN_LIGHT_INTENSITY, 0, 0));
 
   const sun = createSun(theme);
-  const earth = createEarth(theme, earthTextureUrl, onReady);
+  const earth = createEarth(
+    theme,
+    earthTextureUrl,
+    onReady,
+    renderer.capabilities.getMaxAnisotropy(),
+  );
   const moon = createMoon(theme);
   const earthOrbit = createOrbitLine(theme.earthOrbit, false);
   const moonOrbit = createOrbitLine(theme.moonOrbit, true);
@@ -155,6 +160,8 @@ export function createSceneRenderer(
           light: skyLight(sky.sun.altDeg),
           fade: pose.skyFade,
           bodyScale: st.enlargeSky ? SKY_ENLARGE_FACTOR : 1,
+          horizonDipDeg: pose.horizonDipDeg,
+          starVisibility: starVisibility(sky.sun.altDeg),
         });
       }
       return drawn;
@@ -172,6 +179,7 @@ export function createSceneRenderer(
     earth.object.position.set(...toRender(layout.earthAu));
     earth.setRotation(rotationToRenderFrame(layout.earthToEcliptic));
     earth.setObserver(st.location.latDeg, st.location.lonDeg, view.descent === 0);
+    earth.setFine(view.descent > 0);
     // On the way down the orbits would cross the sky as lines: shown only in orbit.
     earthOrbit.object.visible = view.descent === 0;
     moonOrbit.object.visible = view.descent === 0;

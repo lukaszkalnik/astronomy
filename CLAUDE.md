@@ -23,7 +23,9 @@ French, Polish (task 0014), each under its own path prefix `/de/ /en/ /fr/ /pl/`
   hand-over (task 0028), and the surface view: zooming on down lands at the
   chosen place – sky, horizon, Sun and Moon at true altitude / azimuth
   (task 0029); labels in the scene, "things to try" buttons (one day, month,
-  year, 18.6 years), glossary and the "not to scale" explanation (task 0030).
+  year, 18.6 years), glossary and the "not to scale" explanation (task 0030);
+  seamless landing, twilight glow and bright stars, camera kept out of the
+  Sun, unambiguous orbit labels (task 0036).
   Shared design of the epic (frames, scale blend, camera) in task 0025.
 - `/index.html` sends visitors to their browser language (English fallback);
   `/404.html` shows "not found" in all languages.
@@ -81,6 +83,7 @@ src/
       bodies.ts             # AU_KM, Earth / Sun / Moon radii (named constants with source)
       vectors.ts            # 3D: Sun / Earth / Moon vectors, ecliptic of date, AU (task 0026)
       earthOrientation.ts   # Earth axis + rotation, observerFrame (east/north/up), horizontalInFrame
+      brightStars.ts stars.ts  # ~100 brightest stars (Yale BSC5), direction of date (precession) – task 0036
       reference*.test.ts    # checks against JPL Horizons (alt/az, phases; 3D vectors)
       *.test.ts             # unit tests next to the code
     format.ts               # locale-aware formatting helpers (Intl)
@@ -428,15 +431,18 @@ visitor privacy. Background and review findings: task 0016.
   turn drags into orbit moves (its zoom is off), handles wheel / pinch along
   the one zoom path of `view.ts` and the look drag on the ground, and reads
   the state back each frame; limits, the Sun → Earth target hand-over,
-  keyboard steps and presets live in the pure `camera.ts` / `view.ts`, the
+  keyboard steps, presets and keeping the camera out of the enlarged Sun
+  (`keepOutOfSun`) live in the pure `camera.ts` / `view.ts`, the
   descent's camera pose in `pose.ts`. The surface view is its own small
   scene in the observer's local frame (`render/sky.ts`, conversion
   `localToRenderFrame()` in `frame.ts`), drawn over the space scene and
-  faded in at the end of the descent; its Sun / Moon directions come from
+  faded in at the end of the descent, its horizon lowered to the Earth's
+  limb as seen from the camera until the space scene is gone
+  (`pose.horizonDipDeg`, task 0036); its Sun / Moon directions come from
   `sky.ts` and match `sunMoonPosition()` within 0.1° (`sky.test.ts`).
   Labels in the figure (task 0030) are HTML over the canvas: `labelSpots.ts`
   turns the scene into candidate boxes, `labelPlacement.ts` picks the first
-  free one per label in priority order (clear of other labels, the bodies'
+  free (and `accept`ed: orbit labels never nearer the other orbit) one per label in priority order (clear of other labels, the bodies'
   discs, the preset chips and the badge; no room ⇒ hidden), and
   `#figLabels[data-mode]` says which set shows (`space` / `surface` /
   `none`). The figure's aria-label is throttled to once a second while time

@@ -8,8 +8,16 @@
  * into changes of this state (render/cameraRig.ts); limits, hand-over,
  * keyboard steps, presets and their animation are here, pure and unit-tested.
  */
-import { DEG_PER_RAD, RAD_PER_DEG, scale, wrapDeg180, type Vec3 } from "../../lib/astro";
-import { SCHEMATIC_MOON_DISTANCE_FACTOR } from "./scale";
+import {
+  add,
+  DEG_PER_RAD,
+  length,
+  RAD_PER_DEG,
+  scale,
+  wrapDeg180,
+  type Vec3,
+} from "../../lib/astro";
+import { SCHEMATIC_MOON_DISTANCE_FACTOR, scaleForCamera } from "./scale";
 import type { OrbitCamera } from "./state";
 
 /** Vertical field of view of the camera (deg). */
@@ -123,6 +131,39 @@ export function targetBlend(distanceAu: number): number {
 /** The camera's target (world frame, AU) for a camera at `distanceAu` with the Earth at `earthAu` (Sun at the origin). */
 export function cameraTargetAu(distanceAu: number, earthAu: Vec3): Vec3 {
   return scale(earthAu, targetBlend(distanceAu));
+}
+
+/**
+ * Closest the camera comes to the Sun's centre, in radii of the Sun as drawn
+ * (enlarged, scale.ts): the Sun is not drawn from inside (task 0036).
+ */
+export const SUN_CLEARANCE_RADII = 1.5;
+
+/** Whether the orbit camera `cam` (Earth at `earthAu`) is closer to the Sun than `SUN_CLEARANCE_RADII`. */
+export function cameraInSun(cam: OrbitCamera, earthAu: Vec3): boolean {
+  const pos = add(cameraTargetAu(cam.distance, earthAu), cameraOffsetWorld(cam));
+  return length(pos) < scaleForCamera(cam).sunRadiusAu * SUN_CLEARANCE_RADII;
+}
+
+/**
+ * The camera kept out of the Sun (task 0036): circling the Earth at 0.6–1 AU
+ * with the camera on the Sun's side could put it inside the enlarged Sun.
+ * Then the distance is shortened, in the same direction, to just in front of
+ * the Sun (largest distance outside it, found by bisection in log distance –
+ * the Sun's size and the target both change with the distance). Any other
+ * camera is returned unchanged.
+ */
+export function keepOutOfSun(cam: OrbitCamera, earthAu: Vec3): OrbitCamera {
+  if (!cameraInSun(cam, earthAu)) return cam;
+  let outside = MIN_DISTANCE_AU;
+  let inside = cam.distance;
+  if (cameraInSun({ ...cam, distance: outside }, earthAu)) return cam;
+  for (let i = 0; i < 40; i++) {
+    const mid = Math.sqrt(outside * inside);
+    if (cameraInSun({ ...cam, distance: mid }, earthAu)) inside = mid;
+    else outside = mid;
+  }
+  return { ...cam, distance: outside };
 }
 
 /**

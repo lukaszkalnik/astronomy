@@ -132,17 +132,18 @@ export function createFigureLabels(
     return out;
   };
 
+  /** What each label shows now, so an unchanged label is not touched (labels move every frame while time runs). */
+  const shown = new Map<string, string>();
   const show = (mode: string, chosen: Map<string, Rect | null>): void => {
     container.dataset.mode = mode;
     for (const [key, el] of els) {
       const r = chosen.get(key);
-      if (!r) {
-        el.classList.add("off");
-        continue;
-      }
-      el.classList.remove("off");
-      el.style.left = `${r.x.toFixed(1)}px`;
-      el.style.top = `${r.y.toFixed(1)}px`;
+      // Moved by a transform (task 0036): no layout of the page per frame, only compositing.
+      const want = r ? `translate(${r.x.toFixed(1)}px,${r.y.toFixed(1)}px)` : "off";
+      if (shown.get(key) === want) continue;
+      shown.set(key, want);
+      el.classList.toggle("off", !r);
+      if (r) el.style.transform = want;
     }
   };
 
@@ -170,6 +171,7 @@ export function createFigureLabels(
           vp,
           sky: skyAt(st.tMs, observerFrame(st.tMs, latDeg, lonDeg)),
           bodyScale: st.enlargeSky ? SKY_ENLARGE_FACTOR : 1,
+          horizonDipDeg: pose.horizonDipDeg,
           size,
         });
       } else {

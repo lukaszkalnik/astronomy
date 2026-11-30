@@ -110,14 +110,105 @@ export interface Spots<K extends string> {
   lines: Pt[];
 }
 
-/** Candidate boxes next to points of an orbit ahead of its body (those on screen). */
-function orbitCandidates(pts: readonly (Pt | null)[], size: Size, vp: Viewport): Rect[] {
-  const out: Rect[] = [];
-  for (const f of ORBIT_LABEL_AT) {
-    const p = pts[Math.round(f * pts.length) % Math.max(1, pts.length)];
-    if (p && inside(p, vp)) out.push(...aroundPoint(p, LABEL_GAP_PX, size));
+/** Distance (px) from `p` to the nearest segment of the polyline `line` (gaps at null points). */
+export function distanceToLinePx(p: Pt, line: readonly (Pt | null)[]): number {
+  let best = Infinity;
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1];
+    const b = line[i];
+    if (!a || !b) continue;
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const len2 = dx * dx + dy * dy;
+    const u =
+      len2 > 0 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2)) : 0;
+    best = Math.min(best, Math.hypot(p[0] - a[0] - u * dx, p[1] - a[1] - u * dy));
   }
-  return out;
+  return best;
+}
+
+/**
+ * The box of `size` just outside a point `p` of an orbit, on the side away
+ * from the orbit's centre `c` on screen: its centre `gapPx` plus its half
+ * extent beyond `p` along the direction c → p.
+ */
+export function outsideBox(p: Pt, c: Pt, gapPx: number, size: Size): Rect | null {
+  const dx = p[0] - c[0];
+  const dy = p[1] - c[1];
+  const len = Math.hypot(dx, dy);
+  if (!(len > 1)) return null;
+  const ux = dx / len;
+  const uy = dy / len;
+  const reach = gapPx + Math.abs(ux) * (size.w / 2) + Math.abs(uy) * (size.h / 2);
+  return {
+    x: p[0] + ux * reach - size.w / 2,
+    y: p[1] + uy * reach - size.h / 2,
+    w: size.w,
+    h: size.h,
+  };
+}
+
+/** Fallback anchors when none of the usual points is on screen: up to this many points of the line in view. */
+const ORBIT_FALLBACK_POINTS = 6;
+
+/**
+ * Candidate boxes for an orbit's label (task 0036). Points of the orbit ahead
+ * of its body (those on screen) are tried farthest from the other orbit's
+ * line first, so the label cannot be read as naming that line; at each point
+ * the box outside the orbit (away from its centre `centre` on screen) comes
+ * first, then the boxes all round it. When none of these points is on screen
+ * (close-ups: the Earth's orbit leaves the figure) a few points of the line
+ * that are in view are used. `accept` turns down boxes not clearly nearer
+ * their own line than the other orbit's (by a label's height).
+ */
+function orbitCandidates(
+  pts: readonly (Pt | null)[],
+  centre: Pt | null,
+  other: readonly (Pt | null)[],
+  size: Size,
+  vp: Viewport,
+): { candidates: Rect[]; accept: (box: Rect) => boolean } {
+  const n = Math.max(1, pts.length);
+  let anchors: Pt[] = [];
+  for (const f of ORBIT_LABEL_AT) {
+    const p = pts[Math.round(f * pts.length) % n];
+    if (p && inside(p, vp)) anchors.push(p);
+  }
+  if (anchors.length === 0) {
+    const shown = pts.filter((p): p is Pt => p !== null && inside(p, vp));
+    const step = Math.max(1, Math.floor(shown.length / ORBIT_FALLBACK_POINTS));
+    anchors = shown.filter((_, i) => i % step === Math.floor(step / 2));
+  }
+  // Farthest from the other orbit first (stable sort keeps the order along the orbit otherwise).
+  const ranked = anchors
+    .map((p) => ({ p, rival: distanceToLinePx(p, other) }))
+    .sort(
+      (a, b) => Math.min(b.rival, 4 * (size.w + size.h)) - Math.min(a.rival, 4 * (size.w + size.h)),
+    );
+  const candidates: Rect[] = [];
+  const anchorOf = new Map<Rect, (typeof ranked)[number]>();
+  const push = (box: Rect, a: (typeof ranked)[number]): void => {
+    candidates.push(box);
+    anchorOf.set(box, a);
+  };
+  for (const a of ranked) {
+    const box = centre ? outsideBox(a.p, centre, LABEL_GAP_PX, size) : null;
+    if (box) push(box, a);
+  }
+  for (const a of ranked) for (const box of aroundPoint(a.p, LABEL_GAP_PX, size)) push(box, a);
+  // A box not clearly nearer its own line (by a label's height) could read as naming the
+  // other orbit – e.g. where the lines cross: better no label than a wrong one. Cheap
+  // test first (this runs every frame): the box centre c is at most r = |c − anchor| from
+  // its own line and at least rival(anchor) − r from the other one.
+  const accept = (box: Rect): boolean => {
+    const a = anchorOf.get(box);
+    if (!a) return false;
+    const c: Pt = [box.x + box.w / 2, box.y + box.h / 2];
+    const r = Math.hypot(c[0] - a.p[0], c[1] - a.p[1]);
+    if (a.rival > 2 * r + size.h) return true;
+    return distanceToLinePx(c, pts) + size.h < distanceToLinePx(c, other);
+  };
+  return { candidates, accept };
 }
 
 /** Labels of the space view, best first: bodies, then axis, orbits, terminator, observer. */
@@ -131,11 +222,13 @@ export function spaceLabelSpots(inp: SpaceInput): Spots<SpaceLabelKey> {
     ["moon", layout.moonAu, sc.moonRadiusAu],
   ];
   let earthPx: { p: Pt; r: number } | null = null;
+  let sunPx: Pt | null = null;
   for (const [key, centre, radiusAu] of bodies) {
     const p = pointToPx(pose, centre, inp.vp);
     if (!p) continue;
     const r = sphereRadiusPx(pose, centre, radiusAu, vp);
     if (key === "earth") earthPx = { p, r };
+    if (key === "sun") sunPx = p;
     obstacles.push({ rect: discRect(p, r), body: key });
     requests.push({ key, candidates: aroundPoint(p, r + LABEL_GAP_PX, inp.size(key)) });
   }
@@ -162,11 +255,11 @@ export function spaceLabelSpots(inp: SpaceInput): Spots<SpaceLabelKey> {
   }
   requests.push({
     key: "earthOrbit",
-    candidates: orbitCandidates(earthOrbit, inp.size("earthOrbit"), vp),
+    ...orbitCandidates(earthOrbit, sunPx, moonOrbit, inp.size("earthOrbit"), vp),
   });
   requests.push({
     key: "moonOrbit",
-    candidates: orbitCandidates(moonOrbit, inp.size("moonOrbit"), vp),
+    ...orbitCandidates(moonOrbit, earthPx?.p ?? null, earthOrbit, inp.size("moonOrbit"), vp),
   });
 
   if (earthPx && earthPx.r >= SURFACE_DETAIL_FROM_PX) {
@@ -217,6 +310,8 @@ export interface SurfaceInput {
   sky: Sky;
   /** Sun and Moon drawn this many times their true size. */
   bodyScale: number;
+  /** How far the horizon is drawn below the level on the way down, deg (pose.ts); 0 on the ground. */
+  horizonDipDeg: number;
   size(key: string): Size;
 }
 
@@ -249,7 +344,7 @@ export function surfaceLabelSpots(inp: SurfaceInput): Spots<string> {
   }
   const sorted = [...COMPASS_POINTS].sort((a, b) => Number(b.main) - Number(a.main));
   for (const { key, azDeg } of sorted) {
-    const p = directionToPx(pose, localDirection(azDeg, 0), vp);
+    const p = directionToPx(pose, localDirection(azDeg, -inp.horizonDipDeg), vp);
     if (!p || !inside(p, vp)) continue;
     const k = compassLabelKey(key);
     const { w, h } = inp.size(k);
