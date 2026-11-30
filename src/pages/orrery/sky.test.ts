@@ -4,6 +4,8 @@ import {
   DEG_PER_RAD,
   dot,
   observerFrame,
+  planetPosition,
+  PLANETS,
   RAD_PER_DEG,
   sunMoonPosition,
 } from "../../lib/astro";
@@ -11,6 +13,8 @@ import { SYSTEM_VIEW } from "./camera";
 import { projectDirection, viewPose } from "./pose";
 import {
   landingLook,
+  PLANET_LABEL_FROM,
+  planetLabelled,
   skyAt,
   skyKind,
   skyLight,
@@ -225,5 +229,44 @@ describe("stars (task 0036)", () => {
     // Sirius culminates about 40 min after local midnight in late December: still south-east of south.
     expect(s.azDeg).toBeGreaterThan(150);
     expect(s.azDeg).toBeLessThan(180);
+  });
+});
+
+describe("planets (task 0037)", () => {
+  const altAz = (d: readonly number[]) => ({
+    altDeg: Math.asin(d[2] ?? 0) * DEG_PER_RAD,
+    azDeg: (Math.atan2(d[0] ?? 0, d[1] ?? 0) * DEG_PER_RAD + 360) % 360,
+  });
+
+  it.each(CASES)("%s: Mercury … Saturn match planetPosition() (±0.1°)", (_, iso, lat, lon) => {
+    const t = Date.parse(iso);
+    const sky = skyAt(t, observerFrame(t, lat, lon));
+    expect(sky.planets.map((p) => p.key)).toEqual(PLANETS);
+    for (const p of sky.planets) {
+      const ref = planetPosition(p.key, t, lat, lon);
+      expect(separationDeg(altAz(p.dir), ref)).toBeLessThan(0.1);
+      expect(Math.abs(p.altDeg - ref.altDeg)).toBeLessThan(0.1);
+      expect(p.mag).toBeCloseTo(ref.mag, 6);
+    }
+  });
+
+  it("are labelled only above the horizon and once bright enough", () => {
+    const venus = { altDeg: 20, mag: -4.2 };
+    const saturn = { altDeg: 20, mag: 0.8 };
+    expect(planetLabelled(venus, 0)).toBe(false);
+    expect(planetLabelled(venus, 0.4)).toBe(true);
+    expect(planetLabelled({ ...venus, altDeg: -1 }, 1)).toBe(false);
+    // Fainter planets need a darker sky.
+    expect(planetLabelled(saturn, 0.4)).toBe(false);
+    expect(planetLabelled(saturn, 1)).toBe(true);
+    expect(starBrightness(saturn.mag, 1)).toBeGreaterThanOrEqual(PLANET_LABEL_FROM);
+  });
+
+  it("puts Saturn high in the south-south-east on a late-November evening in Köln (Horizons: 36.6°, 152.4°)", () => {
+    const t = Date.parse("2026-11-30T18:00Z");
+    const saturn = skyAt(t, observerFrame(t, 50.94, 6.96)).planets.find((p) => p.key === "saturn");
+    expect(saturn).toBeTruthy();
+    if (!saturn) return;
+    expect(separationDeg(altAz(saturn.dir), { altDeg: 36.576, azDeg: 152.446 })).toBeLessThan(0.1);
   });
 });

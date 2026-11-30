@@ -25,7 +25,8 @@ French, Polish (task 0014), each under its own path prefix `/de/ /en/ /fr/ /pl/`
   (task 0029); labels in the scene, "things to try" buttons (one day, month,
   year, 18.6 years), glossary and the "not to scale" explanation (task 0030);
   seamless landing, twilight glow and bright stars, camera kept out of the
-  Sun, unambiguous orbit labels (task 0036).
+  Sun, unambiguous orbit labels (task 0036); the five naked-eye planets in
+  the night sky (task 0037).
   Shared design of the epic (frames, scale blend, camera) in task 0025.
 - `/index.html` sends visitors to their browser language (English fallback);
   `/404.html` shows "not found" in all languages.
@@ -84,6 +85,7 @@ src/
       vectors.ts            # 3D: Sun / Earth / Moon vectors, ecliptic of date, AU (task 0026)
       earthOrientation.ts   # Earth axis + rotation, observerFrame (east/north/up), horizontalInFrame
       brightStars.ts stars.ts  # ~100 brightest stars (Yale BSC5), direction of date (precession) – task 0036
+      planets.ts            # Mercury … Saturn (Schlyter), vectors + magnitude – task 0037
       reference*.test.ts    # checks against JPL Horizons (alt/az, phases; 3D vectors)
       *.test.ts             # unit tests next to the code
     format.ts               # locale-aware formatting helpers (Intl)

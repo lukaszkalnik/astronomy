@@ -168,7 +168,25 @@ export default {
     "Jaką część oświetlonej połowy Księżyca widzimy z Ziemi: od nowiu (nic) przez kwadry do pełni (całość).",
   termStars: "Gwiazdy",
   termStarsDef:
-    "Z ziemi nocą widzisz około 100 najjaśniejszych gwiazd, w tym Oriona, Wielki Wóz, Kasjopeję i Krzyż Południa. O zmierzchu najjaśniejsze pojawiają się jako pierwsze. Ich położenie na niebie jest prawdziwe; planet model nie pokazuje.",
+    "Z ziemi nocą widzisz około 100 najjaśniejszych gwiazd, w tym Oriona, Wielki Wóz, Kasjopeję i Krzyż Południa. O zmierzchu najjaśniejsze pojawiają się jako pierwsze. Ich położenie na niebie jest prawdziwe.",
+  // Planets (task 0037)
+  planetMercury: "Merkury",
+  planetVenus: "Wenus",
+  planetMars: "Mars",
+  planetJupiter: "Jowisz",
+  planetSaturn: "Saturn",
+  readoutPlanets: "Planety",
+  planetsAbove: "nad horyzontem: {list}",
+  planetsNone: "żadnej nad horyzontem",
+  viewAriaPlanets: {
+    one: "Na niebie świeci planeta {list}.",
+    few: "Na niebie świecą planety {list}.",
+    many: "Na niebie świecą planety {list}.",
+    other: "Na niebie świecą planety {list}.",
+  },
+  termPlanets: "Planety",
+  termPlanetsDef:
+    "Merkurego, Wenus, Marsa, Jowisza i Saturna widać gołym okiem. Nie świecą same, lecz światłem odbitym od Słońca, i powoli wędrują na tle gwiazd wzdłuż ekliptyki. Po Księżycu Wenus i Jowisz są często najjaśniejszymi punktami na nocnym niebie.",
   scaleHeading: "Dlaczego model nie jest w skali",
   scaleText:
     "W rzeczywistości Słońce jest 109 razy szersze od Ziemi i oddalone od niej o 150 milionów km. Księżyc jest oddalony o 384 000 km, czyli około 30 średnic Ziemi. Z daleka Ziemia i Księżyc byłyby niewidocznie małe, a cała orbita Księżyca byłaby mniejsza od Słońca.",

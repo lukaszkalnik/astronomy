@@ -40,11 +40,20 @@ export { findLunarPhase, LUNAR_PHASE_DEG, moonPhaseName, type MoonPhaseKey } fro
 export {
   moonElongationDeg,
   moonEquatorial,
+  planetPosition,
   sunEquatorial,
   sunMoonPosition,
   type BodyPosition,
+  type PlanetPosition,
   type SunMoonPosition,
 } from "./position";
+export {
+  planetGeocentric,
+  planetHeliocentricAu,
+  PLANETS,
+  type PlanetGeocentric,
+  type PlanetKey,
+} from "./planets";
 export { BRIGHT_STARS, type BrightStar } from "./brightStars";
 export { brightStarDirection, PRECESSION_DEG_PER_YEAR, starDirection } from "./stars";
 export { solarDeclinationDeg, sunEcliptic, type EclipticPosition, type SunEcliptic } from "./sun";

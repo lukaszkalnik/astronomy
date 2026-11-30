@@ -29,7 +29,7 @@ import {
 import { projectDirection } from "./pose";
 import type { SceneScale } from "./scale";
 import type { SceneLayout } from "./scene";
-import type { Sky } from "./sky";
+import { planetLabelled, type Sky } from "./sky";
 
 /** Keys of the space view's labels (catalog `label…`). */
 export type SpaceLabelKey =
@@ -312,17 +312,24 @@ export interface SurfaceInput {
   bodyScale: number;
   /** How far the horizon is drawn below the level on the way down, deg (pose.ts); 0 on the ground. */
   horizonDipDeg: number;
+  /** How visible the stars and planets are, 0 (day) … 1 (dark night) – sky.ts `starVisibility`. */
+  starVisibility: number;
   size(key: string): Size;
 }
 
+/** Radius kept free around a planet's point, px (the largest point is 6 px across). */
+const PLANET_DOT_PX = 3;
+
 /** Key of a compass label (`compass.compassN`) and of an altitude label (`grid.30.90`). */
 export const compassLabelKey = (catalogKey: string): string => `compass.${catalogKey}`;
+export const planetLabelKey = (planet: string): string => `planet.${planet}`;
 export const gridLabelKey = (altDeg: number, azDeg: number): string =>
   ["grid", altDeg, azDeg].join(".");
 
 /**
  * Labels of the surface view, best first: Sun and Moon (when above the
- * horizon), the main compass points, the others, then the circles' degrees.
+ * horizon), the planets bright enough to be seen (task 0037), the main
+ * compass points, the others, then the circles' degrees.
  * Compass points sit just above the horizon (else just below), centred on
  * their direction; degrees right (else left) of their circle's point.
  */
@@ -341,6 +348,17 @@ export function surfaceLabelSpots(inp: SurfaceInput): Spots<string> {
     const r = angularRadiusPx(radiusRad, pose.fovDeg, vp.h);
     obstacles.push({ rect: discRect(p, r), body: key });
     requests.push({ key, candidates: aroundPoint(p, r + LABEL_GAP_PX, inp.size(key)) });
+  }
+  // Brightest planet first.
+  const planets = inp.sky.planets
+    .filter((pl) => planetLabelled(pl, inp.starVisibility))
+    .sort((a, b) => a.mag - b.mag);
+  for (const pl of planets) {
+    const p = directionToPx(pose, pl.dir, vp);
+    if (!p || !inside(p, vp)) continue;
+    const key = planetLabelKey(pl.key);
+    obstacles.push({ rect: discRect(p, PLANET_DOT_PX), body: key });
+    requests.push({ key, candidates: aroundPoint(p, PLANET_DOT_PX + LABEL_GAP_PX, inp.size(key)) });
   }
   const sorted = [...COMPASS_POINTS].sort((a, b) => Number(b.main) - Number(a.main));
   for (const { key, azDeg } of sorted) {

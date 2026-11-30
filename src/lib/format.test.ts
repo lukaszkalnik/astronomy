@@ -52,6 +52,13 @@ describe("createFormatter (de-DE, Europe/Berlin)", () => {
     expect(sp(de.percent(0.5))).toBe("50 %");
   });
 
+  it("joins lists as the locale does", () => {
+    expect(de.list(["Venus"])).toBe("Venus");
+    expect(de.list(["Venus", "Mars", "Jupiter"])).toBe("Venus, Mars und Jupiter");
+    expect(createFormatter("en-GB").list(["Venus", "Mars"])).toBe("Venus and Mars");
+    expect(createFormatter("pl-PL").list(["Wenus", "Mars", "Jowisz"])).toBe("Wenus, Mars i Jowisz");
+  });
+
   it("is cached per locale", () => {
     expect(createFormatter("de-DE")).toBe(de);
   });

@@ -31,6 +31,8 @@ export interface Formatter {
   integer(x: number): string;
   /** Fraction 0…1 as a whole percentage: "50 %" (de, fr), "50%" (en, pl). */
   percent(fraction: number): string;
+  /** Names joined as the locale does it: "Venus, Mars und Jupiter", "Venus, Mars and Jupiter". */
+  list(items: readonly string[]): string;
 }
 
 /** Whether the locale writes times with a 12-hour clock (en-US: "9:05 PM"). */
@@ -60,6 +62,7 @@ export function createFormatter(locale: string): Formatter {
   const monthFmt = { short: dtf({ month: "short" }), narrow: dtf({ month: "narrow" }) };
   const intFmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
   const percentFmt = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
+  const listFmt = new Intl.ListFormat(locale, { type: "conjunction" });
   const decimalFmts = new Map<number, Intl.NumberFormat>();
 
   const fmt: Formatter = {
@@ -89,6 +92,7 @@ export function createFormatter(locale: string): Formatter {
     },
     integer: (x) => intFmt.format(x),
     percent: (fraction) => percentFmt.format(fraction),
+    list: (items) => listFmt.format(items),
   };
   formatters.set(locale, fmt);
   return fmt;

@@ -9,6 +9,8 @@
 import { byId } from "../../i18n/dom";
 import {
   earthHeliocentricAu,
+  planetPosition,
+  PLANETS,
   sunMoonPosition,
   type Horizontal,
   type MoonPhaseKey,
@@ -19,7 +21,8 @@ import { compassKey, directionKey } from "./compass";
 import type { Text } from "./i18n";
 import { isTrueScale, scaleForCamera } from "./scale";
 import { moonPhaseAt } from "./scene";
-import { SKY_ENLARGE_FACTOR, skyKind, skyLight } from "./sky";
+import { PLANET_TEXT } from "./planetText";
+import { planetLabelled, SKY_ENLARGE_FACTOR, skyKind, skyLight, starVisibility } from "./sky";
 import { clampTime, parseSpeed, type OrreryState } from "./state";
 import { dateInputValue, parseDateTimeInputs, timeInputValue } from "./timeInput";
 import { landingFor, parseTour, standOnEarthView, tourView } from "./tours";
@@ -85,6 +88,7 @@ export function wireControls(deps: ControlsDeps): Controls {
     phase: byId("phaseTxt", HTMLElement),
     sun: byId("sunTxt", HTMLElement),
     moon: byId("moonTxt", HTMLElement),
+    planets: byId("planetsTxt", HTMLElement),
     play: byId("play", HTMLButtonElement),
     now: byId("now", HTMLButtonElement),
     speed: byId("speed", HTMLSelectElement),
@@ -205,6 +209,17 @@ export function wireControls(deps: ControlsDeps): Controls {
       const pos = sunMoonPosition(st.tMs, latDeg, lonDeg);
       const sunTxt = bodyText(pos.sun);
       const moonTxt = bodyText(pos.moon);
+      // Planets above the horizon (readout), and those bright enough to show in the figure (aria-label).
+      const planets = PLANETS.map((key) => ({
+        name: t(PLANET_TEXT[key]),
+        ...planetPosition(key, st.tMs, latDeg, lonDeg),
+      }));
+      const above = planets.filter((p) => p.altDeg > 0).map((p) => p.name);
+      const planetsTxt = above.length
+        ? t("planetsAbove", { list: fmt.list(above) })
+        : t("planetsNone");
+      const visibility = starVisibility(pos.sun.altDeg);
+      const shining = planets.filter((p) => planetLabelled(p, visibility)).map((p) => p.name);
       const v = st.view;
       const surface = onSurface(v);
       const sc = scaleForCamera(v.orbit);
@@ -222,6 +237,7 @@ export function wireControls(deps: ControlsDeps): Controls {
       setText(el.phase, phase);
       setText(el.sun, sunTxt);
       setText(el.moon, moonTxt);
+      setText(el.planets, planetsTxt);
       setText(el.badge, scale);
       setText(el.play, t(st.playing ? "pause" : "play"));
       el.enlarge.hidden = v.descent === 0;
@@ -238,6 +254,9 @@ export function wireControls(deps: ControlsDeps): Controls {
           sun: sunTxt,
           moon: moonTxt,
         });
+        if (shining.length) {
+          view += ` ${t("viewAriaPlanets", { list: fmt.list(shining), count: shining.length })}`;
+        }
       } else if (v.descent > 0) {
         view = t("viewAriaDescent", { place: placeName });
       } else {

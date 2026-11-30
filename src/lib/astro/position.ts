@@ -10,7 +10,9 @@ import {
 } from "./coords";
 import { moonEcliptic } from "./moon";
 import { obliquityDeg } from "./obliquity";
+import { planetGeocentric, type PlanetKey } from "./planets";
 import { sunEcliptic } from "./sun";
+import { cartesianToEcliptic } from "./vectors";
 
 export interface BodyPosition extends Horizontal {
   /** Geocentric declination, degrees. */
@@ -69,4 +71,27 @@ export function sunMoonPosition(tMs: number, latDeg: number, lonDeg: number): Su
     illuminatedFraction: (1 - Math.cos(moonEcl.latDeg * R) * Math.cos(elongationDeg * R)) / 2,
     waxing: elongationDeg < 180,
   };
+}
+
+/** A planet in the sky of an observer, with its brightness. */
+export interface PlanetPosition extends BodyPosition {
+  /** Visual magnitude (smaller = brighter). */
+  mag: number;
+}
+
+/**
+ * `planet` in the sky of an observer at (`latDeg`, `lonDeg` east positive)
+ * at Unix time `tMs`: geocentric direction (the parallax is below 0.01°),
+ * no refraction, like the Sun.
+ */
+export function planetPosition(
+  planet: PlanetKey,
+  tMs: number,
+  latDeg: number,
+  lonDeg: number,
+): PlanetPosition {
+  const { au, mag } = planetGeocentric(planet, tMs);
+  const eq = eclipticToEquatorial(cartesianToEcliptic(au), obliquityDeg(tMs));
+  const hor = equatorialToHorizontal(eq, latDeg, localSiderealTimeDeg(tMs, lonDeg));
+  return { ...hor, decDeg: eq.decDeg, mag };
 }

@@ -41,6 +41,11 @@ test.describe("@visual orrery", () => {
       "scene-surface-night-moon.png",
       `d=2026-12-21T19:30Z&${GROUND}&laz=135&lalt=52&fov=30&place=cologne&big=1`,
     ],
+    // 21 Feb. 2028, 20:00 in Cologne: Venus and Saturn in the west-south-west (task 0037).
+    [
+      "scene-surface-planets.png",
+      `d=2028-02-21T19:00Z&${GROUND}&laz=245&lalt=20&fov=70&place=cologne`,
+    ],
     // 26 March 2026, 20:00 in Sydney: the Moon after first quarter in the north, lit from the
     // west – on the left, mirrored compared with the northern hemisphere.
     [

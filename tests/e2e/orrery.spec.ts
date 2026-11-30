@@ -485,6 +485,32 @@ test.describe("surface view (task 0029)", () => {
     expectNoProblems(problems);
   });
 
+  test("planets: points with labels at night, the readout and the aria-label name them (task 0037)", async ({
+    page,
+  }) => {
+    const problems = trackProblems(page);
+    await pauseClock(page);
+    // 21 Feb. 2028, 20:00 in Cologne: Venus and Saturn close together in the west-south-west.
+    await page.goto(
+      "de/orrery.html?d=2028-02-21T19:00Z&dist=0.00013&az=40&el=10&desc=1&laz=245&lalt=20&fov=70&place=cologne",
+    );
+    await ready(page);
+    await expect(page.locator("#figLabels")).toHaveAttribute("data-mode", "surface");
+    for (const name of ["venus", "saturn"]) {
+      await expect(page.locator(`#figLabels [data-label="planet.${name}"]`)).toBeVisible();
+    }
+    // Jupiter is up in the east, behind the observer: no label.
+    await expect(page.locator('#figLabels [data-label="planet.jupiter"]')).toBeHidden();
+    await expect(page.locator("#planetsTxt")).toHaveText(
+      "über dem Horizont: Venus, Jupiter und Saturn",
+    );
+    await expect(page.locator("#scene")).toHaveAttribute(
+      "aria-label",
+      /Am Himmel leuchten die Planeten Venus, Jupiter und Saturn\./,
+    );
+    expectNoProblems(problems);
+  });
+
   test("touch: a pinch narrows the view on the ground", async ({ page, isMobile }) => {
     test.skip(!isMobile, "touch: mobile project (Pixel 7)");
     await pauseClock(page);

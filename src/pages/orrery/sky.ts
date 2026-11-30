@@ -20,10 +20,13 @@ import {
   AU_KM,
   moonGeocentricAu,
   normalize,
+  planetGeocentric,
+  PLANETS,
   SUN_RADIUS_KM,
   sub,
   sunGeocentricAu,
   type ObserverFrame,
+  type PlanetKey,
   type Vec3,
 } from "../../lib/astro";
 import { DEFAULT_LOOK, type SurfaceLook } from "./view";
@@ -48,6 +51,17 @@ export interface SkyStar {
   warm: boolean;
 }
 
+/** A planet of the night sky (task 0037). */
+export interface SkyPlanet {
+  key: PlanetKey;
+  /** Direction, local frame (east, north, up), unit vector. */
+  dir: Vec3;
+  /** Altitude above the horizon (deg; no refraction). */
+  altDeg: number;
+  /** Visual magnitude (smaller = brighter). */
+  mag: number;
+}
+
 export interface Sky {
   sun: SkyBody;
   moon: SkyBody;
@@ -55,6 +69,8 @@ export interface Sky {
   moonToSun: Vec3;
   /** The brightest stars (astronomy core `BRIGHT_STARS`), also those below the horizon. */
   stars: SkyStar[];
+  /** Mercury … Saturn (astronomy core `PLANETS`, same order), also those below the horizon. */
+  planets: SkyPlanet[];
 }
 
 /** A world-frame direction in the local frame (east, north, up) of `frame`. */
@@ -91,6 +107,11 @@ export function skyAt(tMs: number, frame: ObserverFrame): Sky {
       mag: star[2],
       warm: star[3] === 1,
     })),
+    planets: PLANETS.map((key) => {
+      const { au, mag } = planetGeocentric(key, tMs);
+      const { dir, altDeg } = body(frame, sub(au, frame.positionAu), 0);
+      return { key, dir, altDeg, mag };
+    }),
   };
 }
 
@@ -120,6 +141,20 @@ export function starBrightness(mag: number, visibility: number): number {
   // Faint stars wait for a darker sky: the threshold falls from 0.6 to 0 as the star gets brighter.
   const shown = Math.max(0, Math.min(1, (v - 0.6 * (1 - b)) / (1 - 0.6 * (1 - b))));
   return shown * (0.4 + 0.6 * b);
+}
+
+/**
+ * A planet is labelled in the figure once it shines at least this bright
+ * (`starBrightness`, 0 … 1): in late twilight, not as the first faint dot.
+ */
+export const PLANET_LABEL_FROM = 0.3;
+
+/** Whether `planet` is above the horizon and bright enough in the sky of `visibility` to carry a label. */
+export function planetLabelled(
+  planet: Pick<SkyPlanet, "altDeg" | "mag">,
+  visibility: number,
+): boolean {
+  return planet.altDeg > 0 && starBrightness(planet.mag, visibility) >= PLANET_LABEL_FROM;
 }
 
 /**

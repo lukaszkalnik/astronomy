@@ -8,6 +8,7 @@ import {
   compassLabelKey,
   distanceToLinePx,
   outsideBox,
+  planetLabelKey,
   pointToPx,
   spaceLabelSpots,
   surfaceLabelSpots,
@@ -15,7 +16,7 @@ import {
 import { viewPose } from "./pose";
 import { scaleForCamera } from "./scale";
 import { earthOrbitAu, moonOrbitAu, sceneLayout } from "./scene";
-import { skyAt, toLocal } from "./sky";
+import { skyAt, starVisibility, toLocal } from "./sky";
 import { createState } from "./state";
 import { tourView } from "./tours";
 import { orbitView, surfaceView, type ViewState } from "./view";
@@ -174,11 +175,12 @@ describe("orbit labels (task 0036)", () => {
 });
 
 describe("surface labels (task 0030)", () => {
-  const sky = skyAt(T, frame);
   const look = (lookAzDeg: number) => ({ lookAzDeg, lookAltDeg: 15, fovDeg: 60 });
-  function spots(lookAzDeg: number) {
+  function spots(lookAzDeg: number, t = T) {
+    const frame = observerFrame(t, LAT, LON);
+    const sky = skyAt(t, frame);
     const v = surfaceView({ distance: 0, azimuthDeg: 0, elevationDeg: 0 }, look(lookAzDeg));
-    const pose = viewPose(v, earthHeliocentricAu(T), frame);
+    const pose = viewPose(v, earthHeliocentricAu(t), frame);
     return surfaceLabelSpots({
       pose: {
         forward: toLocal(frame, pose.forward),
@@ -189,9 +191,11 @@ describe("surface labels (task 0030)", () => {
       sky,
       bodyScale: 1,
       horizonDipDeg: 0,
+      starVisibility: starVisibility(sky.sun.altDeg),
       size: () => SIZE,
     });
   }
+  const sky = skyAt(T, frame);
 
   it("labels the Sun when it is up and in view, first", () => {
     expect(sky.sun.altDeg).toBeGreaterThan(10);
@@ -207,5 +211,18 @@ describe("surface labels (task 0030)", () => {
     expect(keys.indexOf(compassLabelKey("compassS"))).toBeLessThan(
       keys.indexOf(compassLabelKey("compassSE")),
     );
+  });
+
+  it("labels a planet at night, after the Sun and Moon but before the compass points (task 0037)", () => {
+    // Köln, 2026-11-30 18:00 UTC: Saturn 37° high in the SSE, the Sun 22° below the horizon.
+    const night = Date.parse("2026-11-30T18:00Z");
+    const keys = spots(152, night).requests.map((r) => r.key);
+    expect(keys).toContain(planetLabelKey("saturn"));
+    expect(keys).not.toContain(planetLabelKey("jupiter"));
+    expect(keys.indexOf(planetLabelKey("saturn"))).toBeLessThan(
+      keys.indexOf(compassLabelKey("compassS")),
+    );
+    // By day no planet is labelled.
+    expect(spots(152).requests.some((r) => r.key.startsWith("planet."))).toBe(false);
   });
 });

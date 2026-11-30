@@ -4,7 +4,8 @@
  *   moon silver, sun coral; Outfit for titles, Inter for text), so the 3D
  *   model reads as the same night sky seen from further away.
  * LAYOUT: title, one large full-width 3D figure (scale badge on top, view
- *   presets at the bottom), its readout and time controls below, how to
+ *   presets at the bottom), the time controls right below it (so "play"
+ *   keeps the figure in view on phones, task 0037), the readout, how to
  *   move the view, a legend of the lines, then text.
  * The 3D scene reads its colours from the custom properties below
  * (render/theme.ts); no colour is written in TS.
@@ -36,6 +37,9 @@
   /* Stars (task 0036): white-blue, and orange for the cool ones (Betelgeuse, Antares). */
   --sky-star: #f2f5ff;
   --sky-star-warm: #ffc890;
+  /* Planets (task 0037): a warm white, Mars orange-red. */
+  --sky-planet: #fff3dc;
+  --sky-planet-mars: #ffa070;
   --ground-day: #4d5a3a;
   --ground-night: #0c0f0b;
   --sky-horizon-line: #f2efe6;

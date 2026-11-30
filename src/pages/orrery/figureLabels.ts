@@ -2,14 +2,16 @@
  * Labels of the 3D figure (tasks 0029, 0030): HTML text laid over the canvas,
  * crisp in every language and font. In space: Sun, Earth, Moon, the Earth's
  * axis, both orbits, the day–night boundary and the observer's place; on the
- * ground: Sun, Moon, compass points and the altitude circles' degrees.
+ * ground: Sun, Moon, the planets once they show (task 0037), compass points
+ * and the altitude circles' degrees.
  * Spots come from labelSpots.ts, the choice between them from
  * labelPlacement.ts: labels never overlap each other, a body or the controls
  * on the figure (preset chips, scale badge); a label without room is hidden.
  * The container's `data-mode` says which set shows ("space", "surface" or
  * "none" on the way down).
  */
-import { MS_PER_DAY, type Vec3, add, observerFrame } from "../../lib/astro";
+import { MS_PER_DAY, PLANETS, type Vec3, add, observerFrame } from "../../lib/astro";
+import { PLANET_TEXT } from "./planetText";
 import type { Rect } from "../../lib/labelLayout";
 import { COMPASS_POINTS } from "./compass";
 import type { Text } from "./i18n";
@@ -19,6 +21,7 @@ import {
   GRID_ALTITUDES_DEG,
   GRID_LABEL_AZIMUTHS_DEG,
   gridLabelKey,
+  planetLabelKey,
   spaceLabelSpots,
   surfaceLabelSpots,
   type SpaceLabelKey,
@@ -27,7 +30,7 @@ import {
 import type { Drawn } from "./render/renderer";
 import { scaleForCamera, type SceneScale } from "./scale";
 import { earthOrbitAu, moonOrbitAu, sceneLayout } from "./scene";
-import { SKY_ENLARGE_FACTOR, skyAt } from "./sky";
+import { SKY_ENLARGE_FACTOR, skyAt, starVisibility } from "./sky";
 import type { OrreryState } from "./state";
 
 /** Labels show once the surface scene is at least this opaque. */
@@ -82,6 +85,9 @@ export function createFigureLabels(
   }
   add_("skySun", tx.t("labelSun"), ["surface", "body"]);
   add_("skyMoon", tx.t("labelMoon"), ["surface", "body"]);
+  for (const planet of PLANETS) {
+    add_(planetLabelKey(planet), tx.t(PLANET_TEXT[planet]), ["surface", "planet"]);
+  }
   for (const { key, main } of COMPASS_POINTS) {
     add_(compassLabelKey(key), tx.t(key), ["surface", "compass", ...(main ? ["main"] : [])]);
   }
@@ -166,10 +172,12 @@ export function createFigureLabels(
       let spots: Spots<string>;
       const { latDeg, lonDeg } = st.location;
       if (mode === "surface") {
+        const sky = skyAt(st.tMs, observerFrame(st.tMs, latDeg, lonDeg));
         spots = surfaceLabelSpots({
           pose: { forward: drawn.localForward, up: drawn.localUp, fovDeg: pose.fovDeg },
           vp,
-          sky: skyAt(st.tMs, observerFrame(st.tMs, latDeg, lonDeg)),
+          sky,
+          starVisibility: starVisibility(sky.sun.altDeg),
           bodyScale: st.enlargeSky ? SKY_ENLARGE_FACTOR : 1,
           horizonDipDeg: pose.horizonDipDeg,
           size,

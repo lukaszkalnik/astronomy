@@ -2,7 +2,8 @@
  * The surface scene (task 0029): what the observer sees around them – a sky
  * dome coloured by the Sun's altitude (day, twilight, night), the Sun and the
  * Moon at their directions and angular sizes (the Moon lit from the Sun, so
- * its phase and the tilt of its lit side are right), the ground hiding
+ * its phase and the tilt of its lit side are right), the brightest stars and
+ * the five naked-eye planets (tasks 0036, 0037), the ground hiding
  * everything below the horizon, the horizon line and altitude circles.
  * It is its own small scene in the observer's local frame (east, north, up;
  * frame.ts `localToRenderFrame`), drawn over the space scene with the same
@@ -34,7 +35,7 @@ import {
   type Object3D,
   type WebGLRenderer,
 } from "three";
-import { BRIGHT_STARS, RAD_PER_DEG, type Vec3 } from "../../../lib/astro";
+import { BRIGHT_STARS, PLANETS, RAD_PER_DEG, type Vec3 } from "../../../lib/astro";
 import { localToRenderFrame } from "../frame";
 import { starBrightness, type Sky, type SkyLight } from "../sky";
 import type { SceneTheme } from "./theme";
@@ -57,6 +58,13 @@ const SUN_GLOW_MIN_DEG = 3;
  */
 const STAR_SIZES_PX = [4, 3, 2];
 const STAR_SIZE_MAGS = [0.5, 1.8];
+/**
+ * Planets (task 0037): a point each, a little larger than the stars of the
+ * same brightness – 6 px brighter than magnitude −1 (Venus, Jupiter, Mars
+ * near opposition), 5 px brighter than 1, else 4 px.
+ */
+const PLANET_SIZES_PX = [6, 5, 4];
+const PLANET_SIZE_MAGS = [-1, 1];
 /** Strong, so the lit side saturates close to the terminator: the phase reads crisply (Lambert alone fades it). */
 const SUN_LIGHT_INTENSITY = 8;
 
@@ -167,6 +175,8 @@ export function createSkyLayer(theme: SceneTheme): SkyLayer {
     nightHorizon: c(theme.skyNightHorizon),
     star: c(theme.skyStar),
     starWarm: c(theme.skyStarWarm),
+    planet: c(theme.skyPlanet),
+    planetMars: c(theme.skyPlanetMars),
     groundDay: c(theme.groundDay),
     groundNight: c(theme.groundNight),
   };
@@ -205,6 +215,25 @@ export function createSkyLayer(theme: SceneTheme): SkyLayer {
     const points = layer(new Points(geo, mat), 0.5);
     scene.add(points);
     return { points, geo, members, position, color };
+  });
+
+  // Planets: one point each (their size changes with the magnitude).
+  const planetPoints = PLANETS.map(() => {
+    const geo = new BufferGeometry();
+    geo.setAttribute("position", new Float32BufferAttribute(new Float32Array(3), 3));
+    geo.setAttribute("color", new Float32BufferAttribute(new Float32Array(3), 3));
+    const mat = track(
+      new PointsMaterial({
+        size: 4,
+        sizeAttenuation: false,
+        map: dotTex,
+        vertexColors: true,
+        blending: AdditiveBlending,
+      }),
+    );
+    const points = layer(new Points(geo, mat), 0.5);
+    scene.add(points);
+    return { points, geo, mat };
   });
 
   // Sun: a bright disc with a glow.
@@ -304,6 +333,26 @@ export function createSkyLayer(theme: SceneTheme): SkyLayer {
     }
   };
 
+  /** Put the planets where they stand now, sized and lit by their magnitude like the stars. */
+  const placePlanets = (sky: Sky, visibility: number): void => {
+    sky.planets.forEach((planet, i) => {
+      const p = planetPoints[i];
+      if (!p) return;
+      const brightness = starBrightness(planet.mag, visibility);
+      p.points.visible = brightness > 0;
+      if (!p.points.visible) return;
+      const [x, y, z] = toRender(planet.dir);
+      p.geo.attributes.position!.setXYZ(0, x * STAR_R, y * STAR_R, z * STAR_R);
+      mix.copy(planet.key === "mars" ? palette.planetMars : palette.planet);
+      mix.multiplyScalar(brightness);
+      p.geo.attributes.color!.setXYZ(0, mix.r, mix.g, mix.b);
+      p.geo.attributes.position!.needsUpdate = true;
+      p.geo.attributes.color!.needsUpdate = true;
+      const sizeAt = PLANET_SIZE_MAGS.findIndex((m) => planet.mag < m);
+      p.mat.size = PLANET_SIZES_PX[sizeAt === -1 ? PLANET_SIZES_PX.length - 1 : sizeAt] ?? 4;
+    });
+  };
+
   const place = (o: Object3D, dir: Vec3, radius: number): void => {
     o.position.set(...toRender(dir)).multiplyScalar(BODY_R);
     o.scale.setScalar(radius);
@@ -320,6 +369,7 @@ export function createSkyLayer(theme: SceneTheme): SkyLayer {
       place(moon, sky.moon.dir, tan(sky.moon.radiusDeg * input.bodyScale));
       sunlight.position.set(...toRender(sky.moonToSun));
       placeStars(sky, input.starVisibility);
+      placePlanets(sky, input.starVisibility);
       // Lowering the ground and the horizon line by R · tan(dip) puts their edge `dip` below the level.
       const dipTan = Math.tan(Math.max(0, input.horizonDipDeg) * RAD_PER_DEG);
       ground.position.y = -GROUND_R * dipTan;
@@ -343,6 +393,7 @@ export function createSkyLayer(theme: SceneTheme): SkyLayer {
       glowTex.dispose();
       dotTex.dispose();
       for (const g of starGroups) g.geo.dispose();
+      for (const p of planetPoints) p.geo.dispose();
     },
   };
 }

@@ -169,7 +169,23 @@ export default {
     "How much of the Moon’s lit half we see from the Earth: from new moon (none of it) through the quarters to full moon (all of it).",
   termStars: "Stars",
   termStarsDef:
-    "From the ground at night you see about 100 of the brightest stars, among them Orion, the Great Bear, Cassiopeia and the Southern Cross. At dusk the brightest appear first. Their places in the sky are true; the model does not show the planets.",
+    "From the ground at night you see about 100 of the brightest stars, among them Orion, the Great Bear, Cassiopeia and the Southern Cross. At dusk the brightest appear first. Their places in the sky are true.",
+  // Planets (task 0037)
+  planetMercury: "Mercury",
+  planetVenus: "Venus",
+  planetMars: "Mars",
+  planetJupiter: "Jupiter",
+  planetSaturn: "Saturn",
+  readoutPlanets: "Planets",
+  planetsAbove: "above the horizon: {list}",
+  planetsNone: "none above the horizon",
+  viewAriaPlanets: {
+    one: "The planet {list} shines in the sky.",
+    other: "The planets {list} shine in the sky.",
+  },
+  termPlanets: "Planets",
+  termPlanetsDef:
+    "Mercury, Venus, Mars, Jupiter and Saturn can be seen with the naked eye. They do not shine by themselves but by the Sun’s light, and they wander slowly past the stars along the ecliptic. After the Moon, Venus and Jupiter are often the brightest points in the night sky.",
   scaleHeading: "Why the model is not to scale",
   scaleText:
     "In reality the Sun is 109 times as wide as the Earth and 150 million km away from it. The Moon is 384,000 km away, about 30 Earth diameters. From far away the Earth and the Moon would be invisibly small, and the whole of the Moon’s orbit would be smaller than the Sun.",
