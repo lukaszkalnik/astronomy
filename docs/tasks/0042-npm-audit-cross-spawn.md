@@ -1,6 +1,6 @@
 # 0042 – Fix the critical npm audit finding (cross-spawn) – CI is blocked
 
-- **Status:** todo – **do first** (blocks CI and deployment)
+- **Status:** done
 - **Phase:** Maintenance
 - **Depends on:** –
 - **Estimate:** S
@@ -40,8 +40,21 @@ offers a fix; newer versions exist (7.1.x, 8.0.0).
 Other dependency upgrades (Node 26: 0021; TypeScript 7: 0020).
 
 ## Acceptance criteria
-- [ ] Lockfile updated, audit clean
-- [ ] `npm run check`, build, E2E green locally; CI green on the branch head
-- [ ] Roadmap updated
+- [x] Lockfile updated, audit clean
+- [x] `npm run check`, build, E2E green locally; CI green on the branch head
+- [x] Roadmap updated
 
 ## Notes / log
+- 2026-12-01: `npm audit fix` moved `cross-spawn` 7.0.6 → 7.1.2 (within
+  eslint's `^7.0.6`, so no `overrides`). Lockfile diff: only the
+  cross-spawn entry (version, resolved, integrity). Checked: same
+  maintainer (satazor), same dependencies (`path-key`, `shebang-command`,
+  `which`), no install script (`hasInstallScript` absent; its `prepare`
+  only runs in its own repo). 8.0.0 is a major outside eslint's range – not
+  needed.
+- `npm audit --audit-level=high`: 0 vulnerabilities. `npm run check`
+  (971 unit tests), build and E2E (249 passed, 5 skipped = the intended
+  mouse/touch project splits) green locally. `@visual` not re-run: no
+  runtime or rendering change.
+- No Dependabot PR for cross-spawn (open ones: #1 @types/node 26 → task
+  0021, #2 TypeScript 7 → task 0020).
