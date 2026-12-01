@@ -401,7 +401,7 @@ export function spaceLabelSpots(inp: SpaceInput): Spots<SpaceLabelKey> {
 /** Altitudes (deg) of the labelled circles of the surface view, labelled at these azimuths. */
 export const GRID_ALTITUDES_DEG = [30, 60];
 export const GRID_LABEL_AZIMUTHS_DEG = [0, 45, 90, 135, 180, 225, 270, 315];
-/** Least distance between two degree labels of the same circle, CSS px. */
+/** Least distance between the two degree labels of a circle, CSS px. */
 export const GRID_LABEL_GAP_PX = 140;
 
 /** Unit vector in the local frame (east, north, up) at azimuth / altitude (deg). */
@@ -482,19 +482,32 @@ export function surfaceLabelSpots(inp: SurfaceInput): Spots<string> {
       ],
     });
   }
-  // The circles' degrees: nearest the view's direction first, and on each
-  // circle no two closer than GRID_LABEL_GAP_PX (a wide view shows many, task 0040).
-  const lookAzDeg = Math.atan2(pose.forward[0], pose.forward[1]) * DEG_PER_RAD;
+  // The circles' degrees (task 0043): at most two per circle – the one
+  // nearest the view's direction and, when the circle is a ring around the
+  // centre (looking up), one on the far side – at least GRID_LABEL_GAP_PX apart.
+  // The view's direction is the horizontal part of forward − up: the look
+  // azimuth at every altitude, also straight up, where forward has none.
+  const dir = sub(pose.forward, pose.up);
+  const lookAzDeg = Math.atan2(dir[0], dir[1]) * DEG_PER_RAD;
   const azimuths = [...GRID_LABEL_AZIMUTHS_DEG].sort(
     (a, b) => Math.abs(wrapDeg180(a - lookAzDeg)) - Math.abs(wrapDeg180(b - lookAzDeg)),
   );
   for (const altDeg of GRID_ALTITUDES_DEG) {
-    const placed: Pt[] = [];
-    for (const azDeg of azimuths) {
+    const inView = azimuths.flatMap((azDeg) => {
       const p = directionToPx(pose, localDirection(azDeg, altDeg), vp);
-      if (!p || !inside(p, vp)) continue;
-      if (placed.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < GRID_LABEL_GAP_PX)) continue;
-      placed.push(p);
+      return p && inside(p, vp) ? [{ azDeg, p }] : [];
+    });
+    const first = inView[0];
+    if (!first) continue;
+    // The far one: right opposite the first (only in view when the circle
+    // curves over the top of the figure) – a label at a quarter turn would
+    // pop in and out at the figure's edge.
+    const far = inView.find(
+      (c) =>
+        Math.abs(wrapDeg180(c.azDeg - first.azDeg)) === 180 &&
+        Math.hypot(c.p[0] - first.p[0], c.p[1] - first.p[1]) >= GRID_LABEL_GAP_PX,
+    );
+    for (const { azDeg, p } of far ? [first, far] : [first]) {
       const k = gridLabelKey(altDeg, azDeg);
       const { w, h } = inp.size(k);
       requests.push({

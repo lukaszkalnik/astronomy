@@ -253,15 +253,16 @@ describe("alongVisibleLine (task 0039)", () => {
   });
 });
 
-describe("degree labels in the wide view (task 0040)", () => {
-  it("keeps the labels of one circle apart on an upright phone", () => {
-    const vp = { w: 344, h: 400 };
+describe("degree labels in the wide view (tasks 0040, 0043)", () => {
+  const PHONE = { w: 344, h: 400 };
+  const LAPTOP = { w: 1000, h: 560 };
+  function gridSpots(vp: { w: number; h: number }, lookAzDeg: number, lookAltDeg: number) {
     const frame = observerFrame(T, LAT, LON);
     const sky = skyAt(T, frame);
-    const look = { lookAzDeg: 180, lookAltDeg: 15, fovDeg: SURFACE_FOV_MAX_DEG };
+    const look = { lookAzDeg, lookAltDeg, fovDeg: SURFACE_FOV_MAX_DEG };
     const v = surfaceView({ distance: 0, azimuthDeg: 0, elevationDeg: 0 }, look);
     const pose = viewPose(v, earthHeliocentricAu(T), frame, vp.w / vp.h);
-    const spots = surfaceLabelSpots({
+    return surfaceLabelSpots({
       pose: {
         forward: toLocal(frame, pose.forward),
         up: toLocal(frame, pose.up),
@@ -275,20 +276,58 @@ describe("degree labels in the wide view (task 0040)", () => {
       starVisibility: starVisibility(sky.sun.altDeg),
       size: () => SIZE,
     });
-    for (const altDeg of GRID_ALTITUDES_DEG) {
-      // The first candidate sits 4 px right of and 2 px above the circle's point.
-      const points = spots.requests
-        .filter((r) => r.key.startsWith(`grid.${altDeg}.`))
-        .map((r) => r.candidates[0])
-        .map((c) => (c ? [c.x - 4, c.y + 2 + c.h] : [NaN, NaN]));
-      expect(points.length).toBeGreaterThan(0);
-      for (const [i, a] of points.entries()) {
-        for (const b of points.slice(i + 1)) {
-          expect(Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!)).toBeGreaterThanOrEqual(
+  }
+  /** Azimuth and the circle's point (the first candidate sits 4 px right of and 2 px above it). */
+  function gridLabels(spots: ReturnType<typeof gridSpots>, altDeg: number) {
+    return spots.requests
+      .filter((r) => r.key.startsWith(`grid.${altDeg}.`))
+      .map((r) => {
+        const c = r.candidates[0];
+        return {
+          azDeg: Number(r.key.split(".")[2]),
+          p: c ? [c.x - 4, c.y + 2 + c.h] : [NaN, NaN],
+        };
+      });
+  }
+
+  for (const [name, vp] of [
+    ["phone", PHONE],
+    ["laptop", LAPTOP],
+  ] as const) {
+    it(`${name}, looking straight up: each circle labelled once or twice, on opposite sides, apart`, () => {
+      const spots = gridSpots(vp, 200, 90);
+      for (const altDeg of GRID_ALTITUDES_DEG) {
+        const labels = gridLabels(spots, altDeg);
+        // The 60° ring on a phone is only ~80 px across: one label is enough there.
+        const small = name === "phone" && altDeg === 60;
+        expect(labels.map((l) => l.azDeg)).toEqual(small ? [180] : [180, 0]);
+        const [a, b] = labels;
+        if (b) {
+          expect(Math.hypot(a!.p[0]! - b.p[0]!, a!.p[1]! - b.p[1]!)).toBeGreaterThanOrEqual(
             GRID_LABEL_GAP_PX,
           );
         }
       }
-    }
-  });
+    });
+
+    it(`${name}, looking up at 60°: at most two labels per circle, the first nearest the view's direction`, () => {
+      const spots = gridSpots(vp, 100, 60);
+      for (const altDeg of GRID_ALTITUDES_DEG) {
+        const labels = gridLabels(spots, altDeg);
+        expect(labels.length).toBeGreaterThan(0);
+        expect(labels.length).toBeLessThanOrEqual(2);
+        expect(labels[0]?.azDeg).toBe(90);
+      }
+    });
+
+    it(`${name}, looking at the horizon: the first label in the view's direction, a second only right opposite`, () => {
+      const spots = gridSpots(vp, 180, 15);
+      for (const altDeg of GRID_ALTITUDES_DEG) {
+        const [first, ...rest] = gridLabels(spots, altDeg).map((l) => l.azDeg);
+        expect(first).toBe(180);
+        expect(rest.length).toBeLessThanOrEqual(1);
+        for (const az of rest) expect(az).toBe(0);
+      }
+    });
+  }
 });
