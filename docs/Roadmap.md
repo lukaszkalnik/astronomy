@@ -2,7 +2,9 @@
 
 Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 
-> **Next:** 0044 (3D model as the main page, owner request 2026-12-01),
+> **Next:** 0017 privacy policy (owner gave the contact e-mail 2026-12-01;
+> spam-protected address, controller name still to ask), 0044 (3D model as
+> the main page, owner request 2026-12-01),
 > 0038 (needs the owner's phone), 0021 (Node 26 LTS with
 > Dependabot PR #1 – Node 22 support ends 2027-04-30), Phase 2. 0020
 > (TypeScript 7, Dependabot PR #2, red CI) stays parked until
@@ -25,7 +27,7 @@ order (they stay stable so commit prefixes and cross-references keep working).
 |------|---|------|------------|--------|
 | 1 | 0001 | [Tooling setup: Vite, TypeScript, ESLint, Prettier, Vitest](tasks/0001-tooling-setup.md) | – | ✅ |
 | 2 | 0005 | [CI pipeline on GitHub Actions](tasks/0005-ci-pipeline.md) | 0001 | ✅ |
-| 3 | 0017 | [Privacy policy and imprint (+ self-hosted fonts)](tasks/0017-privacy-policy-and-imprint.md) | 0001 | 🟦 fonts done; privacy policy waits for owner data |
+| 3 | 0017 | [Privacy policy and imprint (+ self-hosted fonts)](tasks/0017-privacy-policy-and-imprint.md) | 0001 | 🟦 fonts done; privacy policy next (e-mail received 2026-12-01) |
 | 4 | 0016 | [Security & privacy rules and security review](tasks/0016-security-rules-and-review.md) | 0005 | ✅ (owner checklist open) |
 | 5 | 0018 | [Rename the project to "astronomy"](tasks/0018-rename-project-astronomy.md) | 0016 | ✅ |
 | 6 | 0006 | [Deploy to GitHub Pages](tasks/0006-deploy-github-pages.md) | 0005, 0018 | ✅ |

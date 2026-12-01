@@ -66,6 +66,18 @@ third-party requests.
    transfer); data-subject rights (Art. 15–21) and the right to lodge a complaint
    with a supervisory authority (name the one for the owner's federal state);
    date of last change.
+3a. **Spam protection of the contact e-mail** (owner request, 2026-12-01),
+   as far as possible without breaking accessibility or the CSP: the
+   address must not appear as plain text or a plain `mailto:` in the
+   generated HTML. Options to weigh (decide and log): assemble the address
+   in TS from parts on page load and insert it with `textContent` / a
+   `mailto:` `href` (script from `'self'`, CSP-safe; scrapers that do not
+   run JS do not see it); a "show e-mail" button that reveals it on click;
+   HTML entity / reversed-text tricks (weak). Without JS a readable
+   fallback ("… at gmail dot com") stays. The address is stored in one code
+   constant, not in the catalogs. Screen readers and keyboard users must
+   still get a working link (axe clean). E2E: the built HTML does not
+   contain the address in clear; after load the link works.
 4. **Self-host fonts** on `index.html` and `sunset.html`: `woff2`
    files for exactly the families/weights in use (Outfit 500/600, Inter
    400/500/600; Bodoni Moda 400/500/700 with `opsz`, IBM Plex Mono 400/500,
@@ -120,11 +132,15 @@ third-party requests.
   authority is the Landesbeauftragte für Datenschutz und Informationsfreiheit
   NRW (LDI NRW).
 - ~~`noindex` on the legal pages?~~ → **yes** (owner, 2026-11-27).
-- **Still needed from the owner:** controller name + contact e-mail for the
-  privacy policy (an alias is recommended). Until then `privacy.html` is not
-  written (no placeholders).
+- ~~Contact e-mail~~ → **everyday.astronomy.website@gmail.com** (owner,
+  2026-12-01; a separate address for the site, as recommended).
+- **Still needed from the owner:** the controller's name for the privacy
+  policy (Art. 13 (1) (a) GDPR, "identity"). Ask at the start of the
+  privacy-policy session; until then no placeholder is published.
 
 ## Notes / log
+- 2026-12-01 – Owner gave the contact e-mail and made the privacy policy the
+  next task (spam protection: req. 3a). Controller name still to ask.
 - 2026-11-27 – Task created on owner request; scheduled first in the remaining
   Phase 0 because the live site is affected now.
 - 2026-11-27 – Owner: avoid an imprint if possible (no published address);
