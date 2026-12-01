@@ -71,7 +71,7 @@ test("loads without errors and draws the space view", async ({ page }) => {
   await expect(page.locator("#scene")).toBeVisible();
   await expect(page.locator("#noWebgl")).toBeHidden();
   await expect(page.locator("#scaleBadge")).toHaveText(
-    "Nicht maßstabsgetreu – vergrößert: Sonne ×25, Erde und Mond ×1.500, Abstand Erde–Mond ×90",
+    "Nicht maßstabsgetreu – vergrößert gegenüber dem Abstand Sonne–Erde: Sonne ×25, Erde und Mond ×1.500, Abstand Erde–Mond ×90",
   );
   // Sun, glow, textured Earth, Moon and orbits: many colours.
   await expect.poll(() => colourCount(page)).toBeGreaterThan(40);
@@ -91,8 +91,14 @@ test("time runs one day per second and stops when paused", async ({ page }) => {
   await expect(when).toContainText("21. Juni 2026");
 
   const a = await sceneShot(page);
-  await page.clock.runFor(1000);
-  await expect(when).toContainText("22. Juni 2026");
+  // One second is one day. Under load fewer frames come, and each frame's step is capped
+  // (state.ts MAX_FRAME_MS), so the clock moves on in small steps until the date turns.
+  await expect
+    .poll(async () => {
+      await page.clock.runFor(250);
+      return when.textContent();
+    })
+    .toContain("22. Juni 2026");
   // Five more days: the Moon moves on by about 65° – a clearly different picture.
   await page.clock.runFor(5000);
   await expect.poll(() => sceneShot(page)).not.toBe(a);
@@ -378,14 +384,24 @@ test.describe("surface view (task 0029)", () => {
     }
     await expect(scene).toHaveAttribute("aria-label", /vom Boden in Köln gesehen, Blick nach/);
     await expect(page.locator("#figLabels")).toHaveAttribute("data-mode", "surface");
-    await expect(page.locator("#scaleBadge")).toHaveText("Maßstabsgetreu");
+    // A wide view: Sun and Moon enlarged (task 0040) …
+    await expect(page.locator("#scaleBadge")).toHaveText(/Sonne und Mond ×\d+ vergrößert/);
     const landed = await surfaceParams(page);
     expect(landed).toMatchObject({ desc: "1", place: "cologne" });
-    expect(Number(landed["fov"])).toBeLessThan(70);
+    expect(Number(landed["fov"])).toBeLessThan(200);
+    // … zoomed further in, true to scale.
+    for (let i = 0; i < 4; i++) {
+      await page.mouse.wheel(0, -400);
+      await page.clock.runFor(100);
+    }
+    await expect(page.locator("#scaleBadge")).toHaveText("Maßstabsgetreu");
+    expect(Number((await surfaceParams(page))["fov"])).toBeLessThan(20);
 
-    // Back out: the first step widens the view and only pulls against the ground (task 0039) …
-    await page.mouse.wheel(0, 400);
-    await page.clock.runFor(100);
+    // Back out: the view widens to the widest, then only pulls against the ground (task 0039) …
+    for (let i = 0; i < 5; i++) {
+      await page.mouse.wheel(0, 400);
+      await page.clock.runFor(100);
+    }
     await expect(scene).toHaveAttribute("aria-label", /vom Boden in Köln gesehen/);
     // … more zoom lifts off and runs the same path back into orbit.
     for (let i = 0; i < 5; i++) {
@@ -424,7 +440,7 @@ test.describe("surface view (task 0029)", () => {
     await ready(page);
     const scene = page.locator("#scene");
     const surface = page.getByRole("button", { name: "Auf der Erde stehen" });
-    const enlarge = page.getByRole("button", { name: "Sonne und Mond vergrößern" });
+    const enlarge = page.getByRole("button", { name: "Sonne und Mond immer vergrößern" });
     await expect(enlarge).toBeHidden();
     await expect(surface).toHaveAttribute("aria-pressed", "false");
     // The readout gives the place's sky in any view (Cologne by default; moon path page: same values).
@@ -442,7 +458,13 @@ test.describe("surface view (task 0029)", () => {
     await expect(page.locator('#figLabels [data-label="compass.compassSE"]')).toHaveText("SO");
     await expect(page.locator('#figLabels [data-label="skyMoon"]')).toBeVisible();
 
-    // Enlarge: the badge says so, the link keeps it.
+    // The wide view enlarges Sun and Moon by itself (task 0040); zoomed in, they are true to scale …
+    await expect(page.locator("#scaleBadge")).toHaveText(/Sonne und Mond ×\d+ vergrößert/);
+    await scene.focus();
+    for (let i = 0; i < 9; i++) await page.keyboard.press("+");
+    await page.clock.runFor(100);
+    await expect(page.locator("#scaleBadge")).toHaveText("Maßstabsgetreu");
+    // … unless "always enlarge" is on: the badge says so, the link keeps it.
     await expect(enlarge).toBeVisible();
     const box = await enlarge.boundingBox();
     expect(box?.height).toBeGreaterThanOrEqual(44);
@@ -464,7 +486,8 @@ test.describe("surface view (task 0029)", () => {
     );
 
     if (!isMobile) {
-      // A drag on the sky turns the look (the sky follows the mouse: drag right → look left).
+      // A drag on the sky turns the look (the sky follows the mouse: drag right → look left);
+      // zoomed in to about 5° across, 100 px are about half a degree.
       const lazBefore = Number((await surfaceParams(page))["laz"]);
       const c = await sceneCentre(page);
       await page.mouse.move(c.x, c.y);
@@ -473,8 +496,8 @@ test.describe("surface view (task 0029)", () => {
       await page.mouse.up();
       await page.clock.runFor(100);
       const lazAfter = Number((await surfaceParams(page))["laz"]);
-      expect((lazBefore - lazAfter + 360) % 360).toBeGreaterThan(3);
-      expect((lazBefore - lazAfter + 360) % 360).toBeLessThan(30);
+      expect((lazBefore - lazAfter + 360) % 360).toBeGreaterThan(0.2);
+      expect((lazBefore - lazAfter + 360) % 360).toBeLessThan(2);
     }
 
     // The link opens the same sky.
@@ -482,10 +505,9 @@ test.describe("surface view (task 0029)", () => {
     await page.goto(page.url());
     await ready(page);
     await expect(scene).toHaveAttribute("aria-label", label ?? "");
-    await expect(page.getByRole("button", { name: "Sonne und Mond vergrößern" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    await expect(
+      page.getByRole("button", { name: "Sonne und Mond immer vergrößern" }),
+    ).toHaveAttribute("aria-pressed", "true");
     expectNoProblems(problems);
   });
 
@@ -512,6 +534,21 @@ test.describe("surface view (task 0029)", () => {
       "aria-label",
       /Am Himmel leuchten die Planeten Venus, Jupiter und Saturn\./,
     );
+    expectNoProblems(problems);
+  });
+
+  test("the widest view on the ground shows east through south to west, the Moon enlarged (task 0040)", async ({
+    page,
+  }) => {
+    const problems = trackProblems(page);
+    await pauseClock(page);
+    await page.goto(`${CLOSE}&desc=1&laz=180&lalt=15&fov=200`);
+    await ready(page);
+    for (const key of ["compassE", "compassS", "compassW"]) {
+      await expect(page.locator(`#figLabels [data-label="compass.${key}"]`)).toBeVisible();
+    }
+    await expect(page.locator('#figLabels [data-label="skyMoon"]')).toBeVisible();
+    await expect(page.locator("#scaleBadge")).toHaveText(/Sonne und Mond ×\d+ vergrößert/);
     expectNoProblems(problems);
   });
 

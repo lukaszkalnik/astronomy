@@ -27,7 +27,7 @@ export default {
   sideBelow: "schräg von unten gesehen",
   sideEdge: "von der Seite gesehen (in der Ebene der Erdbahn)",
   scaleNotTrue:
-    "Nicht maßstabsgetreu – vergrößert: Sonne ×{sun}, Erde und Mond ×{body}, Abstand Erde–Mond ×{distance}",
+    "Nicht maßstabsgetreu – vergrößert gegenüber dem Abstand Sonne–Erde: Sonne ×{sun}, Erde und Mond ×{body}, Abstand Erde–Mond ×{distance}",
   scaleTrue: "Maßstabsgetreu",
   noWebgl:
     "Dein Browser kann hier keine 3D-Grafik (WebGL) darstellen. Vielleicht ist die Hardwarebeschleunigung ausgeschaltet – in einem anderen Browser oder auf einem anderen Gerät sollte das Modell erscheinen.",
@@ -84,9 +84,11 @@ export default {
 
   // Surface view (task 0029)
   viewSurface: "Auf der Erde stehen",
-  enlargeSky: "Sonne und Mond vergrößern",
+  enlargeSky: "Sonne und Mond immer vergrößern",
   viewHintSurface:
     "Auf der Erde: Ziehen dreht deinen Blick, Zoomen ändert den Ausschnitt. Zoomst du kräftig weiter heraus, hebst du ab und es geht zurück ins All; ein kurzes Zoomen hält dich am Boden.",
+  viewHintWide:
+    "Ganz herausgezoomt siehst du mehr als den halben Horizont, zum Beispiel von Osten über Süden bis Westen – wie durch ein Fischaugen-Objektiv. Darum wirkt der Horizont gebogen, sobald du nach oben schaust; in Wirklichkeit ist er waagerecht.",
   viewAriaDescent: "auf dem Weg hinunter zum Beobachtungsort {place}.",
   viewAriaSurface:
     "vom Boden in {place} gesehen, Blick nach {direction}, {sky}: Sonne {sun}; Mond {moon}.",
@@ -202,9 +204,11 @@ export default {
   scaleText:
     "In Wirklichkeit ist die Sonne 109-mal so breit wie die Erde und 150 Millionen km von ihr entfernt. Der Mond ist 384.000 km weit weg, etwa 30 Erddurchmesser. Aus der Ferne wären Erde und Mond unsichtbar klein, und die ganze Mondbahn wäre kleiner als die Sonne.",
   scaleEnlarged:
-    "Aus der Ferne sind Sonne, Erde und Mond vergrößert gezeichnet, und der Mond steht weiter von der Erde weg. Das Schild oben links im Bild nennt die Faktoren.",
+    "Aus der Ferne sind Sonne, Erde und Mond vergrößert gezeichnet, und der Mond steht weiter von der Erde weg. Das Schild oben links im Bild nennt die Faktoren. Die Faktoren beziehen sich auf den Abstand Sonne–Erde, der immer stimmt: „Sonne ×25“ heißt, die Sonne ist 25-mal so groß gezeichnet, wie sie bei diesem Abstand wirklich wäre.",
   scaleCloser:
-    "Je näher du der Erde kommst, desto kleiner werden die Faktoren. Nah an der Erde und auf dem Boden stimmen alle Größen.",
+    "Je näher du der Erde kommst, desto kleiner werden die Faktoren. Nah an der Erde stimmen alle Größen.",
+  scaleGround:
+    "Auf dem Boden sind Sonne und Mond in der weiten Ansicht vergrößert, damit du die Mondphase erkennst. Zoomst du hinein, schrumpfen beide auf ihre wahre Größe: etwa ein halbes Grad. Mit „Sonne und Mond immer vergrößern“ bleiben sie auch beim Hineinzoomen mindestens fünfmal so groß.",
   scaleDirections:
     "Richtungen stimmen immer, und die Erde steht immer im wahren Abstand von der Sonne.",
   scalePhase:

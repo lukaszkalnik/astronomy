@@ -8,6 +8,7 @@
  */
 import {
   add,
+  DEG_PER_RAD,
   dot,
   length,
   mulMat3Vec3,
@@ -15,6 +16,7 @@ import {
   RAD_PER_DEG,
   scale,
   sub,
+  wrapDeg180,
   type Vec3,
 } from "../../lib/astro";
 import type { Pt, Rect } from "../../lib/labelLayout";
@@ -27,6 +29,7 @@ import {
   type Size,
 } from "./labelPlacement";
 import { projectDirection } from "./pose";
+import { discRadiusPx } from "./projection";
 import type { SceneScale } from "./scale";
 import type { SceneLayout } from "./scene";
 import { planetLabelled, type Sky } from "./sky";
@@ -45,7 +48,10 @@ export interface Viewport {
 export interface PoseLike {
   forward: Vec3;
   up: Vec3;
+  /** Field of view from the bottom to the top edge, deg. */
   fovDeg: number;
+  /** Projection: 0 = perspective (default) … 1 = stereographic (projection.ts). */
+  stereo?: number;
 }
 
 /** Margin between a body's disc (or a point) and its label, px. */
@@ -395,6 +401,8 @@ export function spaceLabelSpots(inp: SpaceInput): Spots<SpaceLabelKey> {
 /** Altitudes (deg) of the labelled circles of the surface view, labelled at these azimuths. */
 export const GRID_ALTITUDES_DEG = [30, 60];
 export const GRID_LABEL_AZIMUTHS_DEG = [0, 45, 90, 135, 180, 225, 270, 315];
+/** Least distance between two degree labels of the same circle, CSS px. */
+export const GRID_LABEL_GAP_PX = 140;
 
 /** Unit vector in the local frame (east, north, up) at azimuth / altitude (deg). */
 export function localDirection(azDeg: number, altDeg: number): Vec3 {
@@ -445,7 +453,7 @@ export function surfaceLabelSpots(inp: SurfaceInput): Spots<string> {
     const p = directionToPx(pose, b.dir, vp);
     const radiusRad = b.radiusDeg * inp.bodyScale * RAD_PER_DEG;
     if (!p || b.altDeg + b.radiusDeg * inp.bodyScale < 0) continue;
-    const r = angularRadiusPx(radiusRad, pose.fovDeg, vp.h);
+    const r = discRadiusPx(pose, b.dir, radiusRad, vp.h);
     obstacles.push({ rect: discRect(p, r), body: key });
     requests.push({ key, candidates: aroundPoint(p, r + LABEL_GAP_PX, inp.size(key)) });
   }
@@ -474,10 +482,19 @@ export function surfaceLabelSpots(inp: SurfaceInput): Spots<string> {
       ],
     });
   }
+  // The circles' degrees: nearest the view's direction first, and on each
+  // circle no two closer than GRID_LABEL_GAP_PX (a wide view shows many, task 0040).
+  const lookAzDeg = Math.atan2(pose.forward[0], pose.forward[1]) * DEG_PER_RAD;
+  const azimuths = [...GRID_LABEL_AZIMUTHS_DEG].sort(
+    (a, b) => Math.abs(wrapDeg180(a - lookAzDeg)) - Math.abs(wrapDeg180(b - lookAzDeg)),
+  );
   for (const altDeg of GRID_ALTITUDES_DEG) {
-    for (const azDeg of GRID_LABEL_AZIMUTHS_DEG) {
+    const placed: Pt[] = [];
+    for (const azDeg of azimuths) {
       const p = directionToPx(pose, localDirection(azDeg, altDeg), vp);
       if (!p || !inside(p, vp)) continue;
+      if (placed.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < GRID_LABEL_GAP_PX)) continue;
+      placed.push(p);
       const k = gridLabelKey(altDeg, azDeg);
       const { w, h } = inp.size(k);
       requests.push({

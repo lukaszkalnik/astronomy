@@ -11,7 +11,7 @@
  */
 import { PerspectiveCamera, Vector3 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { RAD_PER_DEG, type ObserverFrame, type Vec3 } from "../../../lib/astro";
+import { DEG_PER_RAD, RAD_PER_DEG, type ObserverFrame, type Vec3 } from "../../../lib/astro";
 import {
   cameraFromOffsetWorld,
   cameraTargetAu,
@@ -23,6 +23,7 @@ import {
 } from "../camera";
 import { fromRenderFrame, toRenderFrame } from "../frame";
 import { viewPose, type CameraPose } from "../pose";
+import { pxPerRadAtCentre } from "../projection";
 import {
   lookAfterDrag,
   TAKE_OFF_PULL_E,
@@ -56,6 +57,12 @@ const PULL_HOLD_MS = 250;
 const PULL_SPRING_BACK = 0.2;
 /** While pulling, the view widens by up to this fraction – the visitor feels the ground hold. */
 const PULL_WIDEN = 0.12;
+/**
+ * The space scene's camera is a perspective one; its field of view is kept
+ * below this (deg). Only the surface scene is drawn when the pose asks for
+ * more (pose.ts: wider views come with the stereographic projection).
+ */
+const MAX_PERSPECTIVE_FOV_DEG = 160;
 
 export interface CameraRigOptions {
   /** Inertia after a drag; off when the visitor prefers reduced motion. */
@@ -218,8 +225,9 @@ export function createCameraRig(canvas: HTMLCanvasElement, opts: CameraRigOption
     }
     const near =
       v.descent > 0 ? Math.min(NEAR_AU, Math.max(MIN_NEAR_AU, pose.altitudeAu / 2)) : NEAR_AU;
-    if (camera.fov !== pose.fovDeg || camera.near !== near) {
-      camera.fov = pose.fovDeg;
+    const fov = Math.min(pose.fovDeg, MAX_PERSPECTIVE_FOV_DEG);
+    if (camera.fov !== fov || camera.near !== near) {
+      camera.fov = fov;
       camera.near = near;
       camera.updateProjectionMatrix();
     }
@@ -240,7 +248,7 @@ export function createCameraRig(canvas: HTMLCanvasElement, opts: CameraRigOption
         controls.enableDamping = false;
         controls.update();
         controls.enableDamping = damping;
-        apply(v, viewPose(v, ctx.earthAu, ctx.frame), ctx.earthAu);
+        apply(v, viewPose(v, ctx.earthAu, ctx.frame, camera.aspect), ctx.earthAu);
       }
       if (v.descent === 0) {
         controls.enabled = true;
@@ -256,8 +264,9 @@ export function createCameraRig(canvas: HTMLCanvasElement, opts: CameraRigOption
       }
       if (v.descent < 1) pull = 0;
       if ((dragX !== 0 || dragY !== 0) && v.descent > 0) {
-        const fov = viewPose(v, ctx.earthAu, ctx.frame).fovDeg;
-        v = { ...v, look: lookAfterDrag(v.look, dragX, dragY, canvas.clientHeight, fov) };
+        const h = Math.max(1, canvas.clientHeight);
+        const pxPerRad = pxPerRadAtCentre(viewPose(v, ctx.earthAu, ctx.frame, camera.aspect), h);
+        v = { ...v, look: lookAfterDrag(v.look, dragX, dragY, DEG_PER_RAD / pxPerRad) };
       }
       dragX = 0;
       dragY = 0;
@@ -270,12 +279,11 @@ export function createCameraRig(canvas: HTMLCanvasElement, opts: CameraRigOption
       last = moved ? v : view;
       looking = last.descent > 0;
       controls.enabled = !looking;
-      const posed = viewPose(last, ctx.earthAu, ctx.frame);
       // Pulling against the ground widens the view a little (the labels follow this pose).
-      const pose =
-        pull > 0
-          ? { ...posed, fovDeg: posed.fovDeg * (1 + (PULL_WIDEN * pull) / TAKE_OFF_PULL_E) }
-          : posed;
+      const widen = 1 + (PULL_WIDEN * pull) / TAKE_OFF_PULL_E;
+      const posed =
+        pull > 0 ? { ...last, look: { ...last.look, fovDeg: last.look.fovDeg * widen } } : last;
+      const pose = viewPose(posed, ctx.earthAu, ctx.frame, camera.aspect);
       apply(last, pose, ctx.earthAu);
       return { view: last, pose };
     },

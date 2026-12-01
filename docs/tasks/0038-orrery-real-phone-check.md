@@ -20,8 +20,9 @@ needs the owner's device.
 
 ## Requirements
 1. **Owner:** open `/de/orrery.html` on a real phone: system view with time
-   running, "Earth close up", on the ground at night (e.g. `?d=2028-02-21T19:00Z&dist=0.00013&az=40&el=10&desc=1&laz=245&lalt=20&fov=70&place=cologne`,
-   Venus and Saturn), and say whether it stutters.
+   running, "Earth close up", on the ground at night (e.g. `?d=2028-02-21T19:00Z&dist=0.00013&az=40&el=10&desc=1&laz=245&lalt=20&fov=110&place=cologne`,
+   Venus and Saturn), the widest view on the ground (same link with
+   `fov=200`, task 0040), and say whether it stutters.
 2. If it does: lower the per-frame work (e.g. lay out labels every second
    frame while time runs, fewer orbit points, skip the readout / planet
    positions when unchanged) and measure again.
@@ -31,3 +32,9 @@ needs the owner's device.
 - [ ] If changed: `npm run check`, build, E2E green; Roadmap updated
 
 ## Notes / log
+- Task 0040 (wide stereographic view on the ground) measured in the
+  container: 31 fps at 110°, 26 fps at 200° (main before: 33–34 fps). The
+  cost is SwiftShader's fill of the full-screen dome and ground; a real GPU
+  should not notice it – check the 200° view on the phone. If it stutters:
+  draw the dome's gradient in one full-screen pass, or lower the pixel
+  ratio on the ground.

@@ -8,6 +8,8 @@ import {
   angularRadiusPx,
   compassLabelKey,
   distanceToLinePx,
+  GRID_ALTITUDES_DEG,
+  GRID_LABEL_GAP_PX,
   outsideBox,
   planetLabelKey,
   pointToPx,
@@ -20,7 +22,7 @@ import { earthOrbitAu, moonOrbitAu, sceneLayout } from "./scene";
 import { skyAt, starVisibility, toLocal } from "./sky";
 import { createState } from "./state";
 import { tourView } from "./tours";
-import { orbitView, surfaceView, type ViewState } from "./view";
+import { orbitView, SURFACE_FOV_MAX_DEG, surfaceView, type ViewState } from "./view";
 
 const VP = { w: 1000, h: 600 };
 const SIZE = { w: 70, h: 15 };
@@ -32,7 +34,7 @@ const frame = observerFrame(T, LAT, LON);
 
 function spaceSpots(view: ViewState, vp = VP) {
   const earth = earthHeliocentricAu(T);
-  const pose = viewPose(view, earth, frame);
+  const pose = viewPose(view, earth, frame, 1.5);
   const sc = scaleForCamera(view.orbit);
   const layout = sceneLayout(T, sc);
   return spaceLabelSpots({
@@ -74,7 +76,7 @@ describe("space labels (task 0030)", () => {
     const view = orbitView(systemViewCamera(VP.w / VP.h));
     const spots = spaceSpots(view);
     const sun = spots.requests.find((r) => r.key === "sun");
-    const pose = viewPose(view, earthHeliocentricAu(T), frame);
+    const pose = viewPose(view, earthHeliocentricAu(T), frame, 1.5);
     const p = pointToPx(pose, [0, 0, 0], VP);
     const disc = spots.obstacles.find((o) => o.body === "sun")?.rect;
     expect(p && sun && disc).toBeTruthy();
@@ -152,7 +154,7 @@ describe("orbit labels (task 0036)", () => {
       if (vp.w >= 1000) expect(box).toBeTruthy();
       if (!box) return;
       const earth = earthHeliocentricAu(T);
-      const pose = viewPose(view, earth, frame);
+      const pose = viewPose(view, earth, frame, 1.5);
       const sc = scaleForCamera(view.orbit);
       const layout = sceneLayout(T, sc);
       const proj = (pts: readonly Vec3[]) => pts.map((q) => pointToPx(pose, q, vp));
@@ -176,17 +178,18 @@ describe("orbit labels (task 0036)", () => {
 });
 
 describe("surface labels (task 0030)", () => {
-  const look = (lookAzDeg: number) => ({ lookAzDeg, lookAltDeg: 15, fovDeg: 60 });
+  const look = (lookAzDeg: number) => ({ lookAzDeg, lookAltDeg: 15, fovDeg: 90 });
   function spots(lookAzDeg: number, t = T) {
     const frame = observerFrame(t, LAT, LON);
     const sky = skyAt(t, frame);
     const v = surfaceView({ distance: 0, azimuthDeg: 0, elevationDeg: 0 }, look(lookAzDeg));
-    const pose = viewPose(v, earthHeliocentricAu(t), frame);
+    const pose = viewPose(v, earthHeliocentricAu(t), frame, 1.5);
     return surfaceLabelSpots({
       pose: {
         forward: toLocal(frame, pose.forward),
         up: toLocal(frame, pose.up),
         fovDeg: pose.fovDeg,
+        stereo: pose.stereo,
       },
       vp: VP,
       sky,
@@ -247,5 +250,45 @@ describe("alongVisibleLine (task 0039)", () => {
     const a = alongVisibleLine(loop, vp, 3);
     const b = alongVisibleLine(slid, vp, 3);
     a.forEach((p, i) => expect(Math.abs((b[i]?.[0] ?? 0) - p[0])).toBeLessThan(4));
+  });
+});
+
+describe("degree labels in the wide view (task 0040)", () => {
+  it("keeps the labels of one circle apart on an upright phone", () => {
+    const vp = { w: 344, h: 400 };
+    const frame = observerFrame(T, LAT, LON);
+    const sky = skyAt(T, frame);
+    const look = { lookAzDeg: 180, lookAltDeg: 15, fovDeg: SURFACE_FOV_MAX_DEG };
+    const v = surfaceView({ distance: 0, azimuthDeg: 0, elevationDeg: 0 }, look);
+    const pose = viewPose(v, earthHeliocentricAu(T), frame, vp.w / vp.h);
+    const spots = surfaceLabelSpots({
+      pose: {
+        forward: toLocal(frame, pose.forward),
+        up: toLocal(frame, pose.up),
+        fovDeg: pose.fovDeg,
+        stereo: pose.stereo,
+      },
+      vp,
+      sky,
+      bodyScale: 1,
+      horizonDipDeg: 0,
+      starVisibility: starVisibility(sky.sun.altDeg),
+      size: () => SIZE,
+    });
+    for (const altDeg of GRID_ALTITUDES_DEG) {
+      // The first candidate sits 4 px right of and 2 px above the circle's point.
+      const points = spots.requests
+        .filter((r) => r.key.startsWith(`grid.${altDeg}.`))
+        .map((r) => r.candidates[0])
+        .map((c) => (c ? [c.x - 4, c.y + 2 + c.h] : [NaN, NaN]));
+      expect(points.length).toBeGreaterThan(0);
+      for (const [i, a] of points.entries()) {
+        for (const b of points.slice(i + 1)) {
+          expect(Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!)).toBeGreaterThanOrEqual(
+            GRID_LABEL_GAP_PX,
+          );
+        }
+      }
+    }
   });
 });

@@ -55,11 +55,23 @@ function inErrorMessage(node: ts.Node): boolean {
   return false;
 }
 
+/** Shader source marked `/* glsl *\/` (the three.js convention) is code, not UI text (task 0040). */
+function isShaderSource(node: ts.Node, text: string): boolean {
+  // On the same line as the `=` before it, TypeScript counts the comment as trailing.
+  const comments = [
+    ...(ts.getLeadingCommentRanges(text, node.pos) ?? []),
+    ...(ts.getTrailingCommentRanges(text, node.pos) ?? []),
+  ];
+  return comments.some((c) => text.slice(c.pos, c.end) === "/* glsl */");
+}
+
 function proseLiterals(file: string): string[] {
-  const src = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.ES2022, true);
+  const code = readFileSync(file, "utf8");
+  const src = ts.createSourceFile(file, code, ts.ScriptTarget.ES2022, true);
   const found: string[] = [];
   const visit = (node: ts.Node): void => {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isTypeNode(node)) return;
+    if (isShaderSource(node, code)) return;
     let text: string | null = null;
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) text = node.text;
     else if (ts.isTemplateExpression(node)) {

@@ -1,6 +1,6 @@
 # 0040 – 3D model: wider view on the ground, Moon phase visible, level horizon
 
-- **Status:** todo
+- **Status:** done (2026-12-01)
 - **Phase:** 4 (follow-up of 0039)
 - **Depends on:** 0039
 - **Estimate:** L
@@ -61,12 +61,72 @@ Owner reports (2026-11-30, 13" laptop, screenshot in pl at dusk):
 Atmospheric refraction (0011).
 
 ## Acceptance criteria
-- [ ] 1–6 done, owner's decisions recorded here
-- [ ] `npm run check`, build, E2E green; baselines regenerated and reviewed
-- [ ] Docs updated (CLAUDE.md orrery notes, Roadmap)
+- [x] 1–6 done, owner's decisions recorded here
+- [x] `npm run check`, build, E2E green; baselines regenerated and reviewed
+- [x] Docs updated (CLAUDE.md orrery notes, Roadmap)
 
-## Open questions
-- Projection: stereographic vs. cylindrical panorama?
-- Default size of Sun and Moon on the ground (true vs. enlarged with blend)?
+## Owner decisions (2026-11-30)
+- **Projection:** stereographic, blended from perspective by field of view.
+- **Sun and Moon:** enlarged in wide views, blending to true size as the
+  visitor zooms in; the badge names the factor; the switch keeps them large.
+- **Tilt:** the view never rolls on the ground.
+- **Upright phone:** the widest view also shows east–south–west across.
 
 ## Notes / log
+- **Projection** (`projection.ts`, pure): r(θ) = (1 + p) sin θ / (cos θ + p),
+  p = 0 perspective … 1 stereographic; r ≈ θ at the centre for every p.
+  On the ground p = `stereoForFov` (0 up to 30° across, 1 from 100°). Not a
+  cube map: every sky material's vertex shader projects itself
+  (`render/sky.ts`, appended after three.js's `project_vertex`), so there
+  are no 6 extra renders; the meshes are fine enough (≤ 15° cells) that
+  straight edges follow the curved images. The Sun's glow is a quad facing
+  the observer (a sprite would skip the projection). Labels use the same
+  formula (`projectDirection`, `discRadiusPx`).
+- **`fov` now means across the figure** (look state, URL, 2…200°), so one
+  limit works for a wide laptop and an upright phone. The widest view
+  (200°) shows E, S and W on the horizon on a 1100 × 640 figure and on a
+  344 × 400 one, looking 0–60° up (unit test). Landing opens at the widest.
+- **Descent:** perspective until the space scene is hidden (`FADE_END`),
+  at most 100° across and 70° high (an upright phone otherwise stretched the
+  enlarged Moon into an oval); then the view opens to the look's field and
+  turns stereographic in the first third of that stretch (a half blend is
+  not shape-true: discs drawn as ovals – seen on stills, fixed). The roll
+  goes to zero between `SWING_END` and `FADE_START` (`levelUp`), so the
+  horizon is level whenever the sky shows, also when stopping part-way.
+  Decided not to snap a part-landed view to the ground: with the roll gone
+  it is level, and snapping would fight a slow wheel take-off.
+- **Sun and Moon size** (`skyBodyScale`): ≥ 28 px across at the view's
+  centre, at most ×30, the same factor for both (the Moon's mean radius is
+  the reference), true size within 5 %. The badge shows the factor (one
+  decimal below 2). The switch is now "Always enlarge the Sun and Moon"
+  (≥ ×5): in the wide view it changes nothing, so the label says what it is
+  for; explained in the "not to scale" list.
+- **Moon's dark side:** `emissive` `--sky-moon-dark` (like earthshine),
+  added to the sky; visible at night, in twilight and faintly by day.
+- **Labels:** degree labels of one circle at least 140 px apart, nearest
+  the view's direction first (a wide view showed 8 per circle).
+- **Texts** (de, en, fr, pl, reviewed): `viewHintWide` (fisheye, why the
+  horizon looks curved), `scaleGround`, `scaleCloser` (no longer "on the
+  ground all sizes are true"), `enlargeSky` renamed.
+- **Owner request during the task (2026-12-01):** the space view's "not to
+  scale" badge says the factors are measured against the Sun–Earth distance
+  (`scaleNotTrue`), and the "not to scale" text explains it with an example
+  (`scaleEnlarged`). Space-view baselines regenerated.
+- **Performance** (container: SwiftShader, Pixel 7 emulation, 4× CPU
+  throttling, time running, night at Cologne): main (0039) 33–34 fps on
+  the ground; this task 31 fps at 110°, 26 fps at 200° (first 28 / 22.5).
+  JS is < 5 % of the time; the rest is SwiftShader's fill of the full-screen
+  dome and ground (≈ 5–10 ms each). Helped: vertices well outside the view
+  culled in the shader (no huge off-screen triangles from the far side of
+  the dome), dome cells 15° instead of 7.5°, Sun / glow / Moon wholly below
+  the horizon not drawn. Real phone: task 0038 (wide view added there).
+- **Videos** (laptop + upright phone): preset flight down, landing, zoom
+  in to 2° and back, drag, look up to the zenith (an all-sky disc), part
+  take-off and take-off – no roll once the sky shows, no popping triangles,
+  discs round. The grid labels on the 60° circle repeat around the
+  zenith view; acceptable.
+- E2E: the wide view (E, S, W and the Moon labelled; badge), the enlarge
+  switch tested after zooming in; the time test "one day per second" was
+  flaky under load on main too (1 of 24): it now steps the clock until the
+  date turns. Visual: `scene-surface-wide.png` new; the other surface links
+  widened (`fov` across).

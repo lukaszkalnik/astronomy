@@ -22,7 +22,7 @@ export default {
   sideBelow: "widziany ukośnie z dołu",
   sideEdge: "widziany z boku (w płaszczyźnie orbity Ziemi)",
   scaleNotTrue:
-    "Nie w skali – powiększenie: Słońce ×{sun}, Ziemia i Księżyc ×{body}, odległość Ziemia–Księżyc ×{distance}",
+    "Nie w skali – powiększenie względem odległości Słońce–Ziemia: Słońce ×{sun}, Ziemia i Księżyc ×{body}, odległość Ziemia–Księżyc ×{distance}",
   scaleTrue: "W skali",
   noWebgl:
     "Twoja przeglądarka nie może tu wyświetlić grafiki 3D (WebGL). Być może wyłączone jest przyspieszenie sprzętowe – w innej przeglądarce lub na innym urządzeniu model powinien się pojawić.",
@@ -74,9 +74,11 @@ export default {
 
   // Surface view (task 0029)
   viewSurface: "Stań na Ziemi",
-  enlargeSky: "Powiększ Słońce i Księżyc",
+  enlargeSky: "Zawsze powiększaj Słońce i Księżyc",
   viewHintSurface:
     "Na Ziemi: przeciągnij, żeby się rozejrzeć; przybliżanie i oddalanie zmienia wycinek nieba. Oddalaj dalej zdecydowanie, a wzniesiesz się z powrotem w kosmos; krótkie oddalenie zostawia cię na ziemi.",
+  viewHintWide:
+    "Przy największym oddaleniu widzisz ponad połowę horyzontu – na przykład od wschodu przez południe po zachód – jak przez obiektyw typu rybie oko. Dlatego horyzont wydaje się zakrzywiony, gdy patrzysz w górę; w rzeczywistości jest poziomy.",
   viewAriaDescent: "w drodze w dół do miejsca obserwacji: {place}.",
   viewAriaSurface:
     "widok z ziemi w miejscu {place}, spojrzenie na {direction}, {sky}: Słońce {sun}; Księżyc {moon}.",
@@ -194,9 +196,11 @@ export default {
   scaleText:
     "W rzeczywistości Słońce jest 109 razy szersze od Ziemi i oddalone od niej o 150 milionów km. Księżyc jest oddalony o 384 000 km, czyli około 30 średnic Ziemi. Z daleka Ziemia i Księżyc byłyby niewidocznie małe, a cała orbita Księżyca byłaby mniejsza od Słońca.",
   scaleEnlarged:
-    "Z daleka Słońce, Ziemia i Księżyc są narysowane w powiększeniu, a Księżyc dalej od Ziemi. Plakietka w lewym górnym rogu rysunku podaje współczynniki.",
+    "Z daleka Słońce, Ziemia i Księżyc są narysowane w powiększeniu, a Księżyc dalej od Ziemi. Plakietka w lewym górnym rogu rysunku podaje współczynniki. Współczynniki odnoszą się do odległości Słońce–Ziemia, która jest zawsze prawdziwa: „Słońce ×25” oznacza, że Słońce jest narysowane 25 razy większe, niż byłoby naprawdę przy tej odległości.",
   scaleCloser:
-    "Im bliżej Ziemi jesteś, tym mniejsze są współczynniki. Blisko Ziemi i na jej powierzchni wszystkie rozmiary są prawdziwe.",
+    "Im bliżej Ziemi jesteś, tym mniejsze są współczynniki. Blisko Ziemi wszystkie rozmiary są prawdziwe.",
+  scaleGround:
+    "Na ziemi w szerokim widoku Słońce i Księżyc są powiększone, żeby było widać fazę Księżyca. Gdy przybliżysz widok, oba zmaleją do prawdziwej wielkości: około pół stopnia. Z przyciskiem „Zawsze powiększaj Słońce i Księżyc” pozostają co najmniej pięciokrotnie powiększone także po przybliżeniu.",
   scaleDirections:
     "Kierunki są zawsze prawdziwe, a Ziemia jest zawsze w prawdziwej odległości od Słońca.",
   scalePhase:

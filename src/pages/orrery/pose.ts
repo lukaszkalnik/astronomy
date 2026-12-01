@@ -23,8 +23,17 @@ import {
   type Vec3,
 } from "../../lib/astro";
 import { cameraOffsetWorld, cameraTargetAu, FOV_DEG, MIN_DISTANCE_AU, smoothstep } from "./camera";
+import {
+  horizontalFovDeg,
+  project,
+  stereoForFov,
+  verticalFovDeg,
+  type ScreenPoint,
+} from "./projection";
 import { EARTH_RADIUS_AU } from "./scale";
 import type { SurfaceLook, ViewState } from "./view";
+
+export type { ScreenPoint } from "./projection";
 
 export interface CameraPose {
   /** Camera position, world frame, AU. */
@@ -33,8 +42,17 @@ export interface CameraPose {
   forward: Vec3;
   /** Unit vector pointing up on screen (perpendicular to `forward`). */
   up: Vec3;
-  /** Vertical field of view, deg. */
+  /** Field of view from the bottom to the top edge through the centre, deg (projection.ts). */
   fovDeg: number;
+  /** Field of view across the figure, deg. */
+  hFovDeg: number;
+  /**
+   * Projection: 0 = perspective (space, the way down) … 1 = stereographic
+   * (the wide view on the ground, task 0040). Above 0 only once the space
+   * scene is hidden (`skyFade` = 1), so the three.js camera of the space
+   * scene can stay a perspective one.
+   */
+  stereo: number;
   /** Height of the camera above the Earth's surface (true radius), AU – for the near clipping plane. */
   altitudeAu: number;
   /** Opacity of the surface scene (ground, sky) over the space scene: 0 … 1. */
@@ -70,6 +88,22 @@ export const FADE_END = 0.92;
  * shows directions only, covers the space scene.
  */
 export const DESCENT_END_ALTITUDE_AU = 10 / AU_KM;
+/**
+ * The camera's roll (task 0040): from `SWING_END` until the surface scene
+ * starts to show (`FADE_START`) the screen-up turns towards the observer's
+ * zenith, so the horizon is level whenever the sky shows – also when the
+ * visitor stops part-way down.
+ */
+export const LEVEL_START = SWING_END;
+/**
+ * Widest view of the perspective projection on the way down: at most
+ * `DESCENT_HFOV_MAX_DEG` across and `DESCENT_VFOV_MAX_DEG` from bottom to
+ * top (on an upright phone, wider views stretch the edges – and the enlarged
+ * Moon – a lot). The rest of the way to the look's field of view (up to the
+ * stereographic 200°) opens after `FADE_END`, when only the surface scene shows.
+ */
+export const DESCENT_HFOV_MAX_DEG = 100;
+export const DESCENT_VFOV_MAX_DEG = 70;
 
 /**
  * Dip of the horizon (deg) seen from `altitudeAu` above a sphere of the
@@ -167,6 +201,20 @@ export function blendFrames(
   return { forward: quatRotate(q, [0, 0, -1]), up: quatRotate(q, [0, 1, 0]) };
 }
 
+/**
+ * `up` turned about `forward` by the fraction `amount` of the way to the
+ * level screen-up (the zenith's part across the view). Unchanged when looking
+ * straight up or down, where "level" has no meaning.
+ */
+export function levelUp(forward: Vec3, up: Vec3, zenith: Vec3, amount: number): Vec3 {
+  if (!(amount > 0)) return up;
+  const across = sub(zenith, scale(forward, dot(zenith, forward)));
+  if (length(across) < 1e-6) return up;
+  const target = normalize(across);
+  const angle = Math.atan2(dot(cross(up, target), forward), dot(up, target));
+  return rotateAbout(up, forward, angle * Math.min(1, amount));
+}
+
 /** Screen-up of the orbit camera: towards the ecliptic north, perpendicular to the view. */
 function orbitUp(azimuthDeg: number, elevationDeg: number): Vec3 {
   const az = azimuthDeg * RAD_PER_DEG;
@@ -175,10 +223,16 @@ function orbitUp(azimuthDeg: number, elevationDeg: number): Vec3 {
 }
 
 /**
- * The camera pose for the view `v` with the Earth's centre at `earthAu` and
- * the observer's frame `frame` (observerFrame of the chosen place at the same time).
+ * The camera pose for the view `v` with the Earth's centre at `earthAu`, the
+ * observer's frame `frame` (observerFrame of the chosen place at the same
+ * time) and a figure of `aspect` (width / height).
  */
-export function viewPose(v: ViewState, earthAu: Vec3, frame: ObserverFrame): CameraPose {
+export function viewPose(
+  v: ViewState,
+  earthAu: Vec3,
+  frame: ObserverFrame,
+  aspect: number,
+): CameraPose {
   const offset = cameraOffsetWorld(v.orbit);
   const dir0 = normalize(offset);
   const up0 = orbitUp(v.orbit.azimuthDeg, v.orbit.elevationDeg);
@@ -190,6 +244,8 @@ export function viewPose(v: ViewState, earthAu: Vec3, frame: ObserverFrame): Cam
       forward: scale(dir0, -1),
       up: up0,
       fovDeg: FOV_DEG,
+      hFovDeg: horizontalFovDeg(FOV_DEG, aspect, 0),
+      stereo: 0,
       altitudeAu,
       skyFade: 0,
       horizonDipDeg: horizonDipDeg(altitudeAu),
@@ -209,45 +265,59 @@ export function viewPose(v: ViewState, earthAu: Vec3, frame: ObserverFrame): Cam
   const altitudeAu = startAltitudeAu * (DESCENT_END_ALTITUDE_AU / startAltitudeAu) ** d;
   // Turn from looking down at the Earth to the observer's look.
   const tilt = smoothstep((d - TILT_START) / (TILT_END - TILT_START));
-  const { forward, up } = blendFrames(
+  const blended = blendFrames(
     { forward: scale(dir, -1), up: swungUp },
     lookFrame(frame, v.look),
     tilt,
   );
+  const { forward } = blended;
+  const up = levelUp(
+    forward,
+    blended.up,
+    zenith,
+    smoothstep((d - LEVEL_START) / (FADE_START - LEVEL_START)),
+  );
+  // Field of view: perspective, widening with the tilt; once only the
+  // surface scene shows, it opens to the look's (stereographic) view.
+  const landing = (d - FADE_END) / (1 - FADE_END);
+  const land = smoothstep(landing);
+  const hOrbit = horizontalFovDeg(FOV_DEG, aspect, 0);
+  const hDescent = Math.min(
+    v.look.fovDeg,
+    DESCENT_HFOV_MAX_DEG,
+    horizontalFovDeg(DESCENT_VFOV_MAX_DEG, aspect, 0),
+  );
+  const hFovDeg =
+    d >= 1
+      ? v.look.fovDeg
+      : hOrbit + (hDescent - hOrbit) * tilt + (v.look.fovDeg - hDescent) * land;
+  // The projection turns stereographic in the first third of that, while the
+  // view is still narrow: a blend in between is not shape-true (discs drawn as ovals).
+  const stereo = (d >= 1 ? 1 : smoothstep(3 * landing)) * stereoForFov(v.look.fovDeg);
   return {
     positionAu: add(earthAu, scale(dir, EARTH_RADIUS_AU + altitudeAu)),
     forward,
     up,
-    fovDeg: FOV_DEG + (v.look.fovDeg - FOV_DEG) * tilt,
+    fovDeg: verticalFovDeg(hFovDeg, aspect, stereo),
+    hFovDeg,
+    stereo,
     altitudeAu,
     skyFade: smoothstep((d - FADE_START) / (FADE_END - FADE_START)),
     horizonDipDeg: horizonDipDeg(altitudeAu) * (1 - smoothstep((d - FADE_END) / (1 - FADE_END))),
   };
 }
 
-/** Where a direction appears on screen: x from the left, y from the top, both 0 … 1 inside the view. */
-export interface ScreenPoint {
-  x: number;
-  y: number;
-}
-
 /**
  * The screen position of the direction `d` (from the camera, any length)
- * for a pose and a view of `aspect` (width / height), or null when it lies
- * behind the camera.
+ * for a pose and a view of `aspect` (width / height), or null when it is
+ * not drawn (projection.ts).
  */
 export function projectDirection(
-  pose: { forward: Vec3; up: Vec3; fovDeg: number },
+  pose: { forward: Vec3; up: Vec3; fovDeg: number; stereo?: number },
   d: Vec3,
   aspect: number,
 ): ScreenPoint | null {
-  const z = dot(d, pose.forward);
-  if (!(z > 0)) return null;
-  const right = cross(pose.forward, pose.up);
-  const tanHalf = Math.tan((pose.fovDeg / 2) * RAD_PER_DEG);
-  const ndcX = dot(d, right) / (z * tanHalf * aspect);
-  const ndcY = dot(d, pose.up) / (z * tanHalf);
-  return { x: (ndcX + 1) / 2, y: (1 - ndcY) / 2 };
+  return project(pose, d, aspect);
 }
 
 /** Angle between two directions, deg. */

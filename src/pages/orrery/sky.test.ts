@@ -13,6 +13,12 @@ import { SYSTEM_VIEW } from "./camera";
 import { projectDirection, viewPose } from "./pose";
 import {
   landingLook,
+  MAX_SKY_AUTO_ENLARGE,
+  MIN_SKY_DISC_PX,
+  MOON_MEAN_RADIUS_DEG,
+  SKY_ENLARGE_FACTOR,
+  SKY_SCALE_SHOWN_FROM,
+  skyBodyScale,
   PLANET_LABEL_FROM,
   planetLabelled,
   skyAt,
@@ -73,6 +79,7 @@ describe("surface sky matches sunMoonPosition() (task 0029, ±0.1°)", () => {
           surfaceView(SYSTEM_VIEW, { lookAzDeg: bodyRef.azDeg, lookAltDeg, fovDeg: 40 }),
           [1, 0, 0],
           frame,
+          1.5,
         );
         // The sky scene uses the pose in the local frame, as the renderer does.
         const local = {
@@ -138,6 +145,7 @@ describe("surface sky matches sunMoonPosition() (task 0029, ±0.1°)", () => {
         }),
         [1, 0, 0],
         frame,
+        1.5,
       );
       const right = cross(toLocal(frame, pose.forward), toLocal(frame, pose.up));
       expect(Math.sign(dot(sky.moonToSun, right))).toBe(sign);
@@ -268,5 +276,32 @@ describe("planets (task 0037)", () => {
     expect(saturn).toBeTruthy();
     if (!saturn) return;
     expect(separationDeg(altAz(saturn.dir), { altDeg: 36.576, azDeg: 152.446 })).toBeLessThan(0.1);
+  });
+});
+
+describe("skyBodyScale (task 0040)", () => {
+  it("enlarges the discs to a readable size in a wide view and is true when zoomed in", () => {
+    // 4 px per degree (a 200° view on a laptop): the Moon would be 2 px.
+    const wide = skyBodyScale(4, false);
+    expect(wide * 2 * MOON_MEAN_RADIUS_DEG * 4).toBeCloseTo(MIN_SKY_DISC_PX, 9);
+    expect(skyBodyScale(1000, false)).toBe(1);
+    // A tiny view never gets a giant Moon.
+    expect(skyBodyScale(0.1, false)).toBe(MAX_SKY_AUTO_ENLARGE);
+    expect(skyBodyScale(0, false)).toBe(1);
+  });
+
+  it("shrinks smoothly while zooming in, and is never just above 1", () => {
+    let prev = Infinity;
+    for (let pxPerDeg = 1; pxPerDeg < 200; pxPerDeg *= 1.05) {
+      const s = skyBodyScale(pxPerDeg, false);
+      expect(s).toBeLessThanOrEqual(prev);
+      expect(s === 1 || s >= SKY_SCALE_SHOWN_FROM).toBe(true);
+      prev = s;
+    }
+  });
+
+  it("keeps at least the switch's factor when the switch is on", () => {
+    expect(skyBodyScale(1000, true)).toBe(SKY_ENLARGE_FACTOR);
+    expect(skyBodyScale(4, true)).toBe(skyBodyScale(4, false));
   });
 });

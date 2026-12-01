@@ -7,7 +7,7 @@
  * over it and, once landed, alone.
  */
 import { AmbientLight, Color, PointLight, Scene, WebGLRenderer } from "three";
-import { earthHeliocentricAu, observerFrame, type Vec3 } from "../../../lib/astro";
+import { earthHeliocentricAu, observerFrame, RAD_PER_DEG, type Vec3 } from "../../../lib/astro";
 import { renderPixelRatio, rotationToRenderFrame, toRenderFrame } from "../frame";
 import type { CameraPose } from "../pose";
 import { scaleForCamera } from "../scale";
@@ -19,7 +19,8 @@ import {
   orbitStartMs,
   sceneLayout,
 } from "../scene";
-import { landingLook, SKY_ENLARGE_FACTOR, skyAt, skyLight, starVisibility, toLocal } from "../sky";
+import { pxPerRadAtCentre } from "../projection";
+import { landingLook, skyAt, skyBodyScale, skyLight, starVisibility, toLocal } from "../sky";
 import type { OrreryState } from "../state";
 import type { ViewState } from "../view";
 import { createEarth, createMoon, createSun } from "./bodies";
@@ -36,6 +37,8 @@ export interface Drawn {
   localForward: Vec3;
   localUp: Vec3;
   aspect: number;
+  /** Size factor of the Sun and the Moon in the surface scene (sky.ts `skyBodyScale`; 1 = true size). */
+  bodyScale: number;
 }
 
 export interface SceneRenderer {
@@ -139,12 +142,14 @@ export function createSceneRenderer(
         landing: landingLook(sky, latDeg),
       });
       const aspect = rig.camera.aspect;
+      const pxPerDeg = pxPerRadAtCentre(pose, Math.max(1, canvas.clientHeight)) * RAD_PER_DEG;
       const drawn: Drawn = {
         view,
         pose,
         localForward: toLocal(frame, pose.forward),
         localUp: toLocal(frame, pose.up),
         aspect,
+        bodyScale: skyBodyScale(pxPerDeg, st.enlargeSky),
       };
       renderer.clear();
       if (pose.skyFade < 1) drawSpace(st, view);
@@ -153,11 +158,12 @@ export function createSceneRenderer(
           forward: drawn.localForward,
           up: drawn.localUp,
           fovDeg: pose.fovDeg,
+          stereo: pose.stereo,
           aspect,
           sky,
           light: skyLight(sky.sun.altDeg),
           fade: pose.skyFade,
-          bodyScale: st.enlargeSky ? SKY_ENLARGE_FACTOR : 1,
+          bodyScale: drawn.bodyScale,
           horizonDipDeg: pose.horizonDipDeg,
           starVisibility: starVisibility(sky.sun.altDeg),
         });

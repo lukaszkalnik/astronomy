@@ -9,6 +9,12 @@
  * frame.ts `localToRenderFrame`), drawn over the space scene with the same
  * orientation and faded in at the end of the descent. Only directions
  * matter here, so it is unit-sized: no precision issues at the observer's eye.
+ *
+ * Projection (task 0040): every material's vertex shader projects with the
+ * family of projection.ts (perspective … stereographic) instead of the
+ * camera's projection matrix, so the ground view can show more than 180°.
+ * The meshes are fine enough (≤ 7.5° per segment) that their straight edges
+ * on screen follow the curved images of the sky's circles.
  */
 import {
   AdditiveBlending,
@@ -24,12 +30,11 @@ import {
   MeshBasicMaterial,
   MeshLambertMaterial,
   PerspectiveCamera,
+  PlaneGeometry,
   Points,
   PointsMaterial,
   Scene,
   SphereGeometry,
-  Sprite,
-  SpriteMaterial,
   SRGBColorSpace,
   type Material,
   type Object3D,
@@ -37,6 +42,7 @@ import {
 } from "three";
 import { BRIGHT_STARS, PLANETS, RAD_PER_DEG, type Vec3 } from "../../../lib/astro";
 import { localToRenderFrame } from "../frame";
+import { angleAtDistance, PROJECTION_EDGE, radialDistance } from "../projection";
 import { starBrightness, type Sky, type SkyLight } from "../sky";
 import type { SceneTheme } from "./theme";
 
@@ -48,9 +54,14 @@ const GROUND_R = 80;
 const LINE_R = 79;
 /** Altitude circles (deg). */
 const GRID_ALTITUDES_DEG = [30, 60];
-/** The Sun's glow: this many solar radii, but never less than this angle (deg), so it reads at true size. */
+/**
+ * The Sun's glow: this many true solar radii, but never less than this angle
+ * (deg), so it reads at true size – and at least `SUN_GLOW_SHOWN_RADII` times
+ * the disc as drawn (enlarged on the ground, task 0040).
+ */
 const SUN_GLOW_RADII = 7;
 const SUN_GLOW_MIN_DEG = 3;
+const SUN_GLOW_SHOWN_RADII = 2.5;
 /**
  * Stars (task 0036): drawn as round points in three sizes (CSS px; three.js
  * scales them by the pixel ratio), the brightest largest; `STAR_SIZE_MAGS`
@@ -69,10 +80,15 @@ const PLANET_SIZE_MAGS = [-1, 1];
 const SUN_LIGHT_INTENSITY = 8;
 
 export interface SkyFrameInput {
-  /** Camera orientation in the local frame (east, north, up), its field of view and the view's aspect. */
+  /**
+   * Camera orientation in the local frame (east, north, up), its field of
+   * view from the bottom to the top edge, its projection (0 = perspective …
+   * 1 = stereographic, projection.ts) and the view's aspect.
+   */
   forward: Vec3;
   up: Vec3;
   fovDeg: number;
+  stereo: number;
   aspect: number;
   sky: Sky;
   light: SkyLight;
@@ -146,6 +162,67 @@ function altitudeCircle(altDeg: number, material: LineBasicMaterial): LineLoop {
   return new LineLoop(geo, material);
 }
 
+/** Uniforms of the projection, shared by every material of the scene. */
+interface ProjectionUniforms {
+  uSkyStereo: { value: number };
+  /** Screen units (NDC) per unit of `radialDistance`, across and up. */
+  uSkyScale: { value: [number, number] };
+  /** Vertices with cos(angle off the centre) below this are culled. */
+  uSkyCullCos: { value: number };
+}
+
+/**
+ * The projection of projection.ts in GLSL, run after three.js's
+ * `project_vertex` (which leaves the view-space position in `mvPosition`).
+ * Vertices further off the view's centre than `uSkyCullCos` allows (well
+ * outside the view, see `cullCos`) are pushed beyond the far plane, so
+ * triangles wholly outside are clipped away instead of rasterised – on a
+ * wide view the far side of the dome would otherwise be drawn as huge
+ * triangles around the screen (a software renderer pays for each). Near the
+ * projection's far point the distance is capped; those vertices are culled too.
+ */
+const PROJECT_GLSL = /* glsl */ `
+{
+  vec3 skyDir = normalize(mvPosition.xyz);
+  float skyCos = -skyDir.z;
+  float skySin = length(skyDir.xy);
+  float skyDen = max(skyCos + uSkyStereo, ${PROJECTION_EDGE.toFixed(3)});
+  vec2 skyAcross = skySin > 1e-9 ? skyDir.xy / skySin : vec2(0.0);
+  float skyR = (1.0 + uSkyStereo) * skySin / skyDen;
+  gl_Position = vec4(skyAcross * skyR * uSkyScale, skyCos < uSkyCullCos ? 2.0 : 0.0, 1.0);
+}
+`;
+
+/**
+ * Longer than any edge of the scene's meshes as seen from the observer
+ * (deg): the dome's 15° cells have a diagonal of about 21°, the enlarged
+ * Sun's glow square about 30°. A vertex this much beyond the view's corner
+ * never shares a triangle with one inside the view.
+ */
+const MESH_EDGE_DEG = 40;
+
+/** cos of the angle off the centre beyond which vertices are culled (see PROJECT_GLSL). */
+function cullCos(fovDeg: number, aspect: number, stereo: number): number {
+  const rTop = radialDistance((fovDeg / 2) * RAD_PER_DEG, stereo);
+  const cornerRad = angleAtDistance(Math.hypot(rTop, rTop * aspect), stereo);
+  // Perspective cannot show 90° off the centre: what lies behind is culled anyway.
+  const limitRad = Math.min(cornerRad + MESH_EDGE_DEG * RAD_PER_DEG, Math.acos(-stereo) - 0.05);
+  return Math.cos(Math.max(limitRad, 0));
+}
+
+/** Make `material` project with the scene's projection (see PROJECT_GLSL). */
+function useSkyProjection(material: Material, uniforms: ProjectionUniforms): void {
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader =
+      /* glsl */ "uniform float uSkyStereo;\nuniform vec2 uSkyScale;\nuniform float uSkyCullCos;\n" +
+      shader.vertexShader.replace(
+        "#include <project_vertex>",
+        `#include <project_vertex>\n${PROJECT_GLSL}`,
+      );
+  };
+}
+
 /** Overlay objects are drawn in a fixed order, without depth: dome, Sun, Moon, ground, lines. */
 function layer<T extends Object3D>(o: T, order: number): T {
   o.renderOrder = order;
@@ -157,10 +234,16 @@ export function createSkyLayer(theme: SceneTheme): SkyLayer {
   const scene = new Scene();
   const camera = new PerspectiveCamera(60, 1, 0.1, 1000);
   const materials: Material[] = [];
+  const projection: ProjectionUniforms = {
+    uSkyStereo: { value: 0 },
+    uSkyScale: { value: [1, 1] },
+    uSkyCullCos: { value: -1 },
+  };
   const track = <M extends Material>(m: M): M => {
     m.depthTest = false;
     m.depthWrite = false;
     m.transparent = true;
+    useSkyProjection(m, projection);
     materials.push(m);
     return m;
   };
@@ -181,8 +264,9 @@ export function createSkyLayer(theme: SceneTheme): SkyLayer {
     groundNight: c(theme.groundNight),
   };
 
-  // Sky dome: vertex colours, recomputed when the Sun moves.
-  const domeGeo = new SphereGeometry(DOME_R, 48, 24);
+  // Sky dome: vertex colours, recomputed when the Sun moves; 15° cells (smooth enough for the
+  // gradient, which has no edge on screen; fewer cells are cheaper for a software renderer).
+  const domeGeo = new SphereGeometry(DOME_R, 24, 12);
   const domeColors = new Float32BufferAttribute(
     new Float32Array(domeGeo.attributes.position!.count * 3),
     3,
@@ -241,14 +325,23 @@ export function createSkyLayer(theme: SceneTheme): SkyLayer {
   // Added to the sky and its glow, so the disc is the brightest spot (white by day).
   const sunMat = track(new MeshBasicMaterial({ color: theme.sun, blending: AdditiveBlending }));
   const sun = layer(new Mesh(sunGeo, sunMat), 2);
+  // The glow: a square facing the observer (a sprite would skip the projection's widening off centre).
   const glowTex = glowTexture(theme.sunGlow);
-  const glowMat = track(new SpriteMaterial({ map: glowTex, blending: AdditiveBlending }));
-  const glow = layer(new Sprite(glowMat), 1);
+  const glowGeo = new PlaneGeometry(1, 1);
+  const glowMat = track(new MeshBasicMaterial({ map: glowTex, blending: AdditiveBlending }));
+  const glow = layer(new Mesh(glowGeo, glowMat), 1);
   scene.add(glow, sun);
 
-  // Moon: lit only by the Sun; added to the sky (additive), so its dark part shows the sky behind it.
+  // Moon: lit by the Sun; added to the sky (additive), so its dark part shows the sky behind it,
+  // lightened a little (`emissive`, like earthshine), so the whole disc reads, not only the lit part (task 0040).
   const moonGeo = new SphereGeometry(1, 48, 24);
-  const moonMat = track(new MeshLambertMaterial({ color: theme.moon, blending: AdditiveBlending }));
+  const moonMat = track(
+    new MeshLambertMaterial({
+      color: theme.moon,
+      emissive: theme.skyMoonDark,
+      blending: AdditiveBlending,
+    }),
+  );
   const moon = layer(new Mesh(moonGeo, moonMat), 3);
   const sunlight = new DirectionalLight(0xffffff, SUN_LIGHT_INTENSITY);
   scene.add(moon, sunlight);
@@ -365,8 +458,22 @@ export function createSkyLayer(theme: SceneTheme): SkyLayer {
       const tan = (deg: number): number => BODY_R * Math.tan(deg * RAD_PER_DEG);
       const sunRadius = tan(sky.sun.radiusDeg * input.bodyScale);
       place(sun, sky.sun.dir, sunRadius);
-      place(glow, sky.sun.dir, Math.max(sunRadius * SUN_GLOW_RADII, tan(SUN_GLOW_MIN_DEG)) * 2);
-      place(moon, sky.moon.dir, tan(sky.moon.radiusDeg * input.bodyScale));
+      const glowRadius = Math.max(
+        tan(sky.sun.radiusDeg) * SUN_GLOW_RADII,
+        tan(SUN_GLOW_MIN_DEG),
+        sunRadius * SUN_GLOW_SHOWN_RADII,
+      );
+      place(glow, sky.sun.dir, glowRadius * 2);
+      glow.lookAt(0, 0, 0);
+      const moonRadius = tan(sky.moon.radiusDeg * input.bodyScale);
+      place(moon, sky.moon.dir, moonRadius);
+      // Wholly below the horizon (behind the opaque ground): not drawn at all. Enlarged in a
+      // wide view, the glow's square is tens of degrees wide – filling it costs a phone's GPU.
+      const reachDeg = (r: number): number => Math.atan(r / BODY_R) / RAD_PER_DEG;
+      const floorDeg = -Math.max(0, input.horizonDipDeg);
+      sun.visible = sky.sun.altDeg + reachDeg(sunRadius) > floorDeg;
+      glow.visible = sky.sun.altDeg + reachDeg(glowRadius * Math.SQRT2) > floorDeg;
+      moon.visible = sky.moon.altDeg + reachDeg(moonRadius) > floorDeg;
       sunlight.position.set(...toRender(sky.moonToSun));
       placeStars(sky, input.starVisibility);
       placePlanets(sky, input.starVisibility);
@@ -376,9 +483,11 @@ export function createSkyLayer(theme: SceneTheme): SkyLayer {
       horizonLine.position.y = -LINE_R * dipTan;
       for (const m of materials) m.opacity = input.fade;
 
-      camera.fov = input.fovDeg;
-      camera.aspect = input.aspect;
-      camera.updateProjectionMatrix();
+      // The projection is the shader's; the camera only gives the orientation.
+      const halfHeight = radialDistance((input.fovDeg / 2) * RAD_PER_DEG, input.stereo);
+      projection.uSkyStereo.value = input.stereo;
+      projection.uSkyScale.value = [1 / (halfHeight * input.aspect), 1 / halfHeight];
+      projection.uSkyCullCos.value = cullCos(input.fovDeg, input.aspect, input.stereo);
       camera.position.set(0, 0, 0);
       camera.up.set(...toRender(input.up));
       camera.lookAt(...toRender(input.forward));
@@ -387,7 +496,14 @@ export function createSkyLayer(theme: SceneTheme): SkyLayer {
     },
     dispose() {
       for (const m of materials) m.dispose();
-      for (const g of [domeGeo, sunGeo, moonGeo, groundGeo, ...lines.map((l) => l.geometry)]) {
+      for (const g of [
+        domeGeo,
+        sunGeo,
+        glowGeo,
+        moonGeo,
+        groundGeo,
+        ...lines.map((l) => l.geometry),
+      ]) {
         g.dispose();
       }
       glowTex.dispose();

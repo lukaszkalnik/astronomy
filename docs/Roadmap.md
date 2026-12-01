@@ -123,7 +123,7 @@ storage change goes into it.
 | E7 | 0036 | [Follow-ups: landing, sky, camera near the Sun, label spots](tasks/0036-orrery-follow-ups.md) | 0030 | ✅ |
 | E8 | 0037 | [Planets in the sky, check on a real phone](tasks/0037-orrery-planets-and-phone-check.md) | 0036 | ✅ |
 | E9 | 0039 | [Motion glitches: readout, labels, dashes, landing, take-off](tasks/0039-orrery-motion-glitches.md) | 0037 | ✅ |
-| E10 | 0040 | [Wider view on the ground, Moon phase visible, level horizon](tasks/0040-orrery-surface-view-field-and-moon.md) | 0039 | ⬜ |
+| E10 | 0040 | [Wider view on the ground, Moon phase visible, level horizon](tasks/0040-orrery-surface-view-field-and-moon.md) | 0039 | ✅ |
 | E11 | 0038 | [Check on a real phone (owner)](tasks/0038-orrery-real-phone-check.md) | 0037 | ⬜ |
 
 Why this order:
@@ -141,8 +141,8 @@ Why this order:
   carry over to the orrery afterwards (see the requirements in 0011 / 0012).
 - **0036** collected the epic's rough edges (done). **0037** added the
   planets (done). **0039** fixed what the owner saw moving (done).
-  **0040** next: the surface view's field of view, Moon and horizon (owner
-  reports, 2026-11-30). **0038** (real-phone check) needs the owner's phone
+  **0040** gave the ground a wide stereographic view, a visible Moon phase
+  and a level horizon (done). **0038** (real-phone check) needs the owner's phone
   and can run any time.
 
 ## Phase 2 – Better astronomy

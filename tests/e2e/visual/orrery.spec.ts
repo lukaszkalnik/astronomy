@@ -31,26 +31,35 @@ test.describe("@visual orrery", () => {
     await expect(page.locator("#sceneFig")).toHaveScreenshot("scene-earth-close-up.png");
   });
 
-  // Surface view (task 0029): the camera on the ground, from a link.
+  // Surface view (task 0029): the camera on the ground, from a link (`fov` across the figure, task 0040).
   const GROUND = "dist=0.00013&az=40&el=10&desc=1";
   for (const [name, query] of [
     // 21 June 2026, 11:00 in Cologne: the Sun 50° high in the south-east.
-    ["scene-surface-day.png", `d=2026-06-21T09:00Z&${GROUND}&laz=118&lalt=20&fov=70&place=cologne`],
+    [
+      "scene-surface-day.png",
+      `d=2026-06-21T09:00Z&${GROUND}&laz=118&lalt=28&fov=110&place=cologne`,
+    ],
     // 21 Dec. 2026, 20:30 in Cologne: night, the waxing gibbous Moon 57° high, enlarged ×5.
     [
       "scene-surface-night-moon.png",
-      `d=2026-12-21T19:30Z&${GROUND}&laz=135&lalt=52&fov=30&place=cologne&big=1`,
+      `d=2026-12-21T19:30Z&${GROUND}&laz=135&lalt=52&fov=55&place=cologne&big=1`,
     ],
     // 21 Feb. 2028, 20:00 in Cologne: Venus and Saturn in the west-south-west (task 0037).
     [
       "scene-surface-planets.png",
-      `d=2028-02-21T19:00Z&${GROUND}&laz=245&lalt=20&fov=70&place=cologne`,
+      `d=2028-02-21T19:00Z&${GROUND}&laz=245&lalt=20&fov=110&place=cologne`,
+    ],
+    // 25 Dec. 2026, 0:00 in Cologne: the widest view (task 0040) from east through south to
+    // west, the full Moon 62° high, enlarged by itself.
+    [
+      "scene-surface-wide.png",
+      `d=2026-12-24T23:00Z&${GROUND}&laz=180&lalt=15&fov=200&place=cologne`,
     ],
     // 26 March 2026, 20:00 in Sydney: the Moon after first quarter in the north, lit from the
     // west – on the left, mirrored compared with the northern hemisphere.
     [
       "scene-surface-south.png",
-      `d=2026-03-26T09:00Z&${GROUND}&laz=355&lalt=20&fov=50&place=sydney&big=1`,
+      `d=2026-03-26T09:00Z&${GROUND}&laz=355&lalt=20&fov=85&place=sydney&big=1`,
     ],
   ] as const) {
     test(`scene: ${name}`, async ({ page }) => {

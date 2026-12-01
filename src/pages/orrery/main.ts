@@ -110,7 +110,7 @@ function draw(): void {
   ({ st, remembered: speedBeforeLanding } = speedForView(st, descentBefore, speedBeforeLanding));
   descentBefore = st.view.descent;
   // Texts first: the labels keep clear of the scale badge as it now reads.
-  controls?.show(st);
+  controls?.show(st, drawn.pose.skyFade > 0 ? drawn.bodyScale : 1);
   labels.update(drawn, st);
 }
 

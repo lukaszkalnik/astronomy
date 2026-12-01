@@ -161,8 +161,8 @@ export function planetLabelled(
  * Look on landing (descent, "Stand on the Earth"): towards the Sun if it is
  * up, else the Moon if it is up, else the equator (south on the northern
  * hemisphere, north on the southern). The view is aimed 15° up, so the
- * horizon with its compass points is in view; a body higher than 45° (out of
- * the widest view) raises it to 30° below the body.
+ * horizon with its compass points is in view; a body higher than 45° (near
+ * the top edge of the widest view on a wide figure) raises it to 30° below the body.
  */
 export function landingLook(sky: Sky, latDeg: number): SurfaceLook {
   const up = [sky.sun, sky.moon].find((b) => b.altDeg > 0);
@@ -174,8 +174,36 @@ export function landingLook(sky: Sky, latDeg: number): SurfaceLook {
   };
 }
 
-/** "Enlarge" switch of the surface view: the Sun's and the Moon's discs drawn this many times their true size. */
+/** "Enlarge" switch of the surface view: the Sun's and the Moon's discs drawn at least this many times their true size. */
 export const SKY_ENLARGE_FACTOR = 5;
+/**
+ * Sun and Moon on the ground (task 0040): in a wide view their true size
+ * (about half a degree) is a few pixels, too small to see the Moon's phase.
+ * They are drawn at least `MIN_SKY_DISC_PX` across (CSS px, at the view's
+ * centre), at most `MAX_SKY_AUTO_ENLARGE` times their true size; zooming
+ * in, they shrink smoothly to the true size (like the space view's scale
+ * blend; the badge says so). The Moon's mean angular radius is the
+ * reference, and both bodies get the same factor, so their sizes compare truly.
+ */
+export const MIN_SKY_DISC_PX = 28;
+/** Smallest factor drawn (and named by the badge) above the true size. */
+export const SKY_SCALE_SHOWN_FROM = 1.05;
+export const MAX_SKY_AUTO_ENLARGE = 30;
+/** Mean angular radius of the Moon seen from the Earth, deg (1737.4 km at 384 400 km). */
+export const MOON_MEAN_RADIUS_DEG = 0.259;
+
+/**
+ * Size factor of the Sun and the Moon on the ground for a view showing
+ * `pxPerDeg` at its centre; with the "enlarge" switch on, at least
+ * `SKY_ENLARGE_FACTOR`. 1 = true size.
+ */
+export function skyBodyScale(pxPerDeg: number, enlarge: boolean): number {
+  const truePx = 2 * MOON_MEAN_RADIUS_DEG * pxPerDeg;
+  const raw = truePx > 0 ? Math.min(MAX_SKY_AUTO_ENLARGE, MIN_SKY_DISC_PX / truePx) : 1;
+  // Within 5 % of the true size it is the true size (a step of < 1.5 px), so the badge never says "×1".
+  const auto = raw < SKY_SCALE_SHOWN_FROM ? 1 : raw;
+  return enlarge ? Math.max(auto, SKY_ENLARGE_FACTOR) : auto;
+}
 
 /** Mix of the three sky colour sets; the weights add up to 1. */
 export interface SkyLight {

@@ -29,6 +29,9 @@ French, Polish (task 0014), each under its own path prefix `/de/ /en/ /fr/ /pl/`
   the night sky (task 0037); calm motion – throttled readout with a phase
   icon, labels that keep their spot, fixed orbit dashes, time slowed to
   ≤ 1 h/s on the ground, a gentle landing and a take-off detent (task 0039).
+  On the ground a wide view (stereographic, up to 200° across: E–S–W on a
+  laptop and an upright phone), Sun and Moon enlarged in wide views and true
+  when zoomed in, the Moon's dark side faintly shown, a level horizon (task 0040).
   Shared design of the epic (frames, scale blend, camera) in task 0025.
 - `/index.html` sends visitors to their browser language (English fallback);
   `/404.html` shows "not found" in all languages.
@@ -112,8 +115,9 @@ src/
     orrery/                 # page.html, main.ts, i18n.ts, state.ts, url.ts, timeInput.ts, controls.ts, loop.ts,
                             #   frame.ts (world ↔ three.js frame), scale.ts (scale blend), scene.ts (layout, orbits),
                             #   camera.ts (orbit camera: limits, target hand-over, keys, presets, flight),
-                            #   view.ts (whole camera: orbit → descent → look, one zoom path), pose.ts (camera pose,
-                            #   projection), sky.ts (observer's sky, sky colours), compass.ts, tours.ts ("things to try"),
+                            #   view.ts (whole camera: orbit → descent → look, one zoom path), pose.ts (camera pose),
+                            #   projection.ts (perspective … stereographic, task 0040),
+                            #   sky.ts (observer's sky, sky colours), compass.ts, tours.ts ("things to try"),
                             #   labelSpots.ts + labelPlacement.ts (pure: where labels go, never overlapping),
                             #   figureLabels.ts (HTML labels over the canvas),
                             #   render/*.ts (three.js wrapped: renderer, cameraRig (OrbitControls + own zoom / look),
@@ -413,8 +417,8 @@ visitor privacy. Background and review findings: task 0016.
   or `&lat=…&lon=…`; sunset `?lat=<0…72>&day=<1…366>`; orrery `?d=…` (written once the
   visitor picks a moment or pauses) `&dist=<AU>&az=<deg>&el=<deg>` (written
   once the visitor moves the camera) `&desc=<0…1>&laz=&lalt=&fov=` (on the way
-  down / on the ground, task 0029) `&place=…` (once chosen, or with a
-  descent) `&big=1` (Sun and Moon enlarged). Codecs in
+  down / on the ground, task 0029; `fov` = field of view across the figure, 2…200°, task 0040) `&place=…` (once chosen, or with a
+  descent) `&big=1` (Sun and Moon always enlarged, at least ×5). Codecs in
   `src/pages/*/url.ts` (built on `src/lib/urlState.ts`); priority URL >
   `localStorage` > default. The address bar follows user changes only
   (`createUrlSync`, `replaceState`, throttled); opening a page never adds
@@ -458,7 +462,14 @@ visitor privacy. Background and review findings: task 0016.
   `localToRenderFrame()` in `frame.ts`), drawn over the space scene and
   faded in at the end of the descent, its horizon lowered to the Earth's
   limb as seen from the camera until the space scene is gone
-  (`pose.horizonDipDeg`, task 0036); its Sun / Moon directions come from
+  (`pose.horizonDipDeg`, task 0036). Its projection (task 0040) is the
+  family of `projection.ts` (r = (1+p) sin θ / (cos θ + p): p = 0
+  perspective … 1 stereographic), applied in every sky material's vertex
+  shader (`render/sky.ts`, after `project_vertex`) and in `projectDirection`
+  for the labels; p > 0 only once the space scene is hidden (`pose.stereo`),
+  so the space camera stays a three.js perspective one. The roll goes to zero
+  before the sky shows (`levelUp`); Sun / Moon size on the ground:
+  `skyBodyScale` (≥ 28 px at the view's centre, true when zoomed in); its Sun / Moon directions come from
   `sky.ts` and match `sunMoonPosition()` within 0.1° (`sky.test.ts`).
   Labels in the figure (task 0030) are HTML over the canvas: `labelSpots.ts`
   turns the scene into candidate boxes, `labelPlacement.ts` picks the first

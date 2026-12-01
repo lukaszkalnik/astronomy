@@ -23,7 +23,7 @@ export default {
   sideBelow: "seen at an angle from below",
   sideEdge: "seen edge-on (in the plane of the Earth’s orbit)",
   scaleNotTrue:
-    "Not to scale – enlarged: Sun ×{sun}, Earth and Moon ×{body}, Earth–Moon distance ×{distance}",
+    "Not to scale – enlarged compared with the Sun–Earth distance: Sun ×{sun}, Earth and Moon ×{body}, Earth–Moon distance ×{distance}",
   scaleTrue: "To scale",
   noWebgl:
     "Your browser cannot show 3D graphics (WebGL) here. Hardware acceleration may be switched off – the model should appear in another browser or on another device.",
@@ -75,9 +75,11 @@ export default {
 
   // Surface view (task 0029)
   viewSurface: "Stand on the Earth",
-  enlargeSky: "Enlarge the Sun and Moon",
+  enlargeSky: "Always enlarge the Sun and Moon",
   viewHintSurface:
     "On the Earth: drag to look around, zoom to see more or less of the sky. Keep zooming out firmly to lift off and rise back into space; a short zoom keeps you on the ground.",
+  viewHintWide:
+    "Zoomed all the way out, you see more than half the horizon – from east through south to west, say – as through a fisheye lens. That is why the horizon looks curved when you look up; in reality it is level.",
   viewAriaDescent: "on the way down to the observer’s place, {place}.",
   viewAriaSurface:
     "seen from the ground in {place}, looking {direction}, {sky}: Sun {sun}; Moon {moon}.",
@@ -193,9 +195,11 @@ export default {
   scaleText:
     "In reality the Sun is 109 times as wide as the Earth and 150 million km away from it. The Moon is 384,000 km away, about 30 Earth diameters. From far away the Earth and the Moon would be invisibly small, and the whole of the Moon’s orbit would be smaller than the Sun.",
   scaleEnlarged:
-    "From far away, the Sun, the Earth and the Moon are drawn enlarged, and the Moon further from the Earth. The badge at the top left of the figure gives the factors.",
+    "From far away, the Sun, the Earth and the Moon are drawn enlarged, and the Moon further from the Earth. The badge at the top left of the figure gives the factors. The factors are measured against the Sun–Earth distance, which is always true: “Sun ×25” means the Sun is drawn 25 times as large as it really would be at that distance.",
   scaleCloser:
-    "The closer you come to the Earth, the smaller the factors. Close to the Earth and on the ground, all sizes are true.",
+    "The closer you come to the Earth, the smaller the factors. Close to the Earth, all sizes are true.",
+  scaleGround:
+    "On the ground, the wide view shows the Sun and the Moon enlarged, so you can see the Moon’s phase. Zoom in and both shrink to their true size: about half a degree across. With “Always enlarge the Sun and Moon”, they stay at least five times their size as you zoom in.",
   scaleDirections:
     "Directions are always true, and the Earth is always at its true distance from the Sun.",
   scalePhase:

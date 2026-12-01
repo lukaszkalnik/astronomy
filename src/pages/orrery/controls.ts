@@ -23,7 +23,7 @@ import type { Text } from "./i18n";
 import { isTrueScale, scaleForCamera } from "./scale";
 import { moonPhaseAt } from "./scene";
 import { PLANET_TEXT } from "./planetText";
-import { planetLabelled, SKY_ENLARGE_FACTOR, skyKind, skyLight, starVisibility } from "./sky";
+import { planetLabelled, skyKind, skyLight, starVisibility } from "./sky";
 import { clampTime, parseSpeed, type OrreryState } from "./state";
 import { dateInputValue, parseDateTimeInputs, timeInputValue } from "./timeInput";
 import { landingFor, parseTour, standOnEarthView, tourView } from "./tours";
@@ -78,8 +78,12 @@ export interface ControlsDeps {
 }
 
 export interface Controls {
-  /** Write the readout, badge, buttons and inputs for the current state (cheap when nothing changed). */
-  show(st: OrreryState): void;
+  /**
+   * Write the readout, badge, buttons and inputs for the current state
+   * (cheap when nothing changed); `skyScale`: the size factor of the Sun and
+   * the Moon in the sky as drawn (1 = true size, or no sky shown).
+   */
+  show(st: OrreryState, skyScale: number): void;
 }
 
 /** Set a text or attribute only when it changed (called every frame while time runs). */
@@ -248,21 +252,25 @@ export function wireControls(deps: ControlsDeps): Controls {
   let readoutAt = -Infinity;
 
   return {
-    show(st) {
+    show(st, skyScale) {
       const { t, fmt } = tx;
       const v = st.view;
       const surface = onSurface(v);
       const sc = scaleForCamera(v.orbit);
-      const enlarged = v.descent > 0 && st.enlargeSky;
-      const scale = enlarged
-        ? t("scaleSkyEnlarged", { factor: fmt.integer(SKY_ENLARGE_FACTOR) })
-        : isTrueScale(sc)
-          ? t("scaleTrue")
-          : t("scaleNotTrue", {
-              sun: fmt.integer(sc.factors.sun),
-              body: fmt.integer(sc.factors.body),
-              distance: fmt.integer(sc.factors.moonDistance),
-            });
+      // The factor changes smoothly while zooming: whole numbers, one decimal below 2 (task 0040).
+      const scale =
+        skyScale > 1
+          ? t("scaleSkyEnlarged", {
+              factor:
+                skyScale < 1.95 ? fmt.decimal(skyScale, 1) : fmt.integer(Math.round(skyScale)),
+            })
+          : isTrueScale(sc)
+            ? t("scaleTrue")
+            : t("scaleNotTrue", {
+                sun: fmt.integer(sc.factors.sun),
+                body: fmt.integer(sc.factors.body),
+                distance: fmt.integer(sc.factors.moonDistance),
+              });
       setText(el.badge, scale);
       setText(el.play, t(st.playing ? "pause" : "play"));
       el.enlarge.hidden = v.descent === 0;

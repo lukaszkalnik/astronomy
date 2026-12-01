@@ -40,6 +40,9 @@
   /* Planets (task 0037): a warm white, Mars orange-red. */
   --sky-planet: #fff3dc;
   --sky-planet-mars: #ffa070;
+  /* The Moon's dark side (task 0040): added to the sky behind it, like earthshine,
+     so the whole disc reads, not only its lit part. */
+  --sky-moon-dark: #262a33;
   --ground-day: #4d5a3a;
   --ground-night: #0c0f0b;
   --sky-horizon-line: #f2efe6;

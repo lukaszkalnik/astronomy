@@ -44,7 +44,7 @@ import {
   orbitStartMs,
   sceneLayout,
 } from "./scene";
-import { SKY_ENLARGE_FACTOR, skyAt, starVisibility } from "./sky";
+import { skyAt, starVisibility } from "./sky";
 import type { OrreryState } from "./state";
 
 /** Labels show once the surface scene is at least this opaque. */
@@ -214,11 +214,16 @@ export function createFigureLabels(
       if (mode === "surface") {
         const sky = skyAt(st.tMs, observerFrame(st.tMs, latDeg, lonDeg));
         spots = surfaceLabelSpots({
-          pose: { forward: drawn.localForward, up: drawn.localUp, fovDeg: pose.fovDeg },
+          pose: {
+            forward: drawn.localForward,
+            up: drawn.localUp,
+            fovDeg: pose.fovDeg,
+            stereo: pose.stereo,
+          },
           vp,
           sky,
           starVisibility: starVisibility(sky.sun.altDeg),
-          bodyScale: st.enlargeSky ? SKY_ENLARGE_FACTOR : 1,
+          bodyScale: drawn.bodyScale,
           horizonDipDeg: pose.horizonDipDeg,
           size,
         });

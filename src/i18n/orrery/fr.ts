@@ -23,7 +23,7 @@ export default {
   sideBelow: "vue de biais et d’en bas",
   sideEdge: "vue par la tranche (dans le plan de l’orbite de la Terre)",
   scaleNotTrue:
-    "Pas à l’échelle – agrandis : Soleil ×{sun}, Terre et Lune ×{body}, distance Terre–Lune ×{distance}",
+    "Pas à l’échelle – agrandis par rapport à la distance Soleil–Terre : Soleil ×{sun}, Terre et Lune ×{body}, distance Terre–Lune ×{distance}",
   scaleTrue: "À l’échelle",
   noWebgl:
     "Votre navigateur ne peut pas afficher ici de graphismes 3D (WebGL). L’accélération matérielle est peut-être désactivée – la maquette devrait s’afficher dans un autre navigateur ou sur un autre appareil.",
@@ -76,9 +76,11 @@ export default {
 
   // Surface view (task 0029)
   viewSurface: "Se tenir sur la Terre",
-  enlargeSky: "Agrandir le Soleil et la Lune",
+  enlargeSky: "Toujours agrandir le Soleil et la Lune",
   viewHintSurface:
     "Sur la Terre : faites glisser pour regarder autour de vous, zoomez pour voir plus ou moins de ciel. Continuez à dézoomer franchement pour décoller et remonter dans l’espace ; un petit dézoom vous laisse au sol.",
+  viewHintWide:
+    "Dézoomé au maximum, vous voyez plus de la moitié de l’horizon – par exemple de l’est au sud jusqu’à l’ouest –, comme à travers un objectif fisheye. C’est pourquoi l’horizon paraît courbé quand vous regardez vers le haut ; en réalité, il est droit.",
   viewAriaDescent: "en descente vers le lieu d’observation : {place}.",
   viewAriaSurface:
     "vu depuis le sol à {place}, regard vers {direction}, {sky} : Soleil {sun} ; Lune {moon}.",
@@ -194,9 +196,11 @@ export default {
   scaleText:
     "En réalité, le Soleil est 109 fois plus large que la Terre et se trouve à 150 millions de km d’elle. La Lune est à 384 000 km, environ 30 diamètres terrestres. Vues de loin, la Terre et la Lune seraient trop petites pour être visibles, et toute l’orbite de la Lune serait plus petite que le Soleil.",
   scaleEnlarged:
-    "Vus de loin, le Soleil, la Terre et la Lune sont dessinés agrandis, et la Lune plus loin de la Terre. L’étiquette en haut à gauche de la figure indique les facteurs.",
+    "Vus de loin, le Soleil, la Terre et la Lune sont dessinés agrandis, et la Lune plus loin de la Terre. L’étiquette en haut à gauche de la figure indique les facteurs. Les facteurs se rapportent à la distance Soleil–Terre, qui est toujours exacte : « Soleil ×25 » signifie que le Soleil est dessiné 25 fois plus grand qu’il ne le serait vraiment à cette distance.",
   scaleCloser:
-    "Plus vous vous approchez de la Terre, plus les facteurs diminuent. Près de la Terre et au sol, toutes les tailles sont réelles.",
+    "Plus vous vous approchez de la Terre, plus les facteurs diminuent. Près de la Terre, toutes les tailles sont réelles.",
+  scaleGround:
+    "Au sol, la vue large montre le Soleil et la Lune agrandis, pour que vous puissiez voir la phase de la Lune. Zoomez : tous deux reprennent leur taille réelle, environ un demi-degré. Avec « Toujours agrandir le Soleil et la Lune », ils restent au moins cinq fois plus grands quand vous zoomez.",
   scaleDirections:
     "Les directions sont toujours exactes, et la Terre est toujours à sa vraie distance du Soleil.",
   scalePhase:

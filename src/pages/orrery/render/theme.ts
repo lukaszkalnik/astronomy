@@ -22,6 +22,7 @@ const TOKENS = {
   skyStarWarm: "--sky-star-warm",
   skyPlanet: "--sky-planet",
   skyPlanetMars: "--sky-planet-mars",
+  skyMoonDark: "--sky-moon-dark",
   groundDay: "--ground-day",
   groundNight: "--ground-night",
   horizonLine: "--sky-horizon-line",

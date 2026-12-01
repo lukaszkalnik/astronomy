@@ -26,7 +26,11 @@ export interface SurfaceLook {
   lookAzDeg: number;
   /** Altitude of the view's centre above the horizon, deg. */
   lookAltDeg: number;
-  /** Vertical field of view, deg. */
+  /**
+   * Field of view across the figure (left to right edge through the centre),
+   * deg – across, so the widest view shows east through south to west on a
+   * wide laptop figure and on an upright phone alike (task 0040).
+   */
   fovDeg: number;
 }
 
@@ -39,9 +43,13 @@ export interface ViewState {
   look: SurfaceLook;
 }
 
-/** Widest field of view on the surface (deg, vertical) – the view on landing. */
-export const SURFACE_FOV_MAX_DEG = 70;
-/** Narrowest field of view (deg): the Moon then fills about a quarter of the view's height. */
+/**
+ * Widest field of view on the surface (deg, across) – the view on landing:
+ * stereographic (projection.ts), a little more than the half circle, so the
+ * east and west points of the horizon stay inside the figure when looking up.
+ */
+export const SURFACE_FOV_MAX_DEG = 200;
+/** Narrowest field of view (deg, across): the Moon then fills about a quarter of the figure's width. */
 export const SURFACE_FOV_MIN_DEG = 2;
 /** Lowest and highest look altitude (deg): a little below the horizon … the zenith. */
 export const LOOK_ALT_MIN_DEG = -10;
@@ -186,18 +194,16 @@ export function zoomWithDetent(
 }
 
 /**
- * The look after a drag of (`dxPx`, `dyPx`) on a view `heightPx` high with
- * the field of view `fovDeg`: the sky follows the finger (drag right → look
- * further left, drag down → look higher).
+ * The look after a drag of (`dxPx`, `dyPx`) on a view showing `degPerPx`
+ * at its centre (projection.ts): the sky follows the finger (drag right →
+ * look further left, drag down → look higher).
  */
 export function lookAfterDrag(
   look: SurfaceLook,
   dxPx: number,
   dyPx: number,
-  heightPx: number,
-  fovDeg: number,
+  degPerPx: number,
 ): SurfaceLook {
-  const degPerPx = fovDeg / Math.max(1, heightPx);
   return clampLook({
     ...look,
     lookAzDeg: look.lookAzDeg - dxPx * degPerPx,

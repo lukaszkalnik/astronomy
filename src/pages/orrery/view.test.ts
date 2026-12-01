@@ -106,14 +106,18 @@ describe("lookAfterDrag and keys", () => {
   it("lets the sky follow the finger", () => {
     const look = { lookAzDeg: 180, lookAltDeg: 20, fovDeg: 60 };
     // 100 px right on a 600 px high 60° view = 10°: the view turns left.
-    expect(lookAfterDrag(look, 100, 0, 600, 60).lookAzDeg).toBeCloseTo(170, 9);
-    expect(lookAfterDrag(look, 0, 100, 600, 60).lookAltDeg).toBeCloseTo(30, 9);
-    expect(lookAfterDrag(look, 0, -9999, 600, 60).lookAltDeg).toBe(-10);
-    expect(lookAfterDrag(look, 0, 9999, 600, 60).lookAltDeg).toBe(90);
+    expect(lookAfterDrag(look, 100, 0, 0.1).lookAzDeg).toBeCloseTo(170, 9);
+    expect(lookAfterDrag(look, 0, 100, 0.1).lookAltDeg).toBeCloseTo(30, 9);
+    expect(lookAfterDrag(look, 0, -9999, 0.1).lookAltDeg).toBe(-10);
+    expect(lookAfterDrag(look, 0, 9999, 0.1).lookAltDeg).toBe(90);
   });
 
   it("turns the look on the surface, the orbit above it, and zooms along the path", () => {
-    const s = surfaceView(near.orbit, { lookAzDeg: 180, lookAltDeg: 20, fovDeg: 70 });
+    const s = surfaceView(near.orbit, {
+      lookAzDeg: 180,
+      lookAltDeg: 20,
+      fovDeg: SURFACE_FOV_MAX_DEG,
+    });
     expect(viewAfterKey(s, "ArrowLeft", LANDING)?.look.lookAzDeg).toBe(175);
     expect(viewAfterKey(s, "ArrowUp", LANDING)?.look.lookAltDeg).toBe(25);
     const narrow = { ...s, look: { ...s.look, fovDeg: 8 } };

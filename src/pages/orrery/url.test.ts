@@ -116,7 +116,7 @@ describe("orrery URL surface view, place and sky size (task 0029)", () => {
       "&desc=1.5&laz=10&lalt=10&fov=30",
       "&desc=1&laz=-1&lalt=10&fov=30",
       "&desc=1&laz=10&lalt=-11&fov=30",
-      "&desc=1&laz=10&lalt=10&fov=71",
+      "&desc=1&laz=10&lalt=10&fov=201",
       "&desc=1&laz=10&lalt=10&fov=1",
       "&desc=1&laz=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E&lalt=10&fov=30",
     ]) {
