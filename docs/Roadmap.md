@@ -81,6 +81,7 @@ Goal: confidence that changes don't break pages; accessible and consistent.
 | 15 | 0010 | [Shareable state via URL parameters](tasks/0010-url-state.md) | 0004 | ✅ |
 | 15a | 0035 | [Structure long texts: sections, legends, glossary layout](tasks/0035-structure-long-texts.md) | 0034 | ✅ |
 | 16 | 0009 | [Accessibility audit and fixes](tasks/0009-accessibility-audit.md) | 0007, 0035 | ✅ |
+| 16a | 0045 | [Sunset page in the same design as the other two pages](tasks/0045-sunset-design-like-other-pages.md) | 0008, 0044 | ⬜ |
 
 Why this order:
 - **0014 first:** every later task adds UI strings; the later localization
@@ -95,6 +96,10 @@ Why this order:
 - **0009 last:** audit the finished Phase 1 UI once instead of re-auditing
   after each change. Accessibility rules in CLAUDE.md still apply to every
   task before that.
+- **0045** (owner request, 2026-12-01) reopens Phase 1: the sunset page
+  still has its own look from before 0008 (ink / brass, Bodoni + Plex);
+  after 0044, so the main page is settled before the shared components are
+  pulled together.
 
 Parked (owner decision, 2026-11-29):
 
