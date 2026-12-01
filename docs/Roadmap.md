@@ -2,7 +2,8 @@
 
 Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 
-> **Next:** 0038 (needs the owner's phone), 0043, 0021 (Node 26 LTS with
+> **Next:** 0044 (3D model as the main page, owner request 2026-12-01),
+> 0038 (needs the owner's phone), 0021 (Node 26 LTS with
 > Dependabot PR #1 – Node 22 support ends 2027-04-30), Phase 2. 0020
 > (TypeScript 7, Dependabot PR #2, red CI) stays parked until
 > typescript-eslint supports TS 7 (re-checked 2026-12-01). (0042, the
@@ -131,7 +132,8 @@ storage change goes into it.
 | E9 | 0039 | [Motion glitches: readout, labels, dashes, landing, take-off](tasks/0039-orrery-motion-glitches.md) | 0037 | ✅ |
 | E10 | 0040 | [Wider view on the ground, Moon phase visible, level horizon](tasks/0040-orrery-surface-view-field-and-moon.md) | 0039 | ✅ |
 | E11 | 0038 | [Check on a real phone (owner)](tasks/0038-orrery-real-phone-check.md) | 0037 | ⬜ |
-| E12 | 0043 | [Fewer repeated degree labels in the wide view](tasks/0043-orrery-zenith-degree-labels.md) | 0040 | ⬜ |
+| E12 | 0043 | [Fewer repeated degree labels in the wide view](tasks/0043-orrery-zenith-degree-labels.md) | 0040 | ✅ |
+| E13 | 0044 | [3D model becomes the main page (`/{lang}/`)](tasks/0044-orrery-as-main-page.md) | – | ⬜ |
 
 Why this order:
 - **0025 first:** the rendering library (three.js – the site's first runtime
@@ -151,7 +153,8 @@ Why this order:
   **0040** gave the ground a wide stereographic view, a visible Moon phase
   and a level horizon (done). **0038** (real-phone check) needs the owner's phone
   and can run any time; it now also covers the wide view's speed. **0043**
-  tidies the wide view's degree labels (small).
+  tidied the wide view's degree labels (done). **0044** makes the 3D model
+  the page visitors see first (owner request, 2026-12-01).
 
 ## Phase 2 – Better astronomy
 
