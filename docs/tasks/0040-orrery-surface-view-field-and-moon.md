@@ -124,7 +124,12 @@ Atmospheric refraction (0011).
   in to 2° and back, drag, look up to the zenith (an all-sky disc), part
   take-off and take-off – no roll once the sky shows, no popping triangles,
   discs round. The grid labels on the 60° circle repeat around the
-  zenith view; acceptable.
+  zenith view; acceptable for now – tracked in task
+  [0043](0043-orrery-zenith-degree-labels.md).
+- **Found at the end:** `npm audit` reports a critical advisory in the dev
+  dependency `cross-spawn` (also on main), so CI stops at its audit step and
+  skipped everything else for this commit – task
+  [0042](0042-npm-audit-cross-spawn.md), first on the Roadmap.
 - E2E: the wide view (E, S, W and the Moon labelled; badge), the enlarge
   switch tested after zooming in; the time test "one day per second" was
   flaky under load on main too (1 of 24): it now steps the clock until the

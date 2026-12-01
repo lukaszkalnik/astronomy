@@ -2,6 +2,11 @@
 
 Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 
+> **Next: [0042](tasks/0042-npm-audit-cross-spawn.md) – CI is blocked** by a
+> critical `npm audit` finding (dev dependency `cross-spawn`): no CI checks
+> and no deployment run until it is fixed. Then 0038 (needs the owner's
+> phone), 0043, Phase 2.
+
 Each item links to a task file in [`tasks/`](tasks/). Items in later phases
 without a task file are ideas; write the task file (from
 [`0000-template.md`](tasks/0000-template.md)) before starting them.
@@ -125,6 +130,7 @@ storage change goes into it.
 | E9 | 0039 | [Motion glitches: readout, labels, dashes, landing, take-off](tasks/0039-orrery-motion-glitches.md) | 0037 | ✅ |
 | E10 | 0040 | [Wider view on the ground, Moon phase visible, level horizon](tasks/0040-orrery-surface-view-field-and-moon.md) | 0039 | ✅ |
 | E11 | 0038 | [Check on a real phone (owner)](tasks/0038-orrery-real-phone-check.md) | 0037 | ⬜ |
+| E12 | 0043 | [Fewer repeated degree labels in the wide view](tasks/0043-orrery-zenith-degree-labels.md) | 0040 | ⬜ |
 
 Why this order:
 - **0025 first:** the rendering library (three.js – the site's first runtime
@@ -143,7 +149,8 @@ Why this order:
   planets (done). **0039** fixed what the owner saw moving (done).
   **0040** gave the ground a wide stereographic view, a visible Moon phase
   and a level horizon (done). **0038** (real-phone check) needs the owner's phone
-  and can run any time.
+  and can run any time; it now also covers the wide view's speed. **0043**
+  tidies the wide view's degree labels (small).
 
 ## Phase 2 – Better astronomy
 
@@ -182,6 +189,7 @@ tasks (after the Phase 4 epic, owner decision 2026-11-29).
 
 | # | Task | Depends on | Status |
 |---|------|------------|--------|
+| 0042 | [**Fix critical npm audit finding (cross-spawn) – blocks CI, do first**](tasks/0042-npm-audit-cross-spawn.md) | – | ⬜ |
 | 0021 | [Upgrade Node 22 → 26 LTS (with @types/node 26, Dependabot #1)](tasks/0021-node-26-lts.md) | – | ⬜ |
 | 0020 | [Upgrade to TypeScript 7 (Dependabot #2)](tasks/0020-typescript-7.md) | typescript-eslint TS 7 support | ⏸ blocked upstream |
 
