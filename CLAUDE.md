@@ -3,6 +3,16 @@
 Guidance for working in this repository. Read this first, then `docs/Roadmap.md`
 and the task file you are working on in `docs/tasks/`.
 
+> **Standing owner rule – every problem you run into becomes a task, at once.**
+> Anything found while working – a failing `npm audit`, a red or skipped CI
+> step, a flaky test, a slow page, a visual glitch, a review leftover, a
+> limitation you accepted – is written down as an open task on the Roadmap
+> *when you find it* (new task file + Roadmap row, or a requirement in an
+> existing todo task) and **prioritised**: anything that blocks CI,
+> deployment or security goes to the top ("Next" note in `docs/Roadmap.md`).
+> Mentioning it in the chat summary or in a finished task's log is **not**
+> enough. Details: Workflow 9.
+
 ## What this project is
 
 **Everyday Astronomy Page** – a physics & astronomy website of interactive
@@ -212,14 +222,30 @@ npm audit --audit-level=high  # dependency audit (also runs in CI)
      moves.
    - Fix what you find, or record it as a leftover in the task's
      "Notes / log"; mention the review and its findings in the summary.
-   - **Every leftover must land in an open task on the Roadmap** – a new task
-     file (+ Roadmap row) or a requirement added to an existing todo task.
-     A note in a finished task's log alone gets lost after the context is
-     cleared.
+   - **Every leftover must land in an open, prioritised task on the
+     Roadmap** (Workflow 9) – a new task file (+ Roadmap row) or a
+     requirement added to an existing todo task. A note in a finished task's
+     log alone gets lost after the context is cleared.
 8. **Merge to `main` without a PR.** When the owner asks to merge, and CI is
    green on the branch head, merge or fast-forward locally and push `main`
    directly; do not open a pull request. (Dependabot PRs are still reviewed and
    merged as PRs.)
+9. **Track every problem as a prioritised task – immediately** (owner rule,
+   2026-12-01). Whenever you encounter an issue – in your own change or not,
+   pre-existing or new, inside or outside the task's scope (security audit
+   findings, CI failures or skipped CI steps, flaky or failing tests,
+   performance regressions, visual or text problems, accepted compromises) –
+   do this before moving on:
+   - fix it if it belongs to the current task, **or** create a task file
+     (`docs/tasks/NNNN-….md` from the template, with context: where, how
+     found, evidence) or add a requirement to an existing **todo** task;
+   - add it to `docs/Roadmap.md` and **rank it**: blockers (CI red, audit
+     high/critical, deployment broken, security, data loss) go first and into
+     the "Next" note at the top of the Roadmap; the rest by user impact;
+   - link it from the current task's "Notes / log" and name it, with its
+     priority, in the end-of-task summary.
+   A problem that is only in the chat or only in a finished task's log is
+   lost when the context is cleared – that counts as not done.
 
 ### Architecture
 - **Separate math from rendering.** Everything in `src/lib/astro/` is a pure
@@ -530,7 +556,13 @@ visitor privacy. Background and review findings: task 0016.
 - Acceptance criteria in the task file met and ticked.
 - `npm run check` and `npm run build` green; E2E green if UI changed.
 - No new violations of the Security & privacy rules; `npm audit` shows no
-  high/critical issues (in particular in dependencies added by the task).
+  high/critical issues (in particular in dependencies added by the task) –
+  a finding that is not the task's own (e.g. a new advisory) is not ignored:
+  it becomes a top-priority task (Workflow 9) before you stop.
+- CI checked on the pushed head: a red or skipped CI step is a finding too
+  (Workflow 9).
+- **Every problem encountered during the task is an open, prioritised task on
+  the Roadmap** (Workflow 9) and named in the summary.
 - Texts and screenshots reviewed by Claude (Workflow 7): all four languages,
   desktop and 360 px, affected states; findings fixed or tracked in an open
   Roadmap task.
