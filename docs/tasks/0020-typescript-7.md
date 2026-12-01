@@ -54,3 +54,12 @@ without losing the type-checked ESLint rules.
 ## Notes / log
 - 2026-11-28: PR #2 reviewed, not merged (peer conflict above, reproduced
   locally).
+- 2026-12-01: re-checked. Still blocked: `typescript-eslint` latest 8.74.0
+  and canary 8.74.1-alpha.7 both declare `typescript: ">=4.8.4 <6.1.0"`.
+  PR #2's red CI (`npm ci` ERESOLVE, run 46503557665) is this known
+  conflict, not a regression; `main` CI is unaffected. Priority: stays
+  parked, last in Maintenance; re-check whenever the grouped minor/patch
+  Dependabot PR bumps typescript-eslint. Recommendation for the open
+  question: keep PR #2 open as the reminder (it costs nothing and its red
+  CI is tracked here); add the ignore rule only if Dependabot starts
+  opening further TS 7.x PRs.

@@ -2,7 +2,10 @@
 
 Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 
-> **Next:** 0038 (needs the owner's phone), 0043, Phase 2. (0042, the
+> **Next:** 0038 (needs the owner's phone), 0043, 0021 (Node 26 LTS with
+> Dependabot PR #1 – Node 22 support ends 2027-04-30), Phase 2. 0020
+> (TypeScript 7, Dependabot PR #2, red CI) stays parked until
+> typescript-eslint supports TS 7 (re-checked 2026-12-01). (0042, the
 > critical `cross-spawn` audit finding that blocked CI, is fixed.)
 
 Each item links to a task file in [`tasks/`](tasks/). Items in later phases
@@ -184,6 +187,8 @@ which came first (before Phase 2) and is done (2026-11-30).
 
 Tooling upgrades that do not change what users see. Pick up between phase
 tasks (after the Phase 4 epic, owner decision 2026-11-29).
+
+Open rows in the order to work on them.
 
 | # | Task | Depends on | Status |
 |---|------|------------|--------|

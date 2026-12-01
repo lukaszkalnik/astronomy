@@ -52,3 +52,9 @@ exactly the runtime we use.
 
 ## Notes / log
 - 2026-11-28: PR #1 reviewed, not merged on its own (types ahead of runtime).
+- 2026-12-01: Dependabot PRs re-checked. PR #1 still CI-green and mergeable,
+  but its branch predates the 0042 lockfile fix (cross-spawn) and it must
+  still not be merged alone (`engines.node` is `>=22 <23`). Node 26.14.0 is
+  the current Lithium release. Node 22 maintenance LTS ends 2027-04-30, so
+  this is the **next maintenance task**: ranked after 0043, before Phase 2
+  (Roadmap "Next" note). Size S, no user-visible change.
