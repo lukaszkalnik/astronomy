@@ -141,6 +141,7 @@ storage change goes into it.
 | E11 | 0038 | [Check on a real phone (owner)](tasks/0038-orrery-real-phone-check.md) | 0037 | ⬜ |
 | E12 | 0043 | [Fewer repeated degree labels in the wide view](tasks/0043-orrery-zenith-degree-labels.md) | 0040 | ✅ |
 | E13 | 0044 | [3D model becomes the main page (`/{lang}/`)](tasks/0044-orrery-as-main-page.md) | – | ⬜ |
+| E14 | 0046 | [Less ground on landing, compass labels, Earth's orbit near the Earth](tasks/0046-orrery-ground-view-framing-and-labels.md) | 0040, 0043 | ⬜ |
 
 Why this order:
 - **0025 first:** the rendering library (three.js – the site's first runtime
@@ -161,7 +162,9 @@ Why this order:
   and a level horizon (done). **0038** (real-phone check) needs the owner's phone
   and can run any time; it now also covers the wide view's speed. **0043**
   tidied the wide view's degree labels (done). **0044** makes the 3D model
-  the page visitors see first (owner request, 2026-12-01).
+  the page visitors see first (owner request, 2026-12-01). **0046** fixes
+  what the owner saw on the ground and near the Earth (2026-12-01) – right
+  after 0044, since the 3D model is then the first page visitors see.
 
 ## Phase 2 – Better astronomy
 
