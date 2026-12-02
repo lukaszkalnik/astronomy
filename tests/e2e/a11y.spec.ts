@@ -21,6 +21,13 @@ async function expectNoAxeViolations(page: Page): Promise<void> {
 test.use({ reducedMotion: "reduce" });
 
 for (const lang of LANGS) {
+  test(`${lang}/privacy.html has no axe violations (task 0017)`, async ({ page }) => {
+    await page.goto(`${lang}/privacy.html`);
+    await expect(page.locator("#contactEmail a")).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await expectNoAxeViolations(page);
+  });
+
   test(`${lang}/ (moon path) has no axe violations`, async ({ page }) => {
     await page.goto(`${lang}/`);
     await expect(page.locator("#sky *").first()).toBeAttached();
@@ -100,6 +107,8 @@ for (const path of [
   "pl/",
   "pl/sunset.html",
   "pl/orrery.html",
+  "fr/privacy.html",
+  "pl/privacy.html",
 ]) {
   test(`${path} reflows at 320 px without horizontal scroll`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });

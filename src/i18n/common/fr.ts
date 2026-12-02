@@ -30,6 +30,7 @@ export default {
   navOrrery: "Soleil, Terre, Lune",
   footerAbout:
     "Des modèles simplifiés pour comprendre, pas pour naviguer. Tout est calculé dans votre navigateur, sans pistage.",
+  footerPrivacy: "Confidentialité",
   footerSource: "Code source sur GitHub",
   shareLink: "Copier le lien vers cette vue",
   linkCopied: "Lien copié – il ouvre la page avec les mêmes réglages.",

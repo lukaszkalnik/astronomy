@@ -30,6 +30,7 @@ export default {
   navOrrery: "Słońce, Ziemia, Księżyc",
   footerAbout:
     "Uproszczone modele do zrozumienia, nie do nawigacji. Wszystko jest liczone w twojej przeglądarce, bez śledzenia.",
+  footerPrivacy: "Prywatność",
   footerSource: "Kod źródłowy na GitHubie",
   shareLink: "Kopiuj link do tego widoku",
   linkCopied: "Link skopiowany – otwiera stronę z tymi samymi ustawieniami.",

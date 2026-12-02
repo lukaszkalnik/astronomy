@@ -2,14 +2,13 @@
 
 Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 
-> **Next:** 0017 privacy policy (owner gave the contact e-mail 2026-12-01;
-> spam-protected address, controller name still to ask), 0044 (3D model as
-> the main page, owner request 2026-12-01),
+> **Next:** 0044 (3D model as the main page, owner request 2026-12-01),
 > 0038 (needs the owner's phone), 0021 (Node 26 LTS with
 > Dependabot PR #1 – Node 22 support ends 2027-04-30), Phase 2. 0020
 > (TypeScript 7, Dependabot PR #2, red CI) stays parked until
 > typescript-eslint supports TS 7 (re-checked 2026-12-01). (0042, the
-> critical `cross-spawn` audit finding that blocked CI, is fixed.)
+> critical `cross-spawn` audit finding that blocked CI, is fixed; 0017's
+> privacy policy is live, the imprint waits for the owner in 0048.)
 
 Each item links to a task file in [`tasks/`](tasks/). Items in later phases
 without a task file are ideas; write the task file (from
@@ -27,7 +26,7 @@ order (they stay stable so commit prefixes and cross-references keep working).
 |------|---|------|------------|--------|
 | 1 | 0001 | [Tooling setup: Vite, TypeScript, ESLint, Prettier, Vitest](tasks/0001-tooling-setup.md) | – | ✅ |
 | 2 | 0005 | [CI pipeline on GitHub Actions](tasks/0005-ci-pipeline.md) | 0001 | ✅ |
-| 3 | 0017 | [Privacy policy and imprint (+ self-hosted fonts)](tasks/0017-privacy-policy-and-imprint.md) | 0001 | 🟦 fonts done; privacy policy next (e-mail received 2026-12-01) |
+| 3 | 0017 | [Privacy policy and imprint (+ self-hosted fonts)](tasks/0017-privacy-policy-and-imprint.md) | 0001 | ✅ (imprint → 0048, parked) |
 | 4 | 0016 | [Security & privacy rules and security review](tasks/0016-security-rules-and-review.md) | 0005 | ✅ (owner checklist open) |
 | 5 | 0018 | [Rename the project to "astronomy"](tasks/0018-rename-project-astronomy.md) | 0016 | ✅ |
 | 6 | 0006 | [Deploy to GitHub Pages](tasks/0006-deploy-github-pages.md) | 0005, 0018 | ✅ |
@@ -82,6 +81,7 @@ Goal: confidence that changes don't break pages; accessible and consistent.
 | 15a | 0035 | [Structure long texts: sections, legends, glossary layout](tasks/0035-structure-long-texts.md) | 0034 | ✅ |
 | 16 | 0009 | [Accessibility audit and fixes](tasks/0009-accessibility-audit.md) | 0007, 0035 | ✅ |
 | 16a | 0045 | [Sunset page in the same design as the other two pages](tasks/0045-sunset-design-like-other-pages.md) | 0008, 0044 | ⬜ |
+| 16b | 0047 | [44 px touch targets for text links on the explainer pages](tasks/0047-orrery-small-text-links.md) | 0009 | ⬜ |
 
 Why this order:
 - **0014 first:** every later task adds UI strings; the later localization
@@ -100,11 +100,14 @@ Why this order:
   still has its own look from before 0008 (ink / brass, Bodoni + Plex);
   after 0044, so the main page is settled before the shared components are
   pulled together.
+- **0047** (found in 0017, 2026-12-02): two orrery links are 39 px tall;
+  small, after 0045 (or together with it).
 
 Parked (owner decision, 2026-11-29):
 
 | # | Task | Resume when | Status |
 |---|------|-------------|--------|
+| 0048 | [Imprint (Impressum)](tasks/0048-imprint.md) | the owner decides whether the site needs one (and which address) | ⏸ |
 | 0013 | [Landing page with contents index](tasks/0013-landing-page.md) | the site header nav can no longer show all explainers (e.g. no longer fits at 360 px). Since 0025 (3 explainers) the nav wraps to two rows at 360 px – owner to decide | ⏸ |
 
 ## Phase 4 – Epic: 3D Sun–Earth–Moon model (orrery) – done

@@ -33,6 +33,7 @@ export default {
   navOrrery: "Sonne, Erde, Mond",
   footerAbout:
     "Vereinfachte Modelle zum Verstehen, nicht zum Navigieren. Alles wird in deinem Browser berechnet, ohne Tracking.",
+  footerPrivacy: "Datenschutz",
   footerSource: "Quelltext auf GitHub",
   /** Shareable link (task 0010). */
   shareLink: "Link zu dieser Ansicht kopieren",

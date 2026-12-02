@@ -1,6 +1,6 @@
 # 0017 – Privacy policy and imprint
 
-- **Status:** in progress (fonts done; privacy policy blocked on owner data)
+- **Status:** done (privacy policy + fonts; the imprint moved to task 0048, parked)
 - **Phase:** 0
 - **Depends on:** 0001
 - **Estimate:** M
@@ -107,15 +107,15 @@ third-party requests.
 - Legal review by a lawyer (owner's call).
 
 ## Acceptance criteria
-- [ ] Owner's imprint data received and filled in (no placeholders published)
-- [ ] `imprint.html` and `privacy.html` exist, are in the build, and render at 360 px without horizontal scroll
-- [ ] Every page has footer links to both; links work in dev, preview and the deployed base path
-- [ ] No request to any third-party host when loading any page (verified with Playwright request log) – explainer pages ✔; recheck with the legal pages
+- [x] Owner's data received and filled in (no placeholders published) – controller name + e-mail; imprint → 0048
+- [x] `privacy.html` exists (`/{lang}/privacy.html`), is in the build, and renders at 320/360 px without horizontal scroll (`imprint.html` → 0048)
+- [x] Every explainer page and the privacy page link it in the footer; relative link, works under any base path
+- [x] No request to any third-party host when loading any page (Playwright request log, `site.spec.ts`, now incl. the privacy pages)
 - [x] Explainer pages look unchanged after font self-hosting (screenshots)
 - [x] Font licence files committed
-- [ ] CLAUDE.md rules updated; hand-off items added to 0008, 0012, 0013, 0014, 0016
-- [ ] `npm run check` and `npm run build` green; CI green
-- [ ] Docs updated (README, CLAUDE.md, Roadmap)
+- [x] CLAUDE.md rules updated; hand-off items added to 0008, 0012, 0013, 0016 (0014 is done – the translations were made here)
+- [x] `npm run check` and `npm run build` green; CI green
+- [x] Docs updated (README, CLAUDE.md, Roadmap)
 
 ## Open questions
 - **Imprint – on hold, to be discussed with the owner.** Owner prefers no
@@ -139,6 +139,51 @@ third-party requests.
   privacy-policy session; until then no placeholder is published.
 
 ## Notes / log
+- 2026-12-02 – **Privacy policy done.** Owner: controller "Lukasz Kalnik",
+  e-mail only (no postal address).
+  - Facts checked 2026-12-02: GitHub Pages docs ("Data collection": visitor
+    IP addresses are logged and stored for security purposes; no storage
+    period given); GitHub General Privacy Statement (effective 2026-04-27:
+    GitHub, Inc. certified under the EU-U.S. DPF; controllers GitHub, Inc. /
+    GitHub B.V.); LDI NRW imprint (Kavalleriestr. 2-4, 40213 Düsseldorf).
+    The DPF list itself is JS-only and could not be checked automatically.
+  - Page: `/{lang}/privacy.html` from `src/pages/privacy/page.html`, a new
+    `privacy` namespace (de binding, en/fr/pl translations – this replaces
+    the hand-off to 0014, which is done), `noindex`, language links between
+    the four versions, sections with `dl` glossaries (CLAUDE.md "Structure
+    longer texts"). Not an explainer: `LOCALIZED_PAGES` in
+    `build/i18nPages.ts` appends it after the registry; no nav entry; the
+    footer link gets `aria-current="page"` on it.
+  - Extra sections beyond req. 3: e-mail contact (Gmail / Google) and
+    external links (the GitHub source link). Written in the first person
+    ("ich"), since the controller is one person.
+  - Req. 3a (spam protection), decision: the address lives only in
+    `src/content/contact.ts`, as parts; `src/pages/privacy/main.ts` joins
+    them in the browser and inserts a `mailto:` link via DOM (CSP-safe,
+    axe clean, keyboard reachable, `<wbr>` before the "@" for narrow
+    screens). Without JS: "everyday.astronomy.website [at] gmail [dot] com"
+    (filled in at build time). Checked: no generated HTML contains the
+    address or `mailto:` (`build/i18nPages.test.ts`), no file the page loads
+    contains it (`tests/e2e/privacy.spec.ts`), and the built `dist/` has it
+    nowhere (grep). A "show e-mail" button was not needed on top.
+  - Footer: "Datenschutz · Quelltext auf GitHub" as a list on every
+    explainer page and the privacy page. 404 and the root redirect have no
+    site footer and stay without the link (404 is a dead end with a link
+    home; decision).
+  - Review (Workflow 7): texts read in de / en / fr / pl; screenshots at
+    1200 and 360 px in all four languages. Found and fixed: the e-mail did
+    not wrap at 320 px (reflow test) and then broke inside "com" → `<wbr>`
+    before the "@" plus `overflow-wrap: anywhere`. Polish text kept free of
+    grammatical gender for the controller.
+  - Visual baselines: the full-page screenshots of moon path and sunset
+    (desktop + mobile) regenerated for the new footer and reviewed. The old
+    desktop baselines were stale (header without the "Sonne, Erde, Mond"
+    link from 0025) but passed within `maxDiffPixelRatio: 0.0005` –
+    regenerated here; no task needed beyond that.
+  - Found (Workflow 9): the orrery's "things to try" links are 39 px tall
+    (< 44 px) → **task 0047** (Phase 1, after 0045). The 44 px check now
+    includes links on the privacy page only.
+  - Imprint split out → **task 0048** (parked, owner decision).
 - 2026-12-01 – Owner gave the contact e-mail and made the privacy policy the
   next task (spam protection: req. 3a). Controller name still to ask.
 - 2026-11-27 – Task created on owner request; scheduled first in the remaining

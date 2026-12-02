@@ -1,0 +1,143 @@
+<!doctype html>
+<!-- Template (task 0014): build/i18nPages.ts generates /{lang}/privacy.html (task 0017) from it.
+     Text comes from src/i18n/privacy/*.ts; the controller's name and the e-mail fallback
+     come from src/content/contact.ts ({{controllerName}}, {{contactFallback}}). -->
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" data-i18n-content="privacy.description" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="robots" content="noindex" />
+    {{{alternates}}}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title data-i18n="privacy.title"></title>
+  </head>
+  <body>
+    <!-- site-header -->
+    <main class="wrap legal">
+      <h1 data-i18n="privacy.heading"></h1>
+      <p class="lede" data-i18n="privacy.lede"></p>
+      <nav class="legal-langs" data-i18n-aria-label="privacy.languagesLabel">
+        <ul>
+          <!-- each-lang -->
+          <li>
+            <a
+              href="../{{lang}}/privacy.html"
+              lang="{{lang}}"
+              hreflang="{{lang}}"
+              data-i18n="common.languageName"
+            ></a>
+          </li>
+          <!-- /each-lang -->
+        </ul>
+      </nav>
+      <p class="note" data-i18n="privacy.bindingNote"></p>
+
+      <section aria-labelledby="controller">
+        <h2 id="controller" data-i18n="privacy.controllerHeading"></h2>
+        <p data-i18n="privacy.controllerText"></p>
+        <address>
+          <span translate="no">{{controllerName}}</span><br />
+          <span data-i18n="privacy.emailLabel"></span>
+          <span id="contactEmail" translate="no">{{contactFallback}}</span>
+        </address>
+      </section>
+
+      <section aria-labelledby="summary">
+        <h2 id="summary" data-i18n="privacy.summaryHeading"></h2>
+        <ul>
+          <li data-i18n="privacy.summaryNoCookies"></li>
+          <li data-i18n="privacy.summaryNoTracking"></li>
+          <li data-i18n="privacy.summaryNoAccounts"></li>
+          <li data-i18n="privacy.summaryNoThirdParty"></li>
+          <li data-i18n="privacy.summaryLocal"></li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="hosting">
+        <h2 id="hosting" data-i18n="privacy.hostingHeading"></h2>
+        <p data-i18n="privacy.hostingIntro"></p>
+        <dl>
+          <dt data-i18n="privacy.hostingDataTerm"></dt>
+          <dd data-i18n="privacy.hostingDataText"></dd>
+          <dt data-i18n="privacy.hostingPurposeTerm"></dt>
+          <dd data-i18n="privacy.hostingPurposeText"></dd>
+          <dt data-i18n="privacy.hostingBasisTerm"></dt>
+          <dd data-i18n="privacy.hostingBasisText"></dd>
+          <dt data-i18n="privacy.hostingDurationTerm"></dt>
+          <dd data-i18n="privacy.hostingDurationText"></dd>
+          <dt data-i18n="privacy.hostingTransferTerm"></dt>
+          <dd data-i18n="privacy.hostingTransferText"></dd>
+        </dl>
+        <p>
+          <a
+            href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+            data-i18n="privacy.hostingLink"
+          ></a>
+        </p>
+      </section>
+
+      <section aria-labelledby="storage">
+        <h2 id="storage" data-i18n="privacy.storageHeading"></h2>
+        <dl>
+          <dt data-i18n="privacy.storageWhatTerm"></dt>
+          <dd data-i18n="privacy.storageWhatText"></dd>
+          <dt data-i18n="privacy.storageWhyTerm"></dt>
+          <dd data-i18n="privacy.storageWhyText"></dd>
+          <dt data-i18n="privacy.storageSentTerm"></dt>
+          <dd data-i18n="privacy.storageSentText"></dd>
+          <dt data-i18n="privacy.storageBasisTerm"></dt>
+          <dd data-i18n="privacy.storageBasisText"></dd>
+          <dt data-i18n="privacy.storageDeleteTerm"></dt>
+          <dd data-i18n="privacy.storageDeleteText"></dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="links">
+        <h2 id="links" data-i18n="privacy.linksHeading"></h2>
+        <p data-i18n="privacy.linksText"></p>
+        <p data-i18n="privacy.linksShareText"></p>
+      </section>
+
+      <section aria-labelledby="mail">
+        <h2 id="mail" data-i18n="privacy.mailHeading"></h2>
+        <p data-i18n="privacy.mailText"></p>
+        <p data-i18n="privacy.mailProviderText"></p>
+      </section>
+
+      <section aria-labelledby="external">
+        <h2 id="external" data-i18n="privacy.externalHeading"></h2>
+        <p data-i18n="privacy.externalText"></p>
+      </section>
+
+      <section aria-labelledby="rights">
+        <h2 id="rights" data-i18n="privacy.rightsHeading"></h2>
+        <p data-i18n="privacy.rightsIntro"></p>
+        <ul>
+          <li data-i18n="privacy.rightAccess"></li>
+          <li data-i18n="privacy.rightRectification"></li>
+          <li data-i18n="privacy.rightErasure"></li>
+          <li data-i18n="privacy.rightRestriction"></li>
+          <li data-i18n="privacy.rightPortability"></li>
+          <li data-i18n="privacy.rightObjection"></li>
+        </ul>
+        <p data-i18n="privacy.rightsNote"></p>
+        <p data-i18n="privacy.complaintText"></p>
+        <address>
+          <span data-i18n="privacy.authorityName"></span><br />
+          <span data-i18n="privacy.authorityAddress"></span><br />
+          <a href="https://www.ldi.nrw.de/" data-i18n="privacy.authorityLink"></a>
+        </address>
+      </section>
+
+      <p class="note" data-i18n="privacy.updated"></p>
+    </main>
+    <!-- site-footer -->
+    <script type="module" src="/src/pages/privacy/main.ts"></script>
+  </body>
+</html>

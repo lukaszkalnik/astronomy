@@ -4,6 +4,7 @@ import { LANGS } from "../src/i18n/locales";
 import { EXPLAINERS } from "../src/content/explainers";
 import { LOCALIZED_PAGES, pageInputs, renderPages, SITE_URL } from "./i18nPages";
 import { REPO_URL } from "./siteChrome";
+import { CONTROLLER_NAME, contactEmail, obfuscatedEmail } from "../src/content/contact";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const pages = renderPages(ROOT);
@@ -15,12 +16,17 @@ const page = (file: string): string => {
 };
 
 describe("generated pages", () => {
-  it("are the language root, 404 and three pages per language", () => {
+  it("are the language root, 404 and four pages per language", () => {
     expect([...pages.keys()].sort()).toEqual(
       [
         "404.html",
         "index.html",
-        ...LANGS.flatMap((l) => [`${l}/index.html`, `${l}/sunset.html`, `${l}/orrery.html`]),
+        ...LANGS.flatMap((l) => [
+          `${l}/index.html`,
+          `${l}/sunset.html`,
+          `${l}/orrery.html`,
+          `${l}/privacy.html`,
+        ]),
       ].sort(),
     );
     expect(Object.keys(pageInputs(ROOT))).toHaveLength(pages.size);
@@ -70,7 +76,10 @@ describe("generated pages", () => {
   });
 
   it("every explainer page has the shared header and footer, marking itself (task 0008)", () => {
-    expect(LOCALIZED_PAGES.map((p) => p.slug)).toEqual(EXPLAINERS.map((e) => e.slug));
+    expect(LOCALIZED_PAGES.map((p) => p.slug)).toEqual([
+      ...EXPLAINERS.map((e) => e.slug),
+      "privacy",
+    ]);
     for (const lang of LANGS) {
       for (const e of EXPLAINERS) {
         const html = page(`${lang}/${e.path || "index.html"}`);
@@ -86,5 +95,35 @@ describe("generated pages", () => {
       '<a href="sunset.html" aria-current="page" data-i18n="common.navSunset">Zachód słońca</a>',
     );
     expect(page("fr/index.html")).toContain('aria-label="Explications"');
+  });
+
+  it("every page of a language links the privacy policy in its footer (task 0017)", () => {
+    for (const lang of LANGS) {
+      for (const file of ["index.html", "sunset.html", "orrery.html", "privacy.html"]) {
+        expect(page(`${lang}/${file}`), `${lang}/${file}`).toMatch(
+          /<a href="privacy\.html"( aria-current="page")? data-i18n="common\.footerPrivacy">/,
+        );
+      }
+      const privacy = page(`${lang}/privacy.html`);
+      expect(privacy).toContain('aria-current="page" data-i18n="common.footerPrivacy"');
+      // Not an explainer: no current entry in the site navigation.
+      expect(privacy.match(/aria-current="page"/g)).toHaveLength(1);
+      expect(privacy).toContain('<meta name="robots" content="noindex" />');
+      expect(privacy).toContain(`<link rel="canonical" href="${SITE_URL}${lang}/privacy.html" />`);
+    }
+    expect(page("de/privacy.html")).toContain(">Datenschutzerklärung</h1>");
+    expect(page("pl/privacy.html")).toContain(">Polityka prywatności</h1>");
+  });
+
+  it("the privacy policy names the controller and hides the e-mail from scrapers (req. 3a)", () => {
+    for (const lang of LANGS) {
+      const privacy = page(`${lang}/privacy.html`);
+      expect(privacy).toContain(CONTROLLER_NAME);
+      expect(privacy).toContain(obfuscatedEmail());
+    }
+    for (const [file, html] of pages) {
+      expect(html, file).not.toContain(contactEmail());
+      expect(html, file).not.toMatch(/mailto:/);
+    }
   });
 });

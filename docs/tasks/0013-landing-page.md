@@ -82,3 +82,8 @@ would block it.
   a second row at 360 px in all four languages. All links stay visible,
   ≥ 44 px and inside the width, so nothing is broken. Owner to decide whether
   to resume this task now or after the orrery epic.
+- 2026-12-02 – From 0017: the landing page uses the site footer
+  (`<!-- site-footer -->`), which links the privacy policy
+  (`/{lang}/privacy.html`); if the landing page lives at the site root
+  (outside a language folder), the footer's relative `privacy.html` link
+  must point into a language folder.

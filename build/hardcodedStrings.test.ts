@@ -127,7 +127,7 @@ describe("no hard-coded UI strings", () => {
 
   it("page templates contain only markers, symbols and translate=no content", () => {
     const templates = files(PAGES, (f) => f.endsWith("page.html"));
-    expect(templates).toHaveLength(5);
+    expect(templates).toHaveLength(6);
     expect(templates.flatMap(templateProse)).toEqual([]);
   });
 

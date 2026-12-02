@@ -64,6 +64,7 @@ const ALL_PAGES = [
     `${lang}/`,
     `${lang}/sunset.html`,
     `${lang}/orrery.html`,
+    `${lang}/privacy.html`,
   ]),
   "404.html",
   "index.html", // root: redirects to a language
@@ -92,13 +93,16 @@ for (const path of ALL_PAGES) {
 }
 
 /** Task 0009: every control is a touch target of at least 44 × 44 px. */
-for (const path of ["pl/", "pl/sunset.html", "pl/orrery.html"]) {
+for (const path of ["pl/", "pl/sunset.html", "pl/orrery.html", "pl/privacy.html"]) {
   test(`${path}: every control is at least 44 px in both directions`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
     const small = await page
-      .locator("main button, main input, main select, main [tabindex='0']")
+      .locator(
+        // Links count too on the privacy page (task 0017); on the explainers from task 0047 on.
+        `main button, main input, main select, main [tabindex='0']${path.includes("privacy") ? ", main a" : ""}`,
+      )
       .evaluateAll((els) =>
         els
           // Hidden controls (e.g. the orrery's "enlarge" switch off the surface view) are not targets.

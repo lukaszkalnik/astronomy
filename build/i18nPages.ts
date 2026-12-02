@@ -7,6 +7,7 @@
  *   /{lang}/index.html     moon path page
  *   /{lang}/sunset.html    sunset page
  *   /{lang}/orrery.html    3D model of Sun, Earth and Moon
+ *   /{lang}/privacy.html   privacy policy (task 0017; German is binding)
  *
  * The generated files are not committed (.gitignore); they are written before
  * Vite reads them, on every build and dev-server start, and again in dev when
@@ -20,24 +21,28 @@ import { EXPLAINERS, type Explainer } from "../src/content/explainers.ts";
 import { lookupMessage } from "../src/i18n/catalogs.ts";
 import { FALLBACK_LANG, LANGS, OG_LOCALE, type Lang } from "../src/i18n/locales.ts";
 import { escapeHtml, renderTemplate, type TemplateLang } from "../src/i18n/template.ts";
-import { insertSiteChrome } from "./siteChrome.ts";
+import { CONTROLLER_NAME, obfuscatedEmail } from "../src/content/contact.ts";
+import { insertSiteChrome, PRIVACY_PATH, type InfoPage } from "./siteChrome.ts";
 
 /** Public URL of the deployed site (canonical, og:url, hreflang). */
 export const SITE_URL = "https://lukaszkalnik.github.io/astronomy/";
 
 interface LocalizedPage {
-  slug: Explainer["slug"];
+  slug: Explainer["slug"] | InfoPage;
   template: string;
   /** Path below the language folder ("" for its index.html). */
   path: string;
 }
 
-/** Pages generated once per language: one per explainer of the registry. */
-export const LOCALIZED_PAGES: readonly LocalizedPage[] = EXPLAINERS.map((e) => ({
-  slug: e.slug,
-  template: `src/pages/${e.slug}/page.html`,
-  path: e.path,
-}));
+/** Pages generated once per language: one per explainer of the registry, then the privacy policy. */
+export const LOCALIZED_PAGES: readonly LocalizedPage[] = [
+  ...EXPLAINERS.map((e) => ({
+    slug: e.slug,
+    template: `src/pages/${e.slug}/page.html`,
+    path: e.path,
+  })),
+  { slug: "privacy", template: "src/pages/privacy/page.html", path: PRIVACY_PATH },
+];
 
 /** Pages generated once, in the fallback language (with each-lang blocks). */
 export const ROOT_PAGES = [
@@ -81,6 +86,9 @@ function templateLang(lang: Lang, path: string | null): TemplateLang<Lang> {
       ogLocale: OG_LOCALE[lang],
       url: path === null ? SITE_URL : `${SITE_URL}${lang}/${path}`,
       alternates: alternates(path, lang),
+      // Privacy policy (task 0017): personal data from one code constant, never the catalogs.
+      controllerName: CONTROLLER_NAME,
+      contactFallback: obfuscatedEmail(),
     },
   };
 }

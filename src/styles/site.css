@@ -75,9 +75,20 @@
   margin: 0 0 var(--space-2);
   max-width: 70ch;
 }
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .site-footer a {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
   color: var(--accent);
+}
+.site-footer a[aria-current="page"] {
+  color: var(--text);
 }

@@ -1,0 +1,91 @@
+/*
+ * Privacy policy (task 0017): plain, readable text in the site's default look
+ * (shared tokens with their defaults, Outfit + Inter, like the moon path page).
+ */
+@import "../../styles/base.css";
+@import "../../styles/site.css";
+@import "../../styles/fonts/outfit.css";
+@import "../../styles/fonts/inter.css";
+
+body {
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+.legal {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 48px) var(--gutter) 0;
+}
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(30px, 5vw, 44px);
+  margin: 0 0 0.4em;
+}
+h2 {
+  font-size: clamp(21px, 3vw, 26px);
+  margin: 1.8em 0 0.5em;
+}
+p,
+ul,
+dl,
+address {
+  margin: 0.5em 0;
+}
+.lede {
+  color: var(--text-muted);
+  font-size: 17px;
+}
+.note {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+ul {
+  padding-left: 1.3em;
+}
+li + li {
+  margin-top: 0.25em;
+}
+dt {
+  font-weight: 600;
+  margin-top: 0.8em;
+}
+dd {
+  margin: 0.1em 0 0;
+}
+address {
+  font-style: normal;
+  padding-left: 1em;
+  border-left: 2px solid var(--line);
+}
+a {
+  color: var(--accent);
+}
+/* Links in running text and lists: at least 44 px tall to tap. */
+.legal p > a,
+.legal address a,
+.legal-langs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+.legal-langs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin: 0.6em 0 0;
+  padding: 0;
+  list-style: none;
+}
+.legal-langs li + li {
+  margin-top: 0;
+}
+/* The address breaks before the "@" (main.ts); should a part still not fit, anywhere (320 px reflow). */
+#contactEmail a {
+  overflow-wrap: anywhere;
+}

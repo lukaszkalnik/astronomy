@@ -30,6 +30,7 @@ export default {
   navOrrery: "Sun, Earth, Moon",
   footerAbout:
     "Simplified models for understanding, not for navigation. Everything is calculated in your browser, with no tracking.",
+  footerPrivacy: "Privacy",
   footerSource: "Source code on GitHub",
   shareLink: "Copy link to this view",
   linkCopied: "Link copied – it opens the page with the same settings.",

@@ -43,6 +43,8 @@ French, Polish (task 0014), each under its own path prefix `/de/ /en/ /fr/ /pl/`
   laptop and an upright phone), Sun and Moon enlarged in wide views and true
   when zoomed in, the Moon's dark side faintly shown, a level horizon (task 0040).
   Shared design of the epic (frames, scale blend, camera) in task 0025.
+- `/{lang}/privacy.html` – privacy policy (task 0017; German is binding),
+  linked from every page's footer. The imprint is parked (task 0048).
 - `/index.html` sends visitors to their browser language (English fallback);
   `/404.html` shows "not found" in all languages.
 
@@ -84,6 +86,7 @@ build/
 src/
   content/
     explainers.ts           # registry of all explainers (slug, path, nav key) – pages + nav
+    contact.ts              # controller name + contact e-mail (kept in parts, spam-safe) – task 0017
   lib/
     astro/                  # PURE astronomy math – no DOM, no Date.now(), no globals
       index.ts              # public API – pages import only from here (ESLint-enforced)
@@ -109,7 +112,7 @@ src/
     canvas.ts  color.ts     # Canvas 2D helpers (fitCanvas, setMonoFont, fitMonoText, fitMonoLines), hex → rgba
     labelLayout.ts          # label placement: candidate spots clear of labels and lines
   i18n/
-    common/ moonPath/ sunset/ orrery/  # catalogs per namespace: de.ts (source), en.ts, fr.ts, pl.ts,
+    common/ moonPath/ sunset/ orrery/ privacy/  # catalogs per namespace: de.ts (source), en.ts, fr.ts, pl.ts,
                             #   optional en-US.ts (partial, US spelling), index.ts (type + lazy loaders)
     locales.ts              # LANGS, pickLanguage (root redirect), formatLocale (en-US, de-AT …)
     translate.ts            # t(): {name} interpolation, Intl.PluralRules plurals
@@ -136,6 +139,7 @@ src/
     shared/                 # used by several pages: shareLink.ts (address bar + "copy link"),
                             #   location.ts (place presets, site.location storage, place/lat/lon URL codec, place menu)
                             #   phaseIcon.ts (Moon phase icon: moon path, orrery readout)
+    privacy/                # page.html, main.ts (assembles the e-mail link), style.css – task 0017
     language-select/        # page.html + main.ts of the root redirect
     not-found/              # page.html + style.css of 404.html
   styles/
@@ -418,7 +422,13 @@ visitor privacy. Background and review findings: task 0016.
   sunset: ink/brass/ivory). Shared components use only token names, never a
   page colour. Page-only colours keep their own names (`--cyan`, `--dusk-top`).
 - Header and footer are static markup from `build/siteChrome.ts`, inserted at
-  build time (no JS); the current page gets `aria-current="page"`.
+  build time (no JS); the current page gets `aria-current="page"`. Every
+  new page uses the `<!-- site-footer -->` placeholder, so it links the
+  privacy policy (task 0017).
+- Personal data of the owner (name, e-mail) lives only in
+  `src/content/contact.ts`, never in catalogs or templates; the e-mail never
+  appears in clear in generated HTML or built JS (tests in
+  `build/i18nPages.test.ts`, `tests/e2e/privacy.spec.ts`).
 - Bodoni Moda draws the em dash as an invisible hairline: on the sunset page,
   `--font-display` starts with the alias "Heading Dash" (U+2014 from IBM Plex
   Sans). New Bodoni text gets it via `var(--font-display)`.
