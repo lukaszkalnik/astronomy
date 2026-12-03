@@ -31,7 +31,7 @@ export default defineConfig({
   // Localized pages are generated from src/pages/*/page.html (task 0014).
   plugins: [i18nPages(root), relaxCspInDev()],
   build: {
-    // The 3D page (orrery.html) loads three.js: ~540 kB minified, ~135 kB
+    // The 3D page (the start page /{lang}/, task 0044) loads three.js: ~540 kB minified, ~135 kB
     // gzip, by that page only (task 0025). It is its own chunk (task 0030), so
     // the page's code (~65 kB) can change without a new download of three.js;
     // the limit is the performance budget of that chunk (task 0030 notes). The
@@ -42,8 +42,8 @@ export default defineConfig({
         manualChunks: (id) => (id.includes("/node_modules/three/") ? "three" : undefined),
       },
       // index.html (language choice), 404.html (served by GitHub Pages for
-      // every missing path) and /{lang}/index.html, /{lang}/sunset.html,
-      // /{lang}/orrery.html.
+      // every missing path) and /{lang}/index.html (3D model),
+      // /{lang}/moon-path.html, /{lang}/sunset.html, /{lang}/privacy.html.
       input: pageInputs(root),
     },
   },

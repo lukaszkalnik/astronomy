@@ -1,4 +1,4 @@
-/** Entry point of the 3D model page (orrery.html, epic tasks 0025–0030). */
+/** Entry point of the 3D model page (the start page /{lang}/index.html, epic tasks 0025–0030, 0044). */
 
 import "./style.css";
 import earthTextureUrl from "./assets/earth.webp";
@@ -205,7 +205,7 @@ if (!renderer) {
   ]) {
     byId(id, HTMLElement).hidden = true;
   }
-  byId("noWebgl", HTMLParagraphElement).hidden = false;
+  byId("noWebgl", HTMLDivElement).hidden = false;
 } else {
   new ResizeObserver(() => {
     renderer.resize();

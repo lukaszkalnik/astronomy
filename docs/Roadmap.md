@@ -2,8 +2,8 @@
 
 Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 
-> **Next:** 0044 (3D model as the main page, owner request 2026-12-01),
-> 0038 (needs the owner's phone), 0021 (Node 26 LTS with
+> **Next:** 0046 (ground view framing and labels – the 3D model is now the
+> start page, 0044 done), 0038 (needs the owner's phone), 0021 (Node 26 LTS with
 > Dependabot PR #1 – Node 22 support ends 2027-04-30), Phase 2. 0020
 > (TypeScript 7, Dependabot PR #2, red CI) stays parked until
 > typescript-eslint supports TS 7 (re-checked 2026-12-01). (0042, the
@@ -113,7 +113,8 @@ Parked (owner decision, 2026-11-29):
 
 ## Phase 4 – Epic: 3D Sun–Earth–Moon model (orrery) – done
 
-A new explainer page (`/{lang}/orrery.html`): a 3D simulation of the
+A new explainer page (`/{lang}/`, the start page since task 0044; first
+`/{lang}/orrery.html`): a 3D simulation of the
 Sun–Earth–Moon system. The visitor zooms continuously from outside the
 Earth's orbit (whole system visible) down to an observer on the Earth's
 surface (Sun and Moon moving across that place's sky), and tilts / pans the
@@ -144,7 +145,7 @@ storage change goes into it.
 | E10 | 0040 | [Wider view on the ground, Moon phase visible, level horizon](tasks/0040-orrery-surface-view-field-and-moon.md) | 0039 | ✅ |
 | E11 | 0038 | [Check on a real phone (owner)](tasks/0038-orrery-real-phone-check.md) | 0037 | ⬜ |
 | E12 | 0043 | [Fewer repeated degree labels in the wide view](tasks/0043-orrery-zenith-degree-labels.md) | 0040 | ✅ |
-| E13 | 0044 | [3D model becomes the main page (`/{lang}/`)](tasks/0044-orrery-as-main-page.md) | – | ⬜ |
+| E13 | 0044 | [3D model becomes the main page (`/{lang}/`)](tasks/0044-orrery-as-main-page.md) | – | ✅ |
 | E14 | 0046 | [Less ground on landing, compass labels, Earth's orbit near the Earth](tasks/0046-orrery-ground-view-framing-and-labels.md) | 0040, 0043 | ⬜ |
 
 Why this order:
@@ -166,7 +167,7 @@ Why this order:
   and a level horizon (done). **0038** (real-phone check) needs the owner's phone
   and can run any time; it now also covers the wide view's speed. **0043**
   tidied the wide view's degree labels (done). **0044** makes the 3D model
-  the page visitors see first (owner request, 2026-12-01). **0046** fixes
+  the page visitors see first (owner request, 2026-12-01; done). **0046** fixes
   what the owner saw on the ground and near the Earth (2026-12-01) – right
   after 0044, since the 3D model is then the first page visitors see.
 

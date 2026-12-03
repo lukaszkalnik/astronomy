@@ -41,8 +41,8 @@ test("without JavaScript the e-mail is a readable stand-in", async ({ browser })
   await context.close();
 });
 
-for (const path of ["de/", "de/sunset.html", "de/orrery.html"]) {
-  test(`${path || "de/"}: footer links the privacy policy`, async ({ page }) => {
+for (const path of ["de/moon-path.html", "de/sunset.html", "de/"]) {
+  test(`${path}: footer links the privacy policy`, async ({ page }) => {
     await page.goto(path);
     await page.getByRole("contentinfo").getByRole("link", { name: "Datenschutz" }).click();
     await expect(page).toHaveURL(/\/de\/privacy\.html$/);

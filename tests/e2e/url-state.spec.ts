@@ -26,7 +26,7 @@ test.describe("moon path", () => {
 
   test("opens in the state of the URL", async ({ page }) => {
     const problems = trackProblems(page);
-    await page.goto("de/?d=2026-12-15T20:00Z&place=north-cape");
+    await page.goto("de/moon-path.html?d=2026-12-15T20:00Z&place=north-cape");
     await expect(page.locator("#when")).toHaveText("Dienstag, 15. Dezember 2026, 21:00 Uhr");
     await expect(page.locator("#place option:checked")).toHaveText("Nordkap");
     await expect(page.locator("#latLbl")).toHaveText("71,2° Nord");
@@ -35,7 +35,7 @@ test.describe("moon path", () => {
     await expect(page.locator("#sunMax")).toHaveText(/^-/);
 
     // Time without a zone is the device's local time; coordinates instead of a place.
-    await page.goto("de/?d=2026-07-01T06:30&lat=-33.5&lon=151.21");
+    await page.goto("de/moon-path.html?d=2026-07-01T06:30&lat=-33.5&lon=151.21");
     await expect(page.locator("#when")).toHaveText("Mittwoch, 1. Juli 2026, 06:30 Uhr");
     await expect(page.locator("#latLbl")).toHaveText("33,5° Süd");
     await expect(page.locator("#place")).toHaveValue("x");
@@ -43,7 +43,7 @@ test.describe("moon path", () => {
   });
 
   test("a shared location is not stored as one's own place", async ({ page }) => {
-    await page.goto("de/?place=rome");
+    await page.goto("de/moon-path.html?place=rome");
     await expect(page.locator("#latLbl")).toHaveText("41,9° Nord");
     expect(await page.evaluate(() => localStorage.getItem("site.location"))).toBeNull();
   });
@@ -51,7 +51,7 @@ test.describe("moon path", () => {
   test("malicious values are ignored: defaults, nothing injected, no dialog", async ({ page }) => {
     const problems = trackProblems(page);
     const dialogs = trackDialogs(page);
-    await page.goto(`de/${MALICIOUS}`);
+    await page.goto(`de/moon-path.html${MALICIOUS}`);
     await expect(page.locator("#when")).toHaveText("Sonntag, 15. März 2026, 21:00 Uhr");
     await expect(page.locator("#latLbl")).toHaveText("50,9° Nord");
     await expect(page.locator("#place option:checked")).toHaveText("Köln");
@@ -62,7 +62,7 @@ test.describe("moon path", () => {
   });
 
   test("the address bar follows changes without new history entries", async ({ page }) => {
-    await page.goto("de/");
+    await page.goto("de/moon-path.html");
     // Opening the page leaves the URL alone (it keeps showing "now").
     expect(search(page)).toBe("");
     const historyLength = await page.evaluate(() => history.length);
@@ -88,7 +88,7 @@ test.describe("moon path", () => {
 
   test("copy link puts the full state on the clipboard", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.goto("de/");
+    await page.goto("de/moon-path.html");
     await page.locator("#share").click();
     await expect(page.locator("#shareStatus")).toHaveText(/^Link kopiert/);
     const copied = await page.evaluate(() => navigator.clipboard.readText());
@@ -101,7 +101,7 @@ test.describe("moon path", () => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "clipboard", { value: undefined });
     });
-    await page.goto("de/?place=quito");
+    await page.goto("de/moon-path.html?place=quito");
     await page.locator("#share").click();
     await expect(page.locator("#shareStatus")).toHaveText(/Adresszeile/);
     expect(search(page)).toBe("?d=2026-03-15T20%3A00Z&place=quito");
@@ -167,7 +167,7 @@ test.describe("orrery", () => {
     page,
   }) => {
     const problems = trackProblems(page);
-    await page.goto("de/orrery.html?d=2026-12-15T20:00Z");
+    await page.goto("de/?d=2026-12-15T20:00Z");
     await expect(page.locator("#whenTxt")).toHaveText("Dienstag, 15. Dezember 2026, 21:00");
     await page.locator("#time").fill("23:30");
     await expect.poll(() => search(page)).toBe("?d=2026-12-15T22%3A30Z");
@@ -176,7 +176,7 @@ test.describe("orrery", () => {
 
   test("ignores malicious parameters and renders them inert", async ({ page }) => {
     const dialogs = trackDialogs(page);
-    await page.goto(`de/orrery.html${MALICIOUS}`);
+    await page.goto(`de/${MALICIOUS}`);
     await expect(page.locator("#whenTxt")).toHaveText("Sonntag, 15. März 2026, 21:00");
     expect(dialogs).toEqual([]);
     await expect(page.locator("img")).toHaveCount(0);

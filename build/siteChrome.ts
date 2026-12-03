@@ -32,6 +32,19 @@ export function siteHeader(current: Explainer["slug"] | null): string {
     </header>`;
 }
 
+/**
+ * Links to every explainer but `current` (task 0044): the start page's
+ * fallback without WebGL points to the pages that work without 3D.
+ */
+export function otherExplainers(current: Explainer["slug"] | null): string {
+  const items = EXPLAINERS.filter((e) => e.slug !== current).map(
+    (e) => `<li><a href="${escapeHtml(explainerHref(e))}" data-i18n="${e.navKey}"></a></li>`,
+  );
+  return `<ul class="other-explainers">
+                ${items.join("\n                ")}
+              </ul>`;
+}
+
 /** Pages of the site that are not explainers (linked from the footer, task 0017). */
 export type InfoPage = "privacy";
 
@@ -59,5 +72,6 @@ export function insertSiteChrome(
   const info = current === "privacy" ? current : null;
   return html
     .replace("<!-- site-header -->", siteHeader(current === "privacy" ? null : current))
+    .replace("<!-- other-explainers -->", otherExplainers(current === "privacy" ? null : current))
     .replace("<!-- site-footer -->", siteFooter(info));
 }

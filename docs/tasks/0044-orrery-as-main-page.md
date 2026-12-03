@@ -1,6 +1,6 @@
 # 0044 – "Sun, Earth and Moon in 3D" becomes the main page
 
-- **Status:** todo
+- **Status:** done
 - **Phase:** 4 (follow-up of the orrery epic)
 - **Depends on:** –
 - **Estimate:** M
@@ -49,10 +49,10 @@ not the moon path page (owner request, 2026-12-01).
 - Changes to the orrery's content or camera.
 
 ## Acceptance criteria
-- [ ] 1–6 done
-- [ ] `npm run check`, build, E2E green; baselines regenerated and reviewed
-- [ ] Texts and screenshots reviewed (all four languages, desktop and 360 px)
-- [ ] Docs updated (README / CLAUDE.md / Roadmap)
+- [x] 1–6 done
+- [x] `npm run check`, build, E2E green; baselines regenerated and reviewed
+- [x] Texts and screenshots reviewed (all four languages, desktop and 360 px)
+- [x] Docs updated (README / CLAUDE.md / Roadmap)
 
 ## Open questions
 - Keep `orrery.html` as a redirect to `/{lang}/` for links shared so far, or
@@ -61,3 +61,47 @@ not the moon path page (owner request, 2026-12-01).
   on the ground at the visitor's place? Default: as now.
 
 ## Notes / log
+- 2026-12-03 – done. Open questions answered with their defaults (owner had
+  asked for the next task without objections): `orrery.html` is dropped, no
+  redirect (no users yet); the start page opens in the "whole system" view
+  as before.
+- **Paths:** `src/content/explainers.ts` now lists the orrery first with
+  `path: ""` (→ `/{lang}/index.html`), the moon path as `moon-path.html`,
+  then sunset. Header nav order follows the registry; the site name link
+  (`./`) now leads to the 3D model. Canonical, hreflang and `og:url` come
+  from the registry path, so they follow (`build/i18nPages.test.ts` checks
+  `/{lang}/` and `/{lang}/moon-path.html`). Root redirect and 404 already
+  pointed to `/{lang}/` – unchanged. Page titles / descriptions of the
+  orrery fit a start page as they are (no change).
+- **No WebGL (req. 4):** `#noWebgl` is now a `<div>` with the old message,
+  a new line `orrery.noWebglOthers` ("Diese Erklärseiten kommen ohne
+  3D-Grafik aus:") and a list of links to every other explainer, generated
+  from the registry (`otherExplainers()` in `build/siteChrome.ts`, template
+  placeholder `<!-- other-explainers -->`). Links are 44 px tall. E2E checks
+  the list, its size at 360 px and that the link works.
+- **Load time (req. 5)**, `vite build`, `vite preview` in the cloud
+  container, Chromium with CDP CPU throttling 4×, desktop 1280×900, 5 runs:
+  - start page `de/`: first contentful paint 176–220 ms; first frame with
+    the Earth map (`#sceneFig[data-ready]`) 1.39–1.49 s.
+  - moon path `de/moon-path.html`: FCP 144–196 ms; sky figure drawn
+    0.67–0.79 s. Its code is unchanged (only the nav order in its HTML), so
+    no regression.
+  - Sizes: three.js chunk 572 kB / 139 kB gzip, orrery main 50 kB / 20 kB
+    gzip, `de/index.html` 23 kB / 6.3 kB gzip.
+  The start page is about twice as slow to its full first frame as the moon
+  path page – the price of three.js, accepted with the owner's request; the
+  real-phone check (0038) covers how it feels on a phone.
+- **Tests:** E2E specs moved to the new paths (moon path `…/moon-path.html`,
+  orrery `…/`); nav order and keyboard test adapted (three tabs to
+  "Sonnenuntergang"). One visual baseline changed: mobile
+  `moon-path.spec.ts/page.png` (nav order in the header) – reviewed, only
+  the header differs. E2E green with the pinned Chromium (343 passed, 5
+  skipped as before).
+- **Review (Workflow 7):** screenshots of the start page and the no-WebGL
+  fallback in de / en / fr / pl at 1280 px and 360 px, root redirect
+  (pl-PL → `/pl/`): nav order, current page underline, fallback text and
+  links fine, no overflow. New strings read in all four languages (French
+  narrow no-break space before the colon).
+- Docs: CLAUDE.md (pages, registry, URL state), README, task 0013 (landing
+  page now has to move the 3D model), 0038 and 0047 (paths).
+- No new problems found; nothing added to the Roadmap.

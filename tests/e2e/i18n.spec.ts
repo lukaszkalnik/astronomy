@@ -4,9 +4,9 @@ import { expectNoHorizontalScrollAt360, expectNoProblems, trackProblems } from "
 /** Task 0014: every page in every language, language detection, en-US vs en-GB. */
 const LANGS = ["de", "en", "fr", "pl"] as const;
 const PAGES = [
-  { path: "", ready: "#sky *", filled: "#when" },
+  { path: "", ready: "#scene", filled: "#play" },
+  { path: "moon-path.html", ready: "#sky *", filled: "#when" },
   { path: "sunset.html", ready: "#durSel", filled: "#latVal" },
-  { path: "orrery.html", ready: "#scene", filled: "#play" },
 ] as const;
 const NOW = new Date("2026-03-15T21:00:00+01:00");
 
@@ -42,7 +42,7 @@ for (const lang of LANGS) {
 test.describe("text in figures follows the page language", () => {
   test("Polish compass points on the sky figure", async ({ page }) => {
     await page.clock.setFixedTime(NOW);
-    await page.goto("pl/");
+    await page.goto("pl/moon-path.html");
     await expect(page.locator("#sky text", { hasText: /^Pd$/ })).toHaveCount(1);
     await expect(page.locator("#place option:checked")).toHaveText("Kolonia");
   });
@@ -91,7 +91,7 @@ test.describe("English formats and spelling follow the browser locale", () => {
     test.use({ locale: "en-US" });
     test("month-first dates, 12-hour clock, US spelling", async ({ page }) => {
       await page.clock.setFixedTime(NOW);
-      await page.goto("en/");
+      await page.goto("en/moon-path.html");
       await expect(page.locator("#when")).toHaveText(/^Sunday, March 15, 2026, 9:00\sPM$/);
       await expect(page.locator(".tips li").first()).toContainText("“Full moon ›”");
 
@@ -105,7 +105,7 @@ test.describe("English formats and spelling follow the browser locale", () => {
     test.use({ locale: "en-GB" });
     test("day-first dates, 24-hour clock, British spelling", async ({ page }) => {
       await page.clock.setFixedTime(NOW);
-      await page.goto("en/");
+      await page.goto("en/moon-path.html");
       await expect(page.locator("#when")).toHaveText(/^Sunday,? 15 March 2026, 21:00$/);
       await expect(page.locator(".tips li").first()).toContainText("‘Full moon ›’");
 

@@ -4,9 +4,9 @@
  *
  *   /index.html            language choice (redirects to the browser language)
  *   /404.html              "not found", all languages
- *   /{lang}/index.html     moon path page
+ *   /{lang}/index.html     3D model of Sun, Earth and Moon (start page, task 0044)
+ *   /{lang}/moon-path.html moon path page
  *   /{lang}/sunset.html    sunset page
- *   /{lang}/orrery.html    3D model of Sun, Earth and Moon
  *   /{lang}/privacy.html   privacy policy (task 0017; German is binding)
  *
  * The generated files are not committed (.gitignore); they are written before

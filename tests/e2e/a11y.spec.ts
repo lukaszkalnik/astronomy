@@ -29,7 +29,7 @@ for (const lang of LANGS) {
   });
 
   test(`${lang}/ (moon path) has no axe violations`, async ({ page }) => {
-    await page.goto(`${lang}/`);
+    await page.goto(`${lang}/moon-path.html`);
     await expect(page.locator("#sky *").first()).toBeAttached();
     await page.evaluate(() => document.fonts.ready);
     await expectNoAxeViolations(page);
@@ -42,17 +42,17 @@ for (const lang of LANGS) {
     await expectNoAxeViolations(page);
   });
 
-  test(`${lang}/orrery.html has no axe violations`, async ({ page }) => {
-    await page.goto(`${lang}/orrery.html`);
+  test(`${lang}/ has no axe violations`, async ({ page }) => {
+    await page.goto(`${lang}/`);
     await expect(page.locator("#play")).not.toBeEmpty();
     await page.evaluate(() => document.fonts.ready);
     await expectNoAxeViolations(page);
   });
 
-  test(`${lang}/orrery.html on the ground (task 0029) has no axe violations`, async ({ page }) => {
+  test(`${lang}/ on the ground (task 0029) has no axe violations`, async ({ page }) => {
     // Surface view with its horizon labels, the enlarge switch shown and pressed.
     await page.goto(
-      `${lang}/orrery.html?d=2026-12-21T19:30Z&dist=0.00013&az=40&el=10&desc=1&laz=135&lalt=20&fov=70&place=sydney&big=1`,
+      `${lang}/?d=2026-12-21T19:30Z&dist=0.00013&az=40&el=10&desc=1&laz=135&lalt=20&fov=70&place=sydney&big=1`,
     );
     await expect(page.locator("#enlargeSky")).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
@@ -94,19 +94,19 @@ test("figure labels follow the state (task 0009)", async ({ page }) => {
   await page.getByRole("button", { name: "Tromsø" }).click();
   await expect(page.locator("#horizon")).toHaveAttribute("aria-label", /keinen Sonnenuntergang\.$/);
 
-  await page.goto("de/?d=2026-06-21T20:00Z&place=berlin");
+  await page.goto("de/moon-path.html?d=2026-06-21T20:00Z&place=berlin");
   await expect(page.locator("#sky")).toHaveAttribute("aria-label", /: Mond .+, Sonne .+\.$/);
   await expect(page.locator("#phase")).toHaveAttribute("aria-label", /^Mondphase: .+, \d+\s%$/);
 });
 
 /** WCAG 1.4.10 reflow: 320 CSS px (= 400 % zoom of a 1280 px window), no sideways scroll. */
 for (const path of [
-  "fr/",
+  "fr/moon-path.html",
   "fr/sunset.html",
-  "fr/orrery.html",
-  "pl/",
+  "fr/",
+  "pl/moon-path.html",
   "pl/sunset.html",
-  "pl/orrery.html",
+  "pl/",
   "fr/privacy.html",
   "pl/privacy.html",
 ]) {

@@ -64,7 +64,7 @@ async function ready(page: Page): Promise<void> {
 test("loads without errors and draws the space view", async ({ page }) => {
   const problems = trackProblems(page);
   await pauseClock(page);
-  await page.goto("de/orrery.html");
+  await page.goto("de/");
   await page.clock.runFor(200);
   await ready(page);
   await expect(page.locator("h1")).toHaveText("Sonne, Erde, Mond in 3D");
@@ -80,7 +80,7 @@ test("loads without errors and draws the space view", async ({ page }) => {
 
 test("time runs one day per second and stops when paused", async ({ page }) => {
   await pauseClock(page);
-  await page.goto("de/orrery.html");
+  await page.goto("de/");
   await page.clock.runFor(200);
   await ready(page);
   const play = page.locator("#play");
@@ -122,7 +122,7 @@ test.describe("paused at a linked moment", () => {
 
   test("speed, date, time and 'now' change the scene", async ({ page }) => {
     await pauseClock(page);
-    await page.goto("de/orrery.html?d=2026-03-03T12:00Z");
+    await page.goto("de/?d=2026-03-03T12:00Z");
     await ready(page);
     const when = page.locator("#whenTxt");
     const phase = page.locator("#phaseTxt");
@@ -160,11 +160,11 @@ test.describe("paused at a linked moment", () => {
   }) => {
     // The scene differs between the two phases (the geometry itself is unit-tested in scene.test.ts).
     await pauseClock(page);
-    await page.goto("de/orrery.html?d=2026-03-19T01:23Z");
+    await page.goto("de/?d=2026-03-19T01:23Z");
     await ready(page);
     await expect(page.locator("#phaseTxt")).toHaveText("Neumond");
     const newMoon = await sceneShot(page);
-    await page.goto("de/orrery.html?d=2026-03-03T11:38Z");
+    await page.goto("de/?d=2026-03-03T11:38Z");
     await ready(page);
     await expect(page.locator("#phaseTxt")).toHaveText("Vollmond");
     expect(await sceneShot(page)).not.toBe(newMoon);
@@ -175,7 +175,7 @@ test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("starts paused (no autoplay) and adds nothing to the address bar", async ({ page }) => {
-    await page.goto("de/orrery.html");
+    await page.goto("de/");
     await expect(page.locator("#play")).toHaveText("Zeit laufen lassen");
     await ready(page);
     expect(new URL(page.url()).search).toBe("");
@@ -215,7 +215,7 @@ async function sceneCentre(page: Page): Promise<{ x: number; y: number }> {
 test.describe("camera", () => {
   // Reduced motion: time stands still and presets jump, so each step shows one fixed picture.
   test.use({ reducedMotion: "reduce" });
-  const LINK = "de/orrery.html?d=2026-09-23T10:00Z";
+  const LINK = "de/?d=2026-09-23T10:00Z";
 
   test("drag turns the view and the wheel zooms; the link keeps the view", async ({
     page,
@@ -359,7 +359,7 @@ async function pinch(page: Page, c: { x: number; y: number }, spreadPx: number):
 test.describe("surface view (task 0029)", () => {
   test.use({ reducedMotion: "reduce" });
   // 21 Dec. 2026, 20:30 in Cologne: night, the Moon 57° high in the south-east.
-  const CLOSE = "de/orrery.html?d=2026-12-21T19:30Z&dist=0.00013&az=40&el=10&place=cologne";
+  const CLOSE = "de/?d=2026-12-21T19:30Z&dist=0.00013&az=40&el=10&place=cologne";
 
   test("the wheel zooms on down to the ground and back out again", async ({ page, isMobile }) => {
     test.skip(isMobile, "wheel: desktop project");
@@ -436,7 +436,7 @@ test.describe("surface view (task 0029)", () => {
   test("“Stand on the Earth”: readout, enlarge switch, place, link", async ({ page, isMobile }) => {
     const problems = trackProblems(page);
     await pauseClock(page);
-    await page.goto("de/orrery.html?d=2026-12-21T19:30Z");
+    await page.goto("de/?d=2026-12-21T19:30Z");
     await ready(page);
     const scene = page.locator("#scene");
     const surface = page.getByRole("button", { name: "Auf der Erde stehen" });
@@ -518,7 +518,7 @@ test.describe("surface view (task 0029)", () => {
     await pauseClock(page);
     // 21 Feb. 2028, 20:00 in Cologne: Venus and Saturn close together in the west-south-west.
     await page.goto(
-      "de/orrery.html?d=2028-02-21T19:00Z&dist=0.00013&az=40&el=10&desc=1&laz=245&lalt=20&fov=70&place=cologne",
+      "de/?d=2028-02-21T19:00Z&dist=0.00013&az=40&el=10&desc=1&laz=245&lalt=20&fov=70&place=cologne",
     );
     await ready(page);
     await expect(page.locator("#figLabels")).toHaveAttribute("data-mode", "surface");
@@ -569,7 +569,7 @@ test.describe("surface view (task 0029)", () => {
 test.describe("camera, animated", () => {
   test("a preset flies there smoothly", async ({ page }) => {
     await pauseClock(page);
-    await page.goto("de/orrery.html?d=2026-09-23T10:00Z");
+    await page.goto("de/?d=2026-09-23T10:00Z");
     await page.clock.runFor(200);
     await ready(page);
     await page.locator("#play").click();
@@ -593,7 +593,7 @@ test.describe("phone at 360 px", () => {
     isMobile,
   }) => {
     test.skip(!isMobile, "touch: mobile project");
-    await page.goto("pl/orrery.html");
+    await page.goto("pl/");
     await ready(page);
     const box = await page.locator("#scene").boundingBox();
     if (!box) throw new Error("#scene is not visible");
@@ -636,7 +636,7 @@ test.describe("labels, things to try, aria-label (task 0030)", () => {
     }) => {
       await pauseClock(page);
       // A week after new moon: the Moon stands clear of the Earth.
-      await page.goto(`${lang}/orrery.html?d=2026-03-27T12:00Z`);
+      await page.goto(`${lang}/?d=2026-03-27T12:00Z`);
       await page.clock.runFor(200);
       await ready(page);
       await expect(page.locator("#figLabels")).toHaveAttribute("data-mode", "space");
@@ -664,7 +664,7 @@ test.describe("labels, things to try, aria-label (task 0030)", () => {
     const problems = trackProblems(page);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await pauseClock(page);
-    await page.goto("de/orrery.html?d=2026-03-20T12:00Z");
+    await page.goto("de/?d=2026-03-20T12:00Z");
     await ready(page);
     await expect(page.locator("#play")).toHaveText("Zeit laufen lassen");
     await page.getByRole("button", { name: "Aus dem All ansehen" }).click();
@@ -691,7 +691,7 @@ test.describe("labels, things to try, aria-label (task 0030)", () => {
 
   test("while time runs, the aria-label changes at most once a second", async ({ page }) => {
     await pauseClock(page);
-    await page.goto("de/orrery.html?d=2026-03-20T12:00Z");
+    await page.goto("de/?d=2026-03-20T12:00Z");
     await ready(page);
     await page.locator("#speed").selectOption("hour");
     const scene = page.locator("#scene");
@@ -706,7 +706,7 @@ test.describe("labels, things to try, aria-label (task 0030)", () => {
   });
 });
 
-test("without WebGL the page explains why instead of showing an empty figure", async ({ page }) => {
+test("without WebGL the page explains why and links the other explainers", async ({ page }) => {
   const problems = trackProblems(page);
   await page.addInitScript(() => {
     // eslint-disable-next-line @typescript-eslint/unbound-method -- called with .call(this) below
@@ -725,16 +725,25 @@ test("without WebGL the page explains why instead of showing an empty figure", a
       );
     } as typeof original;
   });
-  await page.goto("de/orrery.html");
+  await page.goto("de/");
   await expect(page.locator("#noWebgl")).toBeVisible();
   await expect(page.locator("#noWebgl")).toContainText("WebGL");
   await expect(page.locator("#scene")).toBeHidden();
   await expect(page.locator("#timeControls")).toBeHidden();
   await expect(page.locator("#tryIt")).toBeHidden();
+  // The start page (task 0044) still leads somewhere: the pages that need no 3D.
+  const links = page.locator("#noWebgl a");
+  await expect(links).toHaveText(["Mondbahn", "Sonnenuntergang"]);
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const link of await links.all()) {
+    expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  }
+  await links.first().click();
+  await expect(page).toHaveURL(/\/de\/moon-path\.html$/);
   expectNoProblems(problems);
 });
 
 test("no horizontal scroll at 360 px", async ({ page }) => {
-  await page.goto("pl/orrery.html");
+  await page.goto("pl/");
   await expectNoHorizontalScrollAt360(page);
 });

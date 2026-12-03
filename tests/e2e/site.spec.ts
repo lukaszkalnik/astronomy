@@ -3,9 +3,9 @@ import { expectNoProblems, trackProblems } from "./helpers";
 
 /** Task 0008: shared header with the navigation of all explainers, shared footer. */
 const PAGES = [
-  { path: "", nav: "Mondbahn", ready: "#sky *" },
+  { path: "", nav: "Sonne, Erde, Mond", ready: "#scene" },
+  { path: "moon-path.html", nav: "Mondbahn", ready: "#sky *" },
   { path: "sunset.html", nav: "Sonnenuntergang", ready: "#durSel" },
-  { path: "orrery.html", nav: "Sonne, Erde, Mond", ready: "#scene" },
 ] as const;
 
 for (const p of PAGES) {
@@ -14,10 +14,11 @@ for (const p of PAGES) {
   }) => {
     await page.goto(`de/${p.path}`);
     const nav = page.getByRole("navigation", { name: "Erklärstücke" });
+    // The 3D model is the start page and comes first (task 0044).
     await expect(nav.getByRole("link")).toHaveText([
+      "Sonne, Erde, Mond",
       "Mondbahn",
       "Sonnenuntergang",
-      "Sonne, Erde, Mond",
     ]);
     await expect(nav.locator('[aria-current="page"]')).toHaveText(p.nav);
     await expect(nav.locator("[aria-current]")).toHaveCount(1);
@@ -32,17 +33,19 @@ for (const p of PAGES) {
 }
 
 test("navigation works with the keyboard", async ({ page }) => {
-  await page.goto("de/");
+  await page.goto("de/moon-path.html");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Astronomie im Alltag" })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
   const sunset = page.getByRole("navigation").getByRole("link", { name: "Sonnenuntergang" });
   await expect(sunset).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/de\/sunset\.html$/);
   await page.getByRole("navigation").getByRole("link", { name: "Mondbahn" }).click();
+  await expect(page).toHaveURL(/\/de\/moon-path\.html$/);
+  await page.getByRole("link", { name: "Astronomie im Alltag" }).click();
   await expect(page).toHaveURL(/\/de\/$/);
+  await expect(page.locator("h1")).toHaveText("Sonne, Erde, Mond in 3D");
 });
 
 test("nav links are touch-sized and fit at 360 px", async ({ page }) => {
@@ -61,9 +64,9 @@ test("nav links are touch-sized and fit at 360 px", async ({ page }) => {
  */
 const ALL_PAGES = [
   ...["de", "en", "fr", "pl"].flatMap((lang) => [
-    `${lang}/`,
+    `${lang}/moon-path.html`,
     `${lang}/sunset.html`,
-    `${lang}/orrery.html`,
+    `${lang}/`,
     `${lang}/privacy.html`,
   ]),
   "404.html",
@@ -93,7 +96,7 @@ for (const path of ALL_PAGES) {
 }
 
 /** Task 0009: every control is a touch target of at least 44 × 44 px. */
-for (const path of ["pl/", "pl/sunset.html", "pl/orrery.html", "pl/privacy.html"]) {
+for (const path of ["pl/moon-path.html", "pl/sunset.html", "pl/", "pl/privacy.html"]) {
   test(`${path}: every control is at least 44 px in both directions`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto(path);

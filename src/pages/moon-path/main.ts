@@ -1,4 +1,4 @@
-/** Entry point of the moon path page ("Mondbahn", index.html). */
+/** Entry point of the moon path page ("Mondbahn", moon-path.html). */
 
 import "./style.css";
 import { moonPathLoaders } from "../../i18n/moonPath";

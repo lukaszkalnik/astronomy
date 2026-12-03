@@ -27,6 +27,7 @@ export default {
   scaleTrue: "To scale",
   noWebgl:
     "Your browser cannot show 3D graphics (WebGL) here. Hardware acceleration may be switched off – the model should appear in another browser or on another device.",
+  noWebglOthers: "These explainers work without 3D graphics:",
 
   legendHeading: "What the lines show",
   legendEarthOrbit: "The Earth’s orbit around the Sun (solid line)",

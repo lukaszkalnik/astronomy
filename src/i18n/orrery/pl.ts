@@ -26,6 +26,7 @@ export default {
   scaleTrue: "W skali",
   noWebgl:
     "Twoja przeglądarka nie może tu wyświetlić grafiki 3D (WebGL). Być może wyłączone jest przyspieszenie sprzętowe – w innej przeglądarce lub na innym urządzeniu model powinien się pojawić.",
+  noWebglOthers: "Te objaśnienia działają bez grafiki 3D:",
 
   legendHeading: "Co pokazują linie",
   legendEarthOrbit: "Orbita Ziemi wokół Słońca (linia ciągła)",

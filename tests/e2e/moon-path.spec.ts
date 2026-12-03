@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 
 test("loads without errors and draws every figure", async ({ page }) => {
   const problems = trackProblems(page);
-  await page.goto("de/");
+  await page.goto("de/moon-path.html");
   await expect(page).toHaveTitle("Mondbahn am Himmel");
   await expect(page.locator("#when")).toHaveText("Sonntag, 15. März 2026, 21:00 Uhr");
   await expectSvgsDrawn(page, FIGURES);
@@ -26,14 +26,14 @@ test("loads without errors and draws every figure", async ({ page }) => {
 });
 
 test("no horizontal scroll at 360 px", async ({ page }) => {
-  await page.goto("de/");
+  await page.goto("de/moon-path.html");
   await expectNoHorizontalScrollAt360(page);
   await expectSvgsDrawn(page, FIGURES);
 });
 
 test("place, date and time change the readouts", async ({ page }) => {
   const problems = trackProblems(page);
-  await page.goto("de/");
+  await page.goto("de/moon-path.html");
   const latLbl = page.locator("#latLbl");
   const sunMax = page.locator("#sunMax");
   const sunNow = page.locator("#sunNow");
@@ -58,7 +58,7 @@ test("place, date and time change the readouts", async ({ page }) => {
 });
 
 test("„Vollmond ›“ jumps to the next full moon", async ({ page }) => {
-  await page.goto("de/");
+  await page.goto("de/moon-path.html");
   const nextFullDate = await page.locator("#nf").textContent();
   await expect(page.locator("#phaseTxt")).not.toHaveText(/^Vollmond/);
 
@@ -70,7 +70,7 @@ test("„Vollmond ›“ jumps to the next full moon", async ({ page }) => {
 });
 
 test("chosen location survives a reload", async ({ page }) => {
-  await page.goto("de/");
+  await page.goto("de/moon-path.html");
   await page.locator("#place").selectOption({ label: "Nordkap" });
   const latText = await page.locator("#latLbl").textContent();
 
@@ -85,7 +85,7 @@ test("an invalid stored location falls back to Köln", async ({ page }) => {
   });
   const problems = trackProblems(page);
   page.on("dialog", (d) => problems.push(`dialog: ${d.message()}`));
-  await page.goto("de/");
+  await page.goto("de/moon-path.html");
   await expect(page.locator("#place option:checked")).toHaveText("Köln");
   expectNoProblems(problems);
 });

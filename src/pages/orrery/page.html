@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Template (task 0014): build/i18nPages.ts generates /{lang}/orrery.html from it.
+<!-- Template (task 0014): build/i18nPages.ts generates /{lang}/index.html (the start page, task 0044) from it.
      Text comes from src/i18n/orrery/*.ts and src/i18n/common/*.ts via data-i18n markers.
      3D model of Sun, Earth and Moon (epic tasks 0025–0030; shared design in task 0025). -->
 <html lang="{{lang}}">
@@ -56,7 +56,11 @@
                 data-i18n="orrery.viewSurface"
               ></button>
             </div>
-            <p class="no-webgl" id="noWebgl" hidden data-i18n="orrery.noWebgl"></p>
+            <div class="no-webgl" id="noWebgl" hidden>
+              <p data-i18n="orrery.noWebgl"></p>
+              <p data-i18n="orrery.noWebglOthers"></p>
+              <!-- other-explainers -->
+            </div>
           </div>
           <div class="time-controls" id="timeControls" role="group" aria-labelledby="timeHeading">
             <h3 class="visually-hidden" id="timeHeading" data-i18n="orrery.timeHeading"></h3>

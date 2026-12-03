@@ -21,11 +21,12 @@ French, Polish (task 0014), each under its own path prefix `/de/ /en/ /fr/ /pl/`
 
 - Landing page with a contents index of all explainers (task 0013, parked until
   the header nav can no longer show all explainers).
-- `/{lang}/index.html` – **Mondbahn** (moon path): how high Sun and Moon stand
+- `/{lang}/moon-path.html` – **Mondbahn** (moon path): how high Sun and Moon stand
   over a day, a year and the 18.6-year nodal cycle.
 - `/{lang}/sunset.html` – **Sonnenuntergang**: why sunsets last longer or shorter
   depending on season and latitude.
-- `/{lang}/orrery.html` – **Sonne, Erde, Mond in 3D** (epic, tasks 0025–0030):
+- `/{lang}/` (index.html, the start page since task 0044, first in the nav) –
+  **Sonne, Erde, Mond in 3D** (epic, tasks 0025–0030):
   3D Sun–Earth–Moon model with three.js; so far the space view (real
   positions, orbits, enlarged sizes with a "not to scale" badge), time
   controls (task 0027) and the camera: drag / wheel / pinch / keys, presets
@@ -43,6 +44,8 @@ French, Polish (task 0014), each under its own path prefix `/de/ /en/ /fr/ /pl/`
   laptop and an upright phone), Sun and Moon enlarged in wide views and true
   when zoomed in, the Moon's dark side faintly shown, a level horizon (task 0040).
   Shared design of the epic (frames, scale blend, camera) in task 0025.
+  Without WebGL 2 it shows a message that links the other explainers
+  (`<!-- other-explainers -->`, `build/siteChrome.ts`).
 - `/{lang}/privacy.html` – privacy policy (task 0017; German is binding),
   linked from every page's footer. The imprint is parked (task 0048).
 - `/index.html` sends visitors to their browser language (English fallback);
@@ -85,7 +88,7 @@ build/
   *.test.ts                 # generated pages; no hard-coded UI strings in pages/templates
 src/
   content/
-    explainers.ts           # registry of all explainers (slug, path, nav key) – pages + nav
+    explainers.ts           # registry of all explainers (slug, path, nav key) – pages + nav; first = start page
     contact.ts              # controller name + contact e-mail (kept in parts, spam-safe) – task 0017
   lib/
     astro/                  # PURE astronomy math – no DOM, no Date.now(), no globals
@@ -449,8 +452,8 @@ visitor privacy. Background and review findings: task 0016.
 - Moon altitude includes topocentric parallax correction; no atmospheric
   refraction yet (see roadmap). Document any change in accuracy on the page.
 - The Moon-phase icon is mirrored on the southern hemisphere (`lat < 0`).
-- **URL state (task 0010):** moon path `?d=<UTC, YYYY-MM-DDTHH:MMZ>&place=<slug>`
-  or `&lat=…&lon=…`; sunset `?lat=<0…72>&day=<1…366>`; orrery `?d=…` (written once the
+- **URL state (task 0010):** moon path (`moon-path.html`) `?d=<UTC, YYYY-MM-DDTHH:MMZ>&place=<slug>`
+  or `&lat=…&lon=…`; sunset `?lat=<0…72>&day=<1…366>`; orrery (the start page `/{lang}/`) `?d=…` (written once the
   visitor picks a moment or pauses) `&dist=<AU>&az=<deg>&el=<deg>` (written
   once the visitor moves the camera) `&desc=<0…1>&laz=&lalt=&fov=` (on the way
   down / on the ground, task 0029; `fov` = field of view across the figure, 2…200°, task 0040) `&place=…` (once chosen, or with a

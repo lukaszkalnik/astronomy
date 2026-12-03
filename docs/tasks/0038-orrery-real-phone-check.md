@@ -19,7 +19,7 @@ of [0037](0037-orrery-planets-and-phone-check.md), moved here because it
 needs the owner's device.
 
 ## Requirements
-1. **Owner:** open `/de/orrery.html` on a real phone: system view with time
+1. **Owner:** open `/de/` (the 3D model, start page since task 0044) on a real phone: system view with time
    running, "Earth close up", on the ground at night (e.g. `?d=2028-02-21T19:00Z&dist=0.00013&az=40&el=10&desc=1&laz=245&lalt=20&fov=110&place=cologne`,
    Venus and Saturn), the widest view on the ground (same link with
    `fov=200`, task 0040), and say whether it stutters.

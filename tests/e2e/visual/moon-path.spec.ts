@@ -7,7 +7,7 @@ test.describe("@visual moon path", () => {
 
   async function open(page: Page, isoTime: string, place = "Köln"): Promise<void> {
     await page.clock.setFixedTime(new Date(isoTime));
-    await page.goto("de/");
+    await page.goto("de/moon-path.html");
     if (place !== "Köln") await page.locator("#place").selectOption({ label: place });
     await settle(page);
   }

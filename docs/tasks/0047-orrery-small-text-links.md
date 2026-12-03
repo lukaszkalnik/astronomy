@@ -14,7 +14,7 @@ proves it for links too, not only for buttons and inputs.
 - Found in task 0017 (2026-12-02): extending the 44 px check in
   `tests/e2e/site.spec.ts` ("every control is at least 44 px") from
   `button, input, select, [tabindex=0]` to `main a` failed on
-  `pl/orrery.html` (desktop and Pixel 7): the "things to try" links
+  `pl/` (the 3D model since task 0044; desktop and Pixel 7): the "things to try" links
   `orrery.tryYearLink` / `orrery.tryNodesLink` (`<p class="more"><a …>` in
   `src/pages/orrery/page.html`) are 266×39 and 241×39 px.
 - The moon path and sunset pages passed with `main a` included at the time.

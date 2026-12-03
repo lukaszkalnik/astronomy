@@ -127,10 +127,16 @@ p {
   outline-offset: -4px;
 }
 .no-webgl {
-  margin: 0;
   padding: var(--space-6) var(--space-5);
-  max-width: none;
   color: var(--text);
+}
+.no-webgl p {
+  max-width: none;
+}
+.no-webgl a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .scale-badge {
   position: absolute;

@@ -14,9 +14,9 @@ export interface Explainer {
   navKey: `common.${string}`;
 }
 
-/** In navigation order. */
+/** In navigation order; the first is the start page `/{lang}/` (task 0044). */
 export const EXPLAINERS: readonly Explainer[] = [
-  { slug: "moon-path", path: "", navKey: "common.navMoonPath" },
+  { slug: "orrery", path: "", navKey: "common.navOrrery" },
+  { slug: "moon-path", path: "moon-path.html", navKey: "common.navMoonPath" },
   { slug: "sunset", path: "sunset.html", navKey: "common.navSunset" },
-  { slug: "orrery", path: "orrery.html", navKey: "common.navOrrery" },
 ];

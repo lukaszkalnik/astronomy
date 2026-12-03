@@ -27,6 +27,7 @@ export default {
   scaleTrue: "À l’échelle",
   noWebgl:
     "Votre navigateur ne peut pas afficher ici de graphismes 3D (WebGL). L’accélération matérielle est peut-être désactivée – la maquette devrait s’afficher dans un autre navigateur ou sur un autre appareil.",
+  noWebglOthers: "Ces explications fonctionnent sans graphismes 3D :",
 
   legendHeading: "Ce que montrent les lignes",
   legendEarthOrbit: "Orbite de la Terre autour du Soleil (trait plein)",

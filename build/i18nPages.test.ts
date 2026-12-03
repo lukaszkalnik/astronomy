@@ -23,8 +23,8 @@ describe("generated pages", () => {
         "index.html",
         ...LANGS.flatMap((l) => [
           `${l}/index.html`,
+          `${l}/moon-path.html`,
           `${l}/sunset.html`,
-          `${l}/orrery.html`,
           `${l}/privacy.html`,
         ]),
       ].sort(),
@@ -55,10 +55,10 @@ describe("generated pages", () => {
   });
 
   it("are written in their language", () => {
-    expect(page("de/index.html")).toContain(
+    expect(page("de/moon-path.html")).toContain(
       '<title data-i18n="moonPath.title">Mondbahn am Himmel</title>',
     );
-    expect(page("en/index.html")).toContain(">How high is the Moon today?</h1>");
+    expect(page("en/moon-path.html")).toContain(">How high is the Moon today?</h1>");
     expect(page("fr/sunset.html")).toContain("<em>c’est sa course qui s’aplatit</em>");
     expect(page("pl/sunset.html")).toContain(">Kolonia</button>");
   });
@@ -97,9 +97,26 @@ describe("generated pages", () => {
     expect(page("fr/index.html")).toContain('aria-label="Explications"');
   });
 
+  it("the start page is the 3D model; its no-WebGL fallback links the other explainers (task 0044)", () => {
+    expect(EXPLAINERS[0]).toMatchObject({ slug: "orrery", path: "" });
+    for (const lang of LANGS) {
+      const start = page(`${lang}/index.html`);
+      expect(start).toContain('<title data-i18n="orrery.title">');
+      expect(start).toContain(`<link rel="canonical" href="${SITE_URL}${lang}/" />`);
+      expect(start).toContain(`<meta property="og:url" content="${SITE_URL}${lang}/" />`);
+      const fallback = /<div class="no-webgl"[\s\S]*?<\/div>/.exec(start)?.[0] ?? "";
+      expect(fallback).toContain('<a href="moon-path.html" data-i18n="common.navMoonPath">');
+      expect(fallback).toContain('<a href="sunset.html" data-i18n="common.navSunset">');
+      expect(fallback).not.toContain('href="./"');
+      expect(page(`${lang}/moon-path.html`)).toContain(
+        `<link rel="canonical" href="${SITE_URL}${lang}/moon-path.html" />`,
+      );
+    }
+  });
+
   it("every page of a language links the privacy policy in its footer (task 0017)", () => {
     for (const lang of LANGS) {
-      for (const file of ["index.html", "sunset.html", "orrery.html", "privacy.html"]) {
+      for (const file of ["index.html", "moon-path.html", "sunset.html", "privacy.html"]) {
         expect(page(`${lang}/${file}`), `${lang}/${file}`).toMatch(
           /<a href="privacy\.html"( aria-current="page")? data-i18n="common\.footerPrivacy">/,
         );

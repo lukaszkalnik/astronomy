@@ -31,6 +31,7 @@ export default {
   scaleTrue: "Maßstabsgetreu",
   noWebgl:
     "Dein Browser kann hier keine 3D-Grafik (WebGL) darstellen. Vielleicht ist die Hardwarebeschleunigung ausgeschaltet – in einem anderen Browser oder auf einem anderen Gerät sollte das Modell erscheinen.",
+  noWebglOthers: "Diese Erklärseiten kommen ohne 3D-Grafik aus:",
 
   // Legend
   legendHeading: "Was die Linien zeigen",
