@@ -2,7 +2,7 @@
 
 - **Status:** todo
 - **Phase:** 1
-- **Depends on:** 0008 (shared tokens); best after 0044 (orrery as the main page)
+- **Depends on:** 0008 (shared tokens); best after 0044 (orrery as the main page) and 0049 (new sunset figure)
 - **Estimate:** M
 
 ## Goal

@@ -3,7 +3,8 @@
 Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 
 > **Next:** 0046 (ground view framing and labels – the 3D model is now the
-> start page, 0044 done), 0038 (needs the owner's phone), 0021 (Node 26 LTS with
+> start page, 0044 done), 0049 (sunset figure rework, owner request
+> 2026-12-03; before 0045), 0038 (needs the owner's phone), 0021 (Node 26 LTS with
 > Dependabot PR #1 – Node 22 support ends 2027-04-30), Phase 2. 0020
 > (TypeScript 7, Dependabot PR #2, red CI) stays parked until
 > typescript-eslint supports TS 7 (re-checked 2026-12-01). (0042, the
@@ -81,8 +82,9 @@ Goal: confidence that changes don't break pages; accessible and consistent.
 | 15 | 0010 | [Shareable state via URL parameters](tasks/0010-url-state.md) | 0004 | ✅ |
 | 15a | 0035 | [Structure long texts: sections, legends, glossary layout](tasks/0035-structure-long-texts.md) | 0034 | ✅ |
 | 16 | 0009 | [Accessibility audit and fixes](tasks/0009-accessibility-audit.md) | 0007, 0035 | ✅ |
-| 16a | 0045 | [Sunset page in the same design as the other two pages](tasks/0045-sunset-design-like-other-pages.md) | 0008, 0044 | ⬜ |
-| 16b | 0047 | [44 px touch targets for text links on the explainer pages](tasks/0047-orrery-small-text-links.md) | 0009 | ⬜ |
+| 16a | 0049 | [Sunset: "one slope, two paths" – show why the crossing angle differs](tasks/0049-sunset-one-slope-two-paths.md) | 0032–0035 | ⬜ |
+| 16b | 0045 | [Sunset page in the same design as the other two pages](tasks/0045-sunset-design-like-other-pages.md) | 0008, 0044 | ⬜ |
+| 16c | 0047 | [44 px touch targets for text links on the explainer pages](tasks/0047-orrery-small-text-links.md) | 0009 | ⬜ |
 
 Why this order:
 - **0014 first:** every later task adds UI strings; the later localization
@@ -101,6 +103,10 @@ Why this order:
   still has its own look from before 0008 (ink / brass, Bodoni + Plex);
   after 0044, so the main page is settled before the shared components are
   pulled together.
+- **0049 before 0045** (owner request, 2026-12-03): the sunset figure is
+  rebuilt (side view → fly-in → observer view with fall-line arrows and a
+  traced projection; Earth zoom and long maths removed). The redesign then
+  restyles the final figures instead of ones that are about to go.
 - **0047** (found in 0017, 2026-12-02): two orrery links are 39 px tall;
   small, after 0045 (or together with it).
 
