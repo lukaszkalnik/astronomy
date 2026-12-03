@@ -1,6 +1,6 @@
 # 0050 – Visual baselines miss label and nav changes (tolerance too loose)
 
-- **Status:** todo
+- **Status:** done
 - **Phase:** 1 (quality)
 - **Depends on:** 0019
 - **Estimate:** S–M
@@ -39,9 +39,42 @@ the check itself is still open.
 - New screenshots of other figures.
 
 ## Acceptance criteria
-- [ ] A changed label / nav order fails the visual test (shown once, then reverted)
+- [x] A changed label / nav order fails the visual test (shown once, then reverted)
 - [ ] CI green on three consecutive runs
-- [ ] task 0019 notes and CLAUDE.md "Visual regression" updated
+- [x] task 0019 notes and CLAUDE.md "Visual regression" updated
 
 ## Notes / log
 - Created in task 0046.
+- 2026-12-03 – Implemented.
+  - **Measured first** (experiment config with `maxDiffPixels: 0` and
+    `threshold` 0.2 / 0.1 / 0.05 / 0, against the committed baselines, in the
+    cloud container with the pinned Chromium):
+    - Unchanged pages: 0 differing pixels at 0.2 and 0.1 in all 52 shots;
+      6 px at 0.05 (desktop moon-path year figure); at 0 five shots differ
+      (up to 25 % of a night sky by one colour level) – so the per-pixel
+      threshold must stay ≥ 0.1.
+    - **The per-pixel threshold was not the problem.** With one extra degree
+      label per circle (`labelSpots.ts`: `far ? [first, far] :
+      inView.slice(0, 2)`) and the header nav reversed (`siteChrome.ts`), the
+      differing pixels hardly change between 0.2 and 0.05 (desktop
+      surface-wide 29 → 35 px, surface-day 317 → 345 px, moon-path full page
+      590 → 842 px). Thin light text on a dark sky differs strongly in its
+      few pixels. The gap was the *ratio*: `maxDiffPixelRatio: 0.0005` allows
+      ~350 px of a 1152 × 603 figure, one "30°" label is ~30 px.
+  - **Fix:** `maxDiffPixels: 10` (absolute) instead of the ratio,
+    `threshold: 0.2` kept (`playwright.config.ts`). The smallest label
+    change measured (29 px) fails, the noise is 0 px.
+  - **DOM check next to the screenshot:** `expectFigureLabels(page,
+    { desktop, mobile })` in `tests/e2e/visual/visual.ts` compares the keys
+    of the shown orrery labels (`#figLabels .fig-label:not(.off)`,
+    `data-label`) per project; all 7 orrery shots use it. A label that
+    appears or disappears fails with a readable diff (`+ "grid.30.90"`)
+    before the screenshot is taken. The nav order already has a DOM check
+    (`tests/e2e/site.spec.ts`).
+  - **Proof** (local, then reverted): with both deliberate changes 13 of 52
+    visual tests fail – all 10 orrery surface shots (label check names the
+    extra `grid.…` key) and the 4 full-page shots (507–1 189 px over the
+    budget, nav order). Unchanged: 52/52 green on every run.
+  - Found: back-to-back local runs sometimes stop before the first test on
+    Vite's preview lock (2 of 7 runs) – not a test flake, local only →
+    task 0051 (Roadmap 16e, low).

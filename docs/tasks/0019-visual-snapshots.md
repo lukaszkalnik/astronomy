@@ -170,3 +170,8 @@ touches them; element shots are the main safety net.
   - 2026-11-28: owner ran "Update screenshots" on `main` (run 46173003764,
     8ff5ea6). Artifact copied over `tests/e2e/__screenshots__/`: 38 files,
     `git status` clean – CI baselines are identical. Criterion ticked.
+  - 2026-12-03 (task 0050): the tolerance is now `maxDiffPixels: 10` with
+    `threshold: 0.2` instead of `maxDiffPixelRatio: 0.0005` – the ratio let
+    a missing or extra figure label (~30 px) and a changed nav order on the
+    full pages pass. The orrery shots also check the shown labels by name
+    (`expectFigureLabels`). Measurements in the 0050 notes.

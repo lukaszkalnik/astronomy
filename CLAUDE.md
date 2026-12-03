@@ -322,6 +322,12 @@ npm audit --audit-level=high  # dependency audit (also runs in CI)
   them as an artifact) and look at every changed PNG before committing. A new
   figure gets an element screenshot. A Playwright version bump (Dependabot)
   can change rendering: regenerate and review baselines before merging it.
+  Tolerance (task 0050): `threshold: 0.2` per pixel and at most
+  `maxDiffPixels: 10` differing pixels per shot – an absolute count, because
+  one small label is only ~30 px; the noise between the container and CI is
+  0 px. The orrery shots also compare the shown figure labels by key
+  (`expectFigureLabels` in `tests/e2e/visual/visual.ts`): a change in which
+  labels show updates that list in the same change.
 
 ### UI, content and accessibility
 - **English in code:** all identifiers (variables, functions, types, CSS

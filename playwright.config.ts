@@ -37,10 +37,15 @@ export default defineConfig({
       // between this container and CI on text edges. Only the full-page shots
       // use "css" to keep the PNGs small.
       scale: "device",
-      // Tolerance for antialiasing noise. 0.002 (the first guess) missed a
-      // cyan/rose swap on the desktop horizon (0.14 % of pixels); see task
-      // 0019 notes before changing.
-      maxDiffPixelRatio: 0.0005,
+      // Tolerance (tasks 0019, 0050): a pixel counts as different when its
+      // colour differs by more than `threshold` (YIQ distance, 0…1), and a
+      // shot fails when more than `maxDiffPixels` pixels differ. An absolute
+      // count, not a ratio: one small label ("30°") is only ~30 of ~700 000
+      // pixels, which the earlier ratio 0.0005 (~350 pixels) let through;
+      // the noise between this container and CI is 0 pixels. Lowering
+      // `threshold` barely helps (thin text differs strongly in its few
+      // pixels). See task 0050 notes before changing.
+      maxDiffPixels: 10,
       threshold: 0.2,
     },
   },
