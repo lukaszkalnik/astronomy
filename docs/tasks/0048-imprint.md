@@ -1,6 +1,6 @@
 # 0048 – Imprint (Impressum)
 
-- **Status:** parked (owner decision pending)
+- **Status:** parked (owner, 2026-12-03: skip the imprint for now)
 - **Phase:** 0
 - **Depends on:** 0017
 - **Estimate:** S
@@ -31,8 +31,10 @@ if so, publish one, linked from the footer next to the privacy policy.
    **Never invent or guess personal data; no placeholders published.**
 
 ## Acceptance criteria
-- [ ] Owner decision recorded
+- [x] Owner decision recorded – 2026-12-03: no imprint for now (resume only on the owner's request)
 - [ ] If yes: page built, linked from every footer, E2E + axe green, texts and screenshots reviewed
 
 ## Notes / log
 - 2026-12-02 – Created from 0017 (Workflow 9); parked until the owner decides.
+- 2026-12-03 – Owner: "we skip the imprint for now". Stays parked; resume
+  only when the owner asks. Nothing on the site refers to an imprint.

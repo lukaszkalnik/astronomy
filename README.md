@@ -25,7 +25,7 @@ Sprachen: Deutsch, Englisch, Französisch, Polnisch – unter `/de/`, `/en/`, `/
 
 ## Datenschutz
 
-`/{lang}/privacy.html` ist die Datenschutzerklärung (verbindlich auf Deutsch, Übersetzungen auf Englisch, Französisch, Polnisch), verlinkt im Fuß jeder Seite. Die Seite setzt keine Cookies, hat kein Tracking und lädt nichts von fremden Servern; nur der Hoster GitHub protokolliert IP-Adressen. Die Kontaktadresse steht nur in `src/content/contact.ts` und wird erst im Browser zusammengesetzt (Spam-Schutz). Ein Impressum ist offen (Task 0048).
+`/{lang}/privacy.html` ist die Datenschutzerklärung (verbindlich auf Deutsch, Übersetzungen auf Englisch, Französisch, Polnisch), verlinkt im Fuß jeder Seite. Die Seite setzt keine Cookies, hat kein Tracking und lädt nichts von fremden Servern; nur der Hoster GitHub protokolliert IP-Adressen. Die Kontaktadresse steht nur in `src/content/contact.ts` und wird erst im Browser zusammengesetzt (Spam-Schutz). Ein Impressum gibt es vorerst nicht (Entscheidung des Betreibers, Task 0048).
 
 ## Development
 

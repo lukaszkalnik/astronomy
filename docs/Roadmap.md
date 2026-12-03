@@ -8,7 +8,8 @@ Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 > (TypeScript 7, Dependabot PR #2, red CI) stays parked until
 > typescript-eslint supports TS 7 (re-checked 2026-12-01). (0042, the
 > critical `cross-spawn` audit finding that blocked CI, is fixed; 0017's
-> privacy policy is live, the imprint waits for the owner in 0048.)
+> privacy policy is live; the imprint, 0048, is skipped for now – owner,
+> 2026-12-03.)
 
 Each item links to a task file in [`tasks/`](tasks/). Items in later phases
 without a task file are ideas; write the task file (from
@@ -107,7 +108,7 @@ Parked (owner decision, 2026-11-29):
 
 | # | Task | Resume when | Status |
 |---|------|-------------|--------|
-| 0048 | [Imprint (Impressum)](tasks/0048-imprint.md) | the owner decides whether the site needs one (and which address) | ⏸ |
+| 0048 | [Imprint (Impressum)](tasks/0048-imprint.md) | the owner asks for it (skipped for now, owner decision 2026-12-03) | ⏸ |
 | 0013 | [Landing page with contents index](tasks/0013-landing-page.md) | the site header nav can no longer show all explainers (e.g. no longer fits at 360 px). Since 0025 (3 explainers) the nav wraps to two rows at 360 px – owner to decide | ⏸ |
 
 ## Phase 4 – Epic: 3D Sun–Earth–Moon model (orrery) – done
