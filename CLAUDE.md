@@ -66,7 +66,7 @@ accounts. Computation is done client-side with simplified orbital formulas
 | Language      | **TypeScript**, `strict: true`           | The math is full of degrees/radians, ms/days, lat/lon – types catch unit mix-ups. |
 | Build / dev   | **Vite** (multi-page app, vanilla TS)    | Zero-config dev server, static output, one entry per page. |
 | UI            | **No framework.** DOM + SVG via safe builders (`svgEl`) / Canvas 2D | Pages are small; a framework adds weight without benefit. Revisit only via a roadmap task. |
-| 3D            | **three.js** (exact version pinned), orrery page only | Orbit camera, log depth buffer, lighting; reasons and spike in task 0025. The site's only runtime dependency. |
+| 3D            | **three.js** (exact version pinned), on pages where 3D pays off (decided per task) | Orbit camera, log depth buffer, lighting; reasons and spike in task 0025. The site's only runtime dependency. |
 | Unit tests    | **Vitest**                               | Native to Vite, fast, TS out of the box. |
 | E2E / smoke   | **Playwright**                           | Pages render, no console errors, key interactions work. |
 | Lint          | **ESLint** (flat config) + `typescript-eslint` (type-checked rules) | |
@@ -474,8 +474,9 @@ visitor privacy. Background and review findings: task 0016.
 - Sunset page canvas colours come from the CSS custom properties in
   `src/pages/sunset/style.css` (read by `theme.ts`); never hard-code a hex value in TS.
   The same holds for the orrery's 3D scene (`src/pages/orrery/render/theme.ts`).
-- **3D / GPU code (orrery, task 0025):** three.js is imported only in
-  `src/pages/orrery/render/`; everything else on the page (state, frames,
+- **3D / GPU code (orrery, task 0025):** three.js may be used on any page
+  where a task decides it helps (owner, 2026-12-03); it is imported only in
+  the page's `render/` folder (orrery: `src/pages/orrery/render/`); everything else on the page (state, frames,
   scale, camera math, geometry) is pure and unit-tested without a GPU. World
   frame = heliocentric ecliptic, z-up; the conversion to three.js's y-up frame
   is `toRenderFrame()` in `frame.ts` and nowhere else. The WebGL 2 context is

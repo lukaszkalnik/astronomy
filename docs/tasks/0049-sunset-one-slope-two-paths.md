@@ -51,15 +51,17 @@ Current code that goes or changes:
 - State / URL: `src/pages/sunset/state.ts`, `url.ts` (`?lat=&day=`).
 - Kept: orbit control (season), latitude control + place presets, readout,
   the horizon "race of the two suns" (`render/horizon.ts`), accuracy note.
-- three.js is allowed only on the orrery page (CLAUDE.md tech stack); the
-  sky figure today is hand-rolled Canvas 2D (`render/skyGeometry.ts`).
+- The sky figure today is hand-rolled Canvas 2D (`render/skyGeometry.ts`).
+  three.js may be used if it helps (owner, 2026-12-03 – no page rule against
+  it; it is already in the bundle as its own chunk, see `vite.config.ts`).
 
 ## Requirements
 1. **Remove** the Earth zoom (0031), the Earth/Sun frame switch (0033/0034),
    the rotation pause and the "face the sunset point" button (0032), with
    their code, tests, catalog keys and URL/state fields. Where the page talked
    about the Earth in space, one sentence links the 3D start page (`/{lang}/`).
-2. **New main figure "one slope, two paths"** (Canvas 2D, replaces `#sky`):
+2. **New main figure "one slope, two paths"** (Canvas 2D or three.js – see
+   Open questions; replaces `#sky`):
    the celestial sphere with horizon, celestial equator, the equinox daily
    circle and the selected day's circle (colours as today: equinox vs.
    selected), the observer at the centre.
@@ -116,7 +118,6 @@ Current code that goes or changes:
   done after this task so it restyles the final figures.
 - Changes to the astronomy core beyond helpers the figure needs (exported via
   `src/lib/astro/index.ts`, unit-tested).
-- three.js on the sunset page (would need an owner decision, see Open questions).
 
 ## Acceptance criteria
 - [ ] Earth zoom, frame switch, pause and "face" button removed (code, tests, keys, URL)
@@ -132,9 +133,11 @@ Current code that goes or changes:
 - [ ] Docs updated (README, CLAUDE.md layout/URL notes, Roadmap)
 
 ## Open questions
-- Canvas 2D (default, extends `render/skyGeometry.ts`) or three.js for the
-  fly-in? three.js would relax the "orrery page only" rule – owner decision;
-  default is Canvas 2D (lines and arcs only, no lighting needed).
+- Canvas 2D (extends `render/skyGeometry.ts`) or three.js for the fly-in?
+  The owner leaves it to the implementer (2026-12-03): pick three.js if it
+  pays off (perspective camera inside the sphere, clipping, depth, smooth
+  camera flight), weighing the extra ~135 kB gzip download on this page and
+  the WebGL-2 fallback message; record the decision and reason here.
 - Does the horizon "race" stay as its own panel, or does the observer stage's
   window replace it? Default: keep it, below the figure.
 
@@ -142,3 +145,5 @@ Current code that goes or changes:
 - 2026-12-03: task written from the owner's feedback and the brainstorm in
   the session; owner chose ideas 1 + 2 + 3, idea 4 as fallback. Ranked before
   0045 so the redesign restyles the final figures, not the ones removed here.
+- 2026-12-03: owner: three.js may be used if it brings an advantage; the
+  "orrery page only" rule in CLAUDE.md is lifted (decided per task).
