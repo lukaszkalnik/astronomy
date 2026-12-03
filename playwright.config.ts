@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 /**
@@ -15,7 +16,15 @@ const isCI = Boolean(process.env["CI"]);
  * with `npx playwright install chromium` and leaves this unset.
  */
 const executablePath = process.env["PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"];
-const launchOptions = executablePath ? { executablePath } : {};
+/**
+ * The same text rendering on every machine (task 0050): Chromium takes hinting
+ * and antialiasing from fontconfig, which differs between the GitHub runner
+ * (slight hinting) and the cloud container (none) – the edges of HTML / SVG text
+ * then differed by up to ~500 pixels per screenshot. `tests/e2e/fonts.conf`
+ * includes the machine's settings and fixes these.
+ */
+const env = { ...process.env, FONTCONFIG_FILE: resolve("tests/e2e/fonts.conf") };
+const launchOptions = executablePath ? { executablePath, env } : { env };
 
 /**
  * Screenshot baselines are committed for Linux/Chromium only (task 0019);
