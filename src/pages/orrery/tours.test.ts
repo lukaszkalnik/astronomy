@@ -64,6 +64,6 @@ describe("tours (task 0030)", () => {
   it("the day from the ground stands on the Earth", () => {
     const { view } = tourView("dayGround", st, 1.6);
     expect(onSurface(view)).toBe(true);
-    expect(view).toEqual(standOnEarthView(st));
+    expect(view).toEqual(standOnEarthView(st, 1.6));
   });
 });

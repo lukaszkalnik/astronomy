@@ -21,17 +21,21 @@ export function parseTour(raw: unknown): TourKey | null {
     : null;
 }
 
-/** Where the observer would look on landing now (towards the Sun or the Moon, see sky.ts). */
-export function landingFor(st: OrreryState): SurfaceLook {
+/**
+ * Where the observer would look on landing now in a figure of `aspect`
+ * (width / height): towards the Sun or the Moon, the sky filling most of the
+ * figure (see sky.ts).
+ */
+export function landingFor(st: OrreryState, aspect: number): SurfaceLook {
   const { latDeg, lonDeg } = st.location;
-  return landingLook(skyAt(st.tMs, observerFrame(st.tMs, latDeg, lonDeg)), latDeg);
+  return landingLook(skyAt(st.tMs, observerFrame(st.tMs, latDeg, lonDeg)), latDeg, aspect);
 }
 
 /**
  * "Stand on the Earth": on the surface at the chosen place, looking as on
  * landing; the orbit camera above the place (for zooming out again).
  */
-export function standOnEarthView(st: OrreryState): ViewState {
+export function standOnEarthView(st: OrreryState, aspect: number): ViewState {
   const { latDeg, lonDeg } = st.location;
   const [x, y, z] = observerFrame(st.tMs, latDeg, lonDeg).up;
   const orbit = {
@@ -39,7 +43,7 @@ export function standOnEarthView(st: OrreryState): ViewState {
     azimuthDeg: (Math.atan2(y, x) * 180) / Math.PI,
     elevationDeg: (Math.asin(z) * 180) / Math.PI,
   };
-  return surfaceView(orbit, landingFor(st));
+  return surfaceView(orbit, landingFor(st, aspect));
 }
 
 /**
@@ -68,7 +72,7 @@ export function tourView(
     case "day":
       return { view: around(DAY_CAMERA), speed: "hour" };
     case "dayGround":
-      return { view: standOnEarthView(st), speed: "hour" };
+      return { view: standOnEarthView(st, aspect), speed: "hour" };
     case "month":
       return { view: around(MONTH_CAMERA), speed: "day" };
     case "year":

@@ -454,7 +454,10 @@ test.describe("surface view (task 0029)", () => {
       "aria-label",
       /vom Boden in Köln gesehen, Blick nach Südosten, Nacht: Sonne 37° unter dem Horizont/,
     );
-    expect(Number((await surfaceParams(page))["laz"])).toBeCloseTo(135, 0);
+    const landed = await surfaceParams(page);
+    expect(Number(landed["laz"])).toBeCloseTo(135, 0);
+    // Mostly sky (task 0046): looking well up – about 50° in a wide figure, more on a tall phone.
+    expect(Number(landed["lalt"])).toBeGreaterThan(isMobile ? 55 : 40);
     await expect(page.locator('#figLabels [data-label="compass.compassSE"]')).toHaveText("SO");
     await expect(page.locator('#figLabels [data-label="skyMoon"]')).toBeVisible();
 

@@ -30,7 +30,8 @@ export default {
   noWebglOthers: "These explainers work without 3D graphics:",
 
   legendHeading: "What the lines show",
-  legendEarthOrbit: "The Earth’s orbit around the Sun (solid line)",
+  legendEarthOrbit:
+    "The Earth’s orbit around the Sun (solid line). Close up you only see the part near the Earth – farther away it fades out.",
   legendMoonOrbit: "The Moon’s orbit around the Earth (dashed line)",
   legendAxis: "Earth’s axis: the line through the North and South Poles that the Earth turns about",
 

@@ -12,6 +12,8 @@ import {
 import { SYSTEM_VIEW } from "./camera";
 import { projectDirection, viewPose } from "./pose";
 import {
+  LANDING_GROUND_SHARE,
+  landingAltDeg,
   landingLook,
   MAX_SKY_AUTO_ENLARGE,
   MIN_SKY_DISC_PX,
@@ -153,26 +155,82 @@ describe("surface sky matches sunMoonPosition() (task 0029, ±0.1°)", () => {
   });
 });
 
+describe("landingAltDeg", () => {
+  /** Where the south point of the horizon lands (y from the top) when landing in a figure of `aspect`. */
+  function horizonY(aspect: number, lookAzDeg = 180): number | undefined {
+    const t = Date.parse("2026-12-21T19:30Z");
+    const frame = observerFrame(t, 50.94, 6.96);
+    const look = { lookAzDeg, lookAltDeg: landingAltDeg(aspect), fovDeg: 200 };
+    const pose = viewPose(surfaceView(SYSTEM_VIEW, look), [1, 0, 0], frame, aspect);
+    const local = { ...pose, forward: toLocal(frame, pose.forward), up: toLocal(frame, pose.up) };
+    const az = lookAzDeg * RAD_PER_DEG;
+    return projectDirection(local, [Math.sin(az), Math.cos(az), 0], aspect)?.y;
+  }
+
+  it("puts the horizon in the lower ~18 % of a wide figure (laptop, landscape phone)", () => {
+    for (const aspect of [1.4, 1.6, 2, 2.4]) {
+      expect(horizonY(aspect)).toBeCloseTo(1 - LANDING_GROUND_SHARE, 3);
+    }
+    // About 51° up on a laptop figure (the old fixed look was 15°: 41 % ground).
+    expect(landingAltDeg(1.6)).toBeCloseTo(51, 0);
+  });
+
+  it("on a tall figure (upright phone) stops before the top edge passes the zenith to the far horizon", () => {
+    for (const aspect of [0.6, 0.82, 0.95, 1.1]) {
+      const alt = landingAltDeg(aspect);
+      const y = horizonY(aspect) ?? 0;
+      // Ground at most ~27 % (360 px phone, 0.82; a very tall 0.6 figure: under 40 %), never less than asked.
+      expect(y).toBeLessThanOrEqual(1 - LANDING_GROUND_SHARE + 1e-9);
+      expect(y).toBeGreaterThan(aspect >= 0.8 ? 0.73 : 0.6);
+      // The point of the far horizon at the top edge's direction is not inside the view.
+      const t = Date.parse("2026-12-21T19:30Z");
+      const frame = observerFrame(t, 50.94, 6.96);
+      const pose = viewPose(
+        surfaceView(SYSTEM_VIEW, { lookAzDeg: 180, lookAltDeg: alt, fovDeg: 200 }),
+        [1, 0, 0],
+        frame,
+        aspect,
+      );
+      const local = { ...pose, forward: toLocal(frame, pose.forward), up: toLocal(frame, pose.up) };
+      const north = projectDirection(local, [0, 1, 0], aspect);
+      expect(north === null || north.y <= 1e-9).toBe(true);
+    }
+  });
+
+  it("falls back to 15° for a figure without size", () => {
+    expect(landingAltDeg(0)).toBe(15);
+    expect(landingAltDeg(Number.NaN)).toBe(15);
+    expect(landingAltDeg(1000)).toBe(15);
+  });
+});
+
 describe("landingLook", () => {
-  it("looks at the Sun by day, else the Moon, else towards the equator", () => {
+  const ASPECT = 1.6;
+  it("looks at the Sun by day, else the Moon, else towards the equator – the sky filling the figure", () => {
     const day = Date.parse("2026-06-21T11:30Z");
     const skyD = skyAt(day, observerFrame(day, 50.94, 6.96));
-    expect(landingLook(skyD, 50.94).lookAzDeg).toBeCloseTo(skyD.sun.azDeg, 9);
-    // The Sun at 62°: the view is raised to keep it in sight.
-    expect(skyD.sun.altDeg).toBeGreaterThan(60);
-    expect(landingLook(skyD, 50.94).lookAltDeg).toBeCloseTo(skyD.sun.altDeg - 30, 9);
+    expect(landingLook(skyD, 50.94, ASPECT).lookAzDeg).toBeCloseTo(skyD.sun.azDeg, 9);
+    expect(landingLook(skyD, 50.94, ASPECT).lookAltDeg).toBeCloseTo(landingAltDeg(ASPECT), 9);
     const night = Date.parse("2026-12-21T19:30Z");
     const skyN = skyAt(night, observerFrame(night, 50.94, 6.96));
     expect(skyN.sun.altDeg).toBeLessThan(0);
     expect(skyN.moon.altDeg).toBeGreaterThan(0);
-    expect(landingLook(skyN, 50.94).lookAzDeg).toBeCloseTo(skyN.moon.azDeg, 9);
-    // The Moon at 57°: 27°; a lower body keeps the view 15° up, the horizon in sight.
-    expect(landingLook(skyN, 50.94).lookAltDeg).toBeCloseTo(skyN.moon.altDeg - 30, 9);
-    const low = { ...skyN, moon: { ...skyN.moon, altDeg: 20 } };
-    expect(landingLook(low, 50.94).lookAltDeg).toBe(15);
+    expect(landingLook(skyN, 50.94, ASPECT).lookAzDeg).toBeCloseTo(skyN.moon.azDeg, 9);
     const down = { ...skyN, moon: { ...skyN.moon, altDeg: -5 } };
-    expect(landingLook(down, 50.94).lookAzDeg).toBe(180);
-    expect(landingLook(down, -33).lookAzDeg).toBe(0);
+    expect(landingLook(down, 50.94, ASPECT)).toEqual({
+      lookAzDeg: 180,
+      lookAltDeg: landingAltDeg(ASPECT),
+      fovDeg: 200,
+    });
+    expect(landingLook(down, -33, ASPECT).lookAzDeg).toBe(0);
+  });
+
+  it("on a very wide figure, a high body raises the view to 30° below it", () => {
+    const night = Date.parse("2026-12-21T19:30Z");
+    const skyN = skyAt(night, observerFrame(night, 50.94, 6.96));
+    const high = { ...skyN, moon: { ...skyN.moon, altDeg: 80 } };
+    expect(landingAltDeg(4)).toBeLessThan(30);
+    expect(landingLook(high, 50.94, 4).lookAltDeg).toBe(50);
   });
 });
 

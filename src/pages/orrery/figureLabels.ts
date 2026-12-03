@@ -44,6 +44,7 @@ import {
   orbitStartMs,
   sceneLayout,
 } from "./scene";
+import { orbitFade } from "./orbitLine";
 import { skyAt, starVisibility } from "./sky";
 import type { OrreryState } from "./state";
 
@@ -240,6 +241,7 @@ export function createFigureLabels(
           earthOrbitAu: earthPts,
           moonOrbitAu: moonPts,
           earthOrbitNearAu: earthOrbitNear(st.tMs, view.orbit.distance),
+          earthOrbitFadeFromAu: orbitFade(view.orbit.distance).fromAu,
           size,
         });
       }

@@ -39,6 +39,13 @@ export interface LabelRequest<K extends string = string> {
    * label must not sit nearer the other orbit); run lazily, as it may be costly.
    */
   accept?: (candidate: Rect) => boolean;
+  /**
+   * The first candidate is where the label belongs (a compass point above
+   * the horizon): it wins whenever it is entirely free, even over the spot
+   * the label kept from the last frame (task 0046). Keeping still holds
+   * among the other candidates.
+   */
+  preferFirst?: boolean;
 }
 
 /** Room for a label: other boxes and the figure's edge (`labelCost` adds a word space). */
@@ -84,7 +91,7 @@ export function discRect(p: Pt, radiusPx: number): Rect {
  * chosen box per key, or null for a label that has no free spot. `kept`
  * (optional, read and updated) remembers the spot each label had in the last
  * frame: a label stays there while the spot is still good enough (see
- * `KEEP_SPOT_COST`).
+ * `KEEP_SPOT_COST`), unless it has `preferFirst` and its first spot is free.
  */
 export function placeLabels<K extends string>(
   requests: readonly LabelRequest<K>[],
@@ -111,7 +118,8 @@ export function placeLabels<K extends string>(
       [best, bestCost] = [i, cost];
     });
     const lastId = kept?.get(req.key);
-    if (lastId !== undefined && best >= 0 && idOf(best) !== lastId) {
+    const firstFree = req.preferFirst === true && best === 0 && bestCost === 0;
+    if (lastId !== undefined && best >= 0 && idOf(best) !== lastId && !firstFree) {
       const i = req.candidates.findIndex((_, k) => idOf(k) === lastId);
       const c = req.candidates[i];
       if (c) {

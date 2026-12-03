@@ -110,6 +110,18 @@ describe("placeLabels", () => {
     expect(kept.get("a")).toBe("0");
   });
 
+  it("with preferFirst, goes back to the first spot as soon as it is free (task 0046)", () => {
+    const candidates = aroundPoint([100, 100], 10, SIZE);
+    const kept = new Map<string, string>();
+    const first = { rect: candidates[0] ?? { x: 0, y: 0, w: 0, h: 0 } };
+    const req = { key: "a", candidates, preferFirst: true };
+    expect(placeLabels([req], [first], [], BOUNDS, kept).get("a")).toEqual(candidates[1]);
+    expect(placeLabels([req], [], [], BOUNDS, kept).get("a")).toEqual(candidates[0]);
+    // Among the other spots, keeping still holds: left kept while right is taken and above free.
+    placeLabels([req], [first], [], BOUNDS, kept);
+    expect(placeLabels([req], [first], [], BOUNDS, kept).get("a")).toEqual(candidates[1]);
+  });
+
   it("names candidates by their ids when given", () => {
     const candidates = aroundPoint([100, 100], 10, SIZE);
     const kept = new Map([["a", "left"]]);

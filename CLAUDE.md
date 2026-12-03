@@ -40,6 +40,10 @@ French, Polish (task 0014), each under its own path prefix `/de/ /en/ /fr/ /pl/`
   the night sky (task 0037); calm motion – throttled readout with a phase
   icon, labels that keep their spot, fixed orbit dashes, time slowed to
   ≤ 1 h/s on the ground, a gentle landing and a take-off detent (task 0039).
+  Landing looks up so the sky fills the figure (horizon ~18 % above the
+  bottom, from the figure's aspect), compass labels on the zenith side of
+  the horizon, the Earth's orbit cut behind the camera and faded with
+  distance in close-ups (task 0046).
   On the ground a wide view (stereographic, up to 200° across: E–S–W on a
   laptop and an upright phone), Sun and Moon enlarged in wide views and true
   when zoomed in, the Moon's dark side faintly shown, a level horizon (task 0040).
@@ -135,6 +139,7 @@ src/
                             #   projection.ts (perspective … stereographic, task 0040),
                             #   sky.ts (observer's sky, sky colours), compass.ts, tours.ts ("things to try"),
                             #   labelSpots.ts + labelPlacement.ts (pure: where labels go, never overlapping),
+                            #   orbitLine.ts (Earth's orbit cut behind the camera, faded with distance),
                             #   figureLabels.ts (HTML labels over the canvas),
                             #   render/*.ts (three.js wrapped: renderer, cameraRig (OrbitControls + own zoom / look),
                             #   bodies, orbits, sky (surface scene), theme),
@@ -496,7 +501,14 @@ visitor privacy. Background and review findings: task 0016.
   `flightDepth` (descent stretched); entering the descent caps the speed
   (`speedForView`, task 0039). Orbits are sampled from whole periods after
   J2000 (`orbitStartMs`), so the dashes never turn; label spots are kept
-  between frames (`placeLabels(…, kept)`) while the scale does not jump. The surface view is its own small
+  between frames (`placeLabels(…, kept)`) while the scale does not jump;
+  a request with `preferFirst` (compass points) returns to its first spot
+  as soon as it is free (task 0046). The look on landing comes from
+  `landingLook(sky, lat, aspect)` / `landingAltDeg(aspect)` in `sky.ts`
+  (`DEFAULT_LOOK` is only the fallback). GPUs drop a line segment with an
+  end behind the camera: the Earth's orbit is drawn from `orbitInFront`
+  (`orbitLine.ts`: cut in front of the camera, faded beyond 10–30 camera
+  distances); any new long line seen from close by needs the same. The surface view is its own small
   scene in the observer's local frame (`render/sky.ts`, conversion
   `localToRenderFrame()` in `frame.ts`), drawn over the space scene and
   faded in at the end of the descent, its horizon lowered to the Earth's

@@ -2,14 +2,13 @@
 
 Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 
-> **Next:** 0046 (ground view framing and labels – the 3D model is now the
-> start page, 0044 done), 0038 (needs the owner's phone), 0021 (Node 26 LTS with
-> Dependabot PR #1 – Node 22 support ends 2027-04-30), Phase 2. 0020
-> (TypeScript 7, Dependabot PR #2, red CI) stays parked until
-> typescript-eslint supports TS 7 (re-checked 2026-12-01). (0042, the
-> critical `cross-spawn` audit finding that blocked CI, is fixed; 0017's
-> privacy policy is live; the imprint, 0048, is skipped for now – owner,
-> 2026-12-03.)
+> **Next:** 0049 (visual baselines miss label and nav changes – found in
+> 0046: stale baselines passed CI), 0038 (needs the owner's phone; now also
+> the upright landing view of 0046), 0021 (Node 26 LTS with Dependabot PR #1
+> – Node 22 support ends 2027-04-30), Phase 2. 0020 (TypeScript 7,
+> Dependabot PR #2, red CI) stays parked until typescript-eslint supports
+> TS 7 (re-checked 2026-12-01). (0046, the ground view framing, is done;
+> the imprint, 0048, is skipped for now – owner, 2026-12-03.)
 
 Each item links to a task file in [`tasks/`](tasks/). Items in later phases
 without a task file are ideas; write the task file (from
@@ -83,6 +82,7 @@ Goal: confidence that changes don't break pages; accessible and consistent.
 | 16 | 0009 | [Accessibility audit and fixes](tasks/0009-accessibility-audit.md) | 0007, 0035 | ✅ |
 | 16a | 0045 | [Sunset page in the same design as the other two pages](tasks/0045-sunset-design-like-other-pages.md) | 0008, 0044 | ⬜ |
 | 16b | 0047 | [44 px touch targets for text links on the explainer pages](tasks/0047-orrery-small-text-links.md) | 0009 | ⬜ |
+| 16c | 0049 | [Visual baselines miss label and nav changes (tolerance too loose)](tasks/0049-visual-baselines-too-tolerant.md) | 0019 | ⬜ |
 
 Why this order:
 - **0014 first:** every later task adds UI strings; the later localization
@@ -103,6 +103,9 @@ Why this order:
   pulled together.
 - **0047** (found in 0017, 2026-12-02): two orrery links are 39 px tall;
   small, after 0045 (or together with it).
+- **0049** (found in 0046, 2026-12-03) goes first of the open Phase 1
+  tasks: stale screenshot baselines passed CI, so the visual check can miss
+  real regressions.
 
 Parked (owner decision, 2026-11-29):
 
@@ -146,7 +149,7 @@ storage change goes into it.
 | E11 | 0038 | [Check on a real phone (owner)](tasks/0038-orrery-real-phone-check.md) | 0037 | ⬜ |
 | E12 | 0043 | [Fewer repeated degree labels in the wide view](tasks/0043-orrery-zenith-degree-labels.md) | 0040 | ✅ |
 | E13 | 0044 | [3D model becomes the main page (`/{lang}/`)](tasks/0044-orrery-as-main-page.md) | – | ✅ |
-| E14 | 0046 | [Less ground on landing, compass labels, Earth's orbit near the Earth](tasks/0046-orrery-ground-view-framing-and-labels.md) | 0040, 0043 | ⬜ |
+| E14 | 0046 | [Less ground on landing, compass labels, Earth's orbit near the Earth](tasks/0046-orrery-ground-view-framing-and-labels.md) | 0040, 0043 | ✅ |
 
 Why this order:
 - **0025 first:** the rendering library (three.js – the site's first runtime
@@ -169,7 +172,7 @@ Why this order:
   tidied the wide view's degree labels (done). **0044** makes the 3D model
   the page visitors see first (owner request, 2026-12-01; done). **0046** fixes
   what the owner saw on the ground and near the Earth (2026-12-01) – right
-  after 0044, since the 3D model is then the first page visitors see.
+  after 0044, since the 3D model is then the first page visitors see (done).
 
 ## Phase 2 – Better astronomy
 

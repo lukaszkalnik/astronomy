@@ -35,7 +35,8 @@ export default {
 
   // Legend
   legendHeading: "Was die Linien zeigen",
-  legendEarthOrbit: "Bahn der Erde um die Sonne (durchgezogen)",
+  legendEarthOrbit:
+    "Bahn der Erde um die Sonne (durchgezogen). Aus der Nähe siehst du nur ihr Stück bei der Erde – weiter weg verblasst sie.",
   legendMoonOrbit: "Bahn des Mondes um die Erde (gestrichelt)",
   legendAxis: "Erdachse: die Linie durch Nord- und Südpol, um die sich die Erde dreht",
 

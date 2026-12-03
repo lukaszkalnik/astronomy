@@ -30,7 +30,8 @@ export default {
   noWebglOthers: "Ces explications fonctionnent sans graphismes 3D :",
 
   legendHeading: "Ce que montrent les lignes",
-  legendEarthOrbit: "Orbite de la Terre autour du Soleil (trait plein)",
+  legendEarthOrbit:
+    "Orbite de la Terre autour du Soleil (trait plein). De près, on n’en voit que la partie proche de la Terre – plus loin, elle s’estompe.",
   legendMoonOrbit: "Orbite de la Lune autour de la Terre (tirets)",
   legendAxis:
     "Axe de la Terre : la ligne qui passe par les pôles Nord et Sud et autour de laquelle la Terre tourne",

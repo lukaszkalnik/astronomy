@@ -120,16 +120,16 @@ export function wireControls(deps: ControlsDeps): Controls {
 
   // View presets (tasks 0028, 0029): the system view fits the figure's current shape.
   const look = (): SurfaceLook => deps.getState().view.look;
+  const aspect = (): number => el.canvas.clientWidth / Math.max(1, el.canvas.clientHeight);
   el.viewSystem.addEventListener("click", () => {
-    const aspect = el.canvas.clientWidth / Math.max(1, el.canvas.clientHeight);
-    deps.moveCamera(orbitView(systemViewCamera(aspect), look()), true);
+    deps.moveCamera(orbitView(systemViewCamera(aspect()), look()), true);
   });
   el.viewEarth.addEventListener("click", () => {
     const earth = earthHeliocentricAu(deps.getState().tMs);
     deps.moveCamera(orbitView(earthViewCamera(earth), look()), true);
   });
   el.viewSurface.addEventListener("click", () => {
-    deps.moveCamera(standOnEarthView(deps.getState()), true);
+    deps.moveCamera(standOnEarthView(deps.getState(), aspect()), true);
   });
   // "Things to try" (task 0030): a view and a speed, time running, the figure in sight.
   for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-tour]")) {
@@ -137,8 +137,7 @@ export function wireControls(deps: ControlsDeps): Controls {
       const key = parseTour(btn.dataset["tour"]);
       if (!key) return;
       const st = deps.getState();
-      const aspect = el.canvas.clientWidth / Math.max(1, el.canvas.clientHeight);
-      const { view, speed } = tourView(key, st, aspect);
+      const { view, speed } = tourView(key, st, aspect());
       deps.update({ ...st, speed, playing: true }, undefined, true);
       deps.moveCamera(view, true);
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -153,7 +152,7 @@ export function wireControls(deps: ControlsDeps): Controls {
   el.canvas.addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const st = deps.getState();
-    const next = viewAfterKey(st.view, e.key, landingFor(st));
+    const next = viewAfterKey(st.view, e.key, landingFor(st, aspect()));
     if (!next) return;
     e.preventDefault();
     deps.moveCamera(next, false);
