@@ -9,6 +9,7 @@
 import { AmbientLight, Color, PointLight, Scene, WebGLRenderer } from "three";
 import { earthHeliocentricAu, observerFrame, RAD_PER_DEG, type Vec3 } from "../../../lib/astro";
 import { renderPixelRatio, rotationToRenderFrame, toRenderFrame } from "../frame";
+import { orbitFade, orbitInFront } from "../orbitLine";
 import type { CameraPose } from "../pose";
 import { scaleForCamera } from "../scale";
 import {
@@ -25,7 +26,7 @@ import type { OrreryState } from "../state";
 import type { ViewState } from "../view";
 import { createEarth, createMoon, createSun } from "./bodies";
 import { createCameraRig, type CameraRigOptions } from "./cameraRig";
-import { createOrbitLine } from "./orbits";
+import { createFadingLine, createOrbitLine } from "./orbits";
 import { createSkyLayer } from "./sky";
 import type { SceneTheme } from "./theme";
 
@@ -110,11 +111,13 @@ export function createSceneRenderer(
     renderer.capabilities.getMaxAnisotropy(),
   );
   const moon = createMoon(theme);
-  const earthOrbit = createOrbitLine(theme.earthOrbit, false);
+  const earthOrbit = createFadingLine(theme.earthOrbit);
   const moonOrbit = createOrbitLine(theme.moonOrbit, true);
   scene.add(sun.object, earth.object, moon.object, earthOrbit.object, moonOrbit.object);
 
   let earthOrbitAt: number | null = null;
+  let earthOrbitPts: Vec3[] = [];
+  let earthOrbitDrawn = "";
   let moonOrbitAt: number | null = null;
   let lastScaleS: number | null = null;
 
@@ -139,7 +142,7 @@ export function createSceneRenderer(
       const { view, pose } = rig.update(st.view, {
         earthAu,
         frame,
-        landing: landingLook(sky, latDeg),
+        landing: landingLook(sky, latDeg, rig.camera.aspect),
       });
       const aspect = rig.camera.aspect;
       const pxPerDeg = pxPerRadAtCentre(pose, Math.max(1, canvas.clientHeight)) * RAD_PER_DEG;
@@ -152,7 +155,7 @@ export function createSceneRenderer(
         bodyScale: skyBodyScale(pxPerDeg, st.enlargeSky),
       };
       renderer.clear();
-      if (pose.skyFade < 1) drawSpace(st, view);
+      if (pose.skyFade < 1) drawSpace(st, view, pose);
       if (pose.skyFade > 0) {
         skyLayer.render(renderer, {
           forward: drawn.localForward,
@@ -173,7 +176,7 @@ export function createSceneRenderer(
   };
 
   /** The space scene: Sun, Earth, Moon and orbits at the scale for the view. */
-  function drawSpace(st: OrreryState, view: ViewState): void {
+  function drawSpace(st: OrreryState, view: ViewState, pose: CameraPose): void {
     const cam = view.orbit;
     const sc = scaleForCamera(cam);
     const layout = sceneLayout(st.tMs, sc);
@@ -196,8 +199,21 @@ export function createSceneRenderer(
     // Moon's dashes – stay put while time runs (task 0039); again when the scale changes.
     const earthStart = orbitStartMs(st.tMs, EARTH_ORBIT_PERIOD_MS);
     if (earthOrbitAt !== earthStart) {
-      earthOrbit.setPoints(earthOrbitAu(st.tMs, EARTH_ORBIT_POINTS).map(toRender));
+      earthOrbitPts = earthOrbitAu(st.tMs, EARTH_ORBIT_POINTS);
       earthOrbitAt = earthStart;
+      earthOrbitDrawn = "";
+    }
+    // Cut behind the camera and faded with distance (task 0046): again whenever the camera moves.
+    const drawnKey = [...pose.positionAu, ...pose.forward, view.orbit.distance].join();
+    if (earthOrbitDrawn !== drawnKey) {
+      const parts = orbitInFront(
+        earthOrbitPts,
+        pose.positionAu,
+        pose.forward,
+        orbitFade(view.orbit.distance),
+      );
+      earthOrbit.setParts(parts.map((part) => part.map((q) => ({ ...q, p: toRender(q.p) }))));
+      earthOrbitDrawn = drawnKey;
     }
     const moonStart = orbitStartMs(st.tMs, MOON_ORBIT_PERIOD_MS);
     if (rescaled || moonOrbitAt !== moonStart) {

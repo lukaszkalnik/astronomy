@@ -1,6 +1,6 @@
 # 0046 – Orrery: less ground on landing, compass labels above the horizon, Earth's orbit near the Earth
 
-- **Status:** todo
+- **Status:** done
 - **Phase:** 4 (orrery follow-up)
 - **Depends on:** 0040, 0043
 - **Estimate:** M
@@ -70,16 +70,73 @@ screenshots) are fixed or made understandable:
 - Moving the camera of the "Earth close up" preset.
 
 ## Acceptance criteria
-- [ ] Landing shows mostly sky (horizon in the lower ~15–20 %) on desktop and 360 px
-- [ ] Compass labels return above the horizon; failing test first, no new flicker (video)
-- [ ] Earth's orbit near the Earth confirmed correct and made readable (decision logged)
-- [ ] Screenshots in fr and pl, desktop and 360 px; baselines reviewed
-- [ ] `npm run check`, build, E2E green
-- [ ] Docs updated (CLAUDE.md orrery notes if `DEFAULT_LOOK` changes, Roadmap)
+- [x] Landing shows mostly sky (horizon in the lower ~15–20 %) on desktop and 360 px
+  (desktop 18 %; an upright 360 px phone ≈ 25 %, see log)
+- [x] Compass labels return above the horizon; failing test first, no new flicker (video)
+- [x] Earth's orbit near the Earth confirmed correct and made readable (decision logged)
+- [x] Screenshots in fr and pl, desktop and 360 px; baselines reviewed
+- [x] `npm run check`, build, E2E green
+- [x] Docs updated (CLAUDE.md orrery notes, Roadmap)
 
 ## Open questions
-- Item 3: fade, text, or both? Proposed: fade (it removes the odd flat part)
-  plus one sentence in the glossary.
+- Item 3: fade, text, or both? → both (see log).
 
 ## Notes / log
 - Planned 2026-12-01 from the owner's screenshots.
+- Done 2026-12-03.
+- **1. Landing look.** `landingAltDeg(aspect)` (`sky.ts`) puts the horizon
+  in the middle of the widest (200°, stereographic) view
+  `LANDING_GROUND_SHARE` = 18 % above the bottom: ~51° up at aspect 1.6,
+  46° in the 1152 × 643 desktop figure. On a tall figure it stops where the
+  top edge would reach the far horizon (ground upside down at the top):
+  68° on a 360 px phone (figure 0.81), ground ≈ 25 % there – the closest
+  the 200° view allows without ground at the top; the owner checks it on
+  the phone (added to 0038). The stereographic horizon is a circle, so the
+  lower corners still show ground (east and west sit at mid-height at the
+  sides). `landingLook`, `landingFor` and `standOnEarthView` take the
+  figure's aspect (preset chip, tours, keys, scroll-down landing).
+  `DEFAULT_LOOK` (15° up) stays as the fallback (no figure size; links
+  always carry `lalt`).
+- **2. Compass label below the horizon.** Reproduced in
+  `labelSpots.test.ts` (W's spot above blocked for one frame, then free:
+  W stayed below because the kept spot was still "good enough"). Fix: a
+  request can set `preferFirst` (`labelPlacement.ts`): its first candidate
+  wins whenever it is entirely free, keeping still holds among the others;
+  compass labels use it. Found on the way: with the higher look on a phone
+  the horizon is a full circle, and "above" on screen put the labels of
+  the far side (north, behind you) outside it, on the ground. Compass
+  labels now go towards the zenith (`boxAlong`, the direction to the same
+  azimuth 5° up), which is straight up in the usual view. Video review
+  (desktop + 360 px, descent and a pan with labels logged every 100 ms):
+  no back-and-forth jumps; desktop 0 blinks; on the phone a few labels
+  appear / disappear at the figure's edge while the horizon circle turns
+  (5° per frame in the test pan) – no flicker.
+- **3. Earth's orbit near the Earth.** Not only perspective: it was a
+  rendering bug. The orbit is drawn from 360 samples (one per day, 2.6
+  million km apart); in close-ups (e.g. "one day", 0.003 AU) the sample on
+  the camera side lies *behind* the camera, and the GPU (SwiftShader here;
+  the owner's screenshot shows the same) drops a line segment with one end
+  behind the camera entirely – confirmed with a bare three.js page, with
+  and without the log depth buffer, near plane 1e-6 and 1e-4. So the
+  segment through the Earth vanished, leaving only the far stub that bends
+  onto the plane's horizon. Fix (`orbitLine.ts`, pure, tested):
+  `orbitInFront` cuts the loop 1e-5 AU in front of the camera, and the line
+  fades out between 10 and 30 camera distances (`orbitFade`), so the far
+  part piling up on the horizon is gone; whole system and "Earth close up"
+  are unchanged (fade starts beyond the orbit). Labels anchor only on the
+  unfaded part (`earthOrbitFadeFromAu`). Tests: the sampled orbit passes
+  within the Earth's true radius every day of a year; in the "one day"
+  close-up the drawn line runs through the Earth's disc and out to both
+  sides. Decision: (c) both – plus one sentence in the legend ("Close up
+  you only see the part near the Earth – farther away it fades out", all
+  four languages) rather than the ecliptic glossary entry, which stays at
+  two sentences. The Moon's orbit has no such segment (the camera is near
+  the Earth, far from the Moon's orbit compared to its sample spacing).
+- **Baselines.** Regenerated: the orrery surface views (compass labels
+  move a few px along the horizon's normal). Regenerating showed stale
+  baselines that had passed CI under the loose tolerance (degree labels
+  from before 0043, the header nav from before 0044 on the moon path and
+  sunset full-page shots): regenerated too, and the tolerance gap is
+  tracked as **task 0050** (next after this task).
+- Leftovers → tasks: phone landing view to be judged by the owner →
+  **0038** (requirement 2); visual tolerance → **0050**.

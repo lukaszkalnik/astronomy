@@ -115,6 +115,11 @@ export interface SpaceInput {
    * frame, AU): in close-ups the label goes on its part in view (task 0039).
    */
   earthOrbitNearAu?: readonly Vec3[];
+  /**
+   * Distance from the camera (AU) beyond which the Earth's orbit fades out
+   * (orbitLine.ts, task 0046): no label anchors and no line to avoid there.
+   */
+  earthOrbitFadeFromAu?: number;
   size(key: SpaceLabelKey): Size;
 }
 
@@ -336,7 +341,10 @@ export function spaceLabelSpots(inp: SpaceInput): Spots<SpaceLabelKey> {
   }
 
   const project = (pts: readonly Vec3[]): (Pt | null)[] => pts.map((q) => pointToPx(pose, q, vp));
-  const earthOrbit = project(inp.earthOrbitAu);
+  const fadeFrom = inp.earthOrbitFadeFromAu ?? Infinity;
+  const earthOrbit = inp.earthOrbitAu.map((q) =>
+    length(sub(q, pose.positionAu)) <= fadeFrom ? pointToPx(pose, q, vp) : null,
+  );
   const moonOrbit = project(inp.moonOrbitAu);
   const earthNear = inp.earthOrbitNearAu ? project(inp.earthOrbitNearAu) : earthOrbit;
   // Lines labels keep off: the dense arc near the Earth as well, where the samples are far apart.
@@ -403,6 +411,20 @@ export const GRID_ALTITUDES_DEG = [30, 60];
 export const GRID_LABEL_AZIMUTHS_DEG = [0, 45, 90, 135, 180, 225, 270, 315];
 /** Least distance between the two degree labels of a circle, CSS px. */
 export const GRID_LABEL_GAP_PX = 140;
+
+/** A compass point's label goes towards the direction this many degrees above its point of the horizon. */
+const COMPASS_UP_DEG = 5;
+
+/**
+ * A box of `size` next to `p` in the unit direction `dir` (screen px): its
+ * nearest edge `gapPx` from the point along `dir` (for dir = up: centred above it).
+ */
+export function boxAlong(p: Pt, dir: Pt, gapPx: number, size: Size): Rect {
+  const reach = gapPx + Math.abs(dir[0]) * (size.w / 2) + Math.abs(dir[1]) * (size.h / 2);
+  const cx = p[0] + dir[0] * reach;
+  const cy = p[1] + dir[1] * reach;
+  return { x: cx - size.w / 2, y: cy - size.h / 2, w: size.w, h: size.h };
+}
 
 /** Unit vector in the local frame (east, north, up) at azimuth / altitude (deg). */
 export function localDirection(azDeg: number, altDeg: number): Vec3 {
@@ -473,13 +495,17 @@ export function surfaceLabelSpots(inp: SurfaceInput): Spots<string> {
     const p = directionToPx(pose, localDirection(azDeg, -inp.horizonDipDeg), vp);
     if (!p || !inside(p, vp)) continue;
     const k = compassLabelKey(key);
-    const { w, h } = inp.size(k);
+    const size = inp.size(k);
+    // "Above" is towards the zenith: straight up in a view along the horizon,
+    // but down where the horizon curves over the top of a tall view (task 0046).
+    const up = directionToPx(pose, localDirection(azDeg, COMPASS_UP_DEG - inp.horizonDipDeg), vp);
+    const len = up ? Math.hypot(up[0] - p[0], up[1] - p[1]) : 0;
+    const dir: Pt = up && len > 0 ? [(up[0] - p[0]) / len, (up[1] - p[1]) / len] : [0, -1];
     requests.push({
       key: k,
-      candidates: [
-        { x: p[0] - w / 2, y: p[1] - 4 - h, w, h },
-        { x: p[0] - w / 2, y: p[1] + 4, w, h },
-      ],
+      candidates: [boxAlong(p, dir, 4, size), boxAlong(p, [-dir[0], -dir[1]], 4, size)],
+      // Below the horizon only while the spot above is taken (task 0046).
+      preferFirst: true,
     });
   }
   // The circles' degrees (task 0043): at most two per circle – the one

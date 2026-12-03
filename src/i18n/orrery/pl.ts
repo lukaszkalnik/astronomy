@@ -29,7 +29,8 @@ export default {
   noWebglOthers: "Te objaśnienia działają bez grafiki 3D:",
 
   legendHeading: "Co pokazują linie",
-  legendEarthOrbit: "Orbita Ziemi wokół Słońca (linia ciągła)",
+  legendEarthOrbit:
+    "Orbita Ziemi wokół Słońca (linia ciągła). Z bliska widać tylko jej odcinek przy Ziemi – dalej linia zanika.",
   legendMoonOrbit: "Orbita Księżyca wokół Ziemi (linia przerywana)",
   legendAxis: "Oś Ziemi: linia przez biegun północny i południowy, wokół której Ziemia się obraca",
 

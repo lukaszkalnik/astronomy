@@ -6,6 +6,9 @@ import { placeLabels } from "./labelPlacement";
 import {
   alongVisibleLine,
   angularRadiusPx,
+  boxAlong,
+  directionToPx,
+  localDirection,
   compassLabelKey,
   distanceToLinePx,
   GRID_ALTITUDES_DEG,
@@ -228,6 +231,78 @@ describe("surface labels (task 0030)", () => {
     );
     // By day no planet is labelled.
     expect(spots(152).requests.some((r) => r.key.startsWith("planet."))).toBe(false);
+  });
+
+  it("puts compass points on the zenith side of the horizon, also where it curves over the top of a phone (task 0046)", () => {
+    const vp = { w: 330, h: 400 };
+    const v = surfaceView(
+      { distance: 0, azimuthDeg: 0, elevationDeg: 0 },
+      { lookAzDeg: 180, lookAltDeg: 68, fovDeg: SURFACE_FOV_MAX_DEG },
+    );
+    const pose = viewPose(v, earthHeliocentricAu(T), frame, vp.w / vp.h);
+    const local = {
+      forward: toLocal(frame, pose.forward),
+      up: toLocal(frame, pose.up),
+      fovDeg: pose.fovDeg,
+      stereo: pose.stereo,
+    };
+    const sky = skyAt(T, frame);
+    const s = surfaceLabelSpots({
+      pose: local,
+      vp,
+      sky,
+      bodyScale: 1,
+      horizonDipDeg: 0,
+      starVisibility: starVisibility(sky.sun.altDeg),
+      size: () => SIZE,
+    });
+    const zenith = directionToPx(local, [0, 0, 1], vp) ?? [0, 0];
+    const compass = s.requests.filter((r) => r.key.startsWith("compass."));
+    // North-east (behind the observer) is in view near the top: its label goes below its point.
+    expect(compass.map((r) => r.key)).toContain(compassLabelKey("compassNE"));
+    for (const r of compass) {
+      const az = { N: 0, NE: 45, E: 90, SE: 135, S: 180, SW: 225, W: 270, NW: 315 }[
+        r.key.replace("compass.compass", "") as "N"
+      ];
+      const p = directionToPx(local, localDirection(az, 0), vp) ?? [0, 0];
+      const box = r.candidates[0] ?? { x: 0, y: 0, w: 0, h: 0 };
+      const centre = [box.x + box.w / 2, box.y + box.h / 2] as const;
+      const d = (q: readonly [number, number]) => Math.hypot(q[0] - zenith[0], q[1] - zenith[1]);
+      expect(d(centre)).toBeLessThan(d(p));
+    }
+  });
+
+  it("a compass point goes back above the horizon once that spot is free again (task 0046)", () => {
+    // Pan towards the west: in one frame the spot above W is taken (here by a
+    // box standing in for a planet's or a degree label), so W goes below …
+    const key = compassLabelKey("compassW");
+    const kept = new Map<string, string>();
+    const place = (lookAzDeg: number, blockAbove: boolean) => {
+      const s = spots(lookAzDeg);
+      const w = s.requests.find((r) => r.key === key);
+      const above = w?.candidates[0];
+      const blockers = blockAbove && above ? [{ rect: above }] : [];
+      return {
+        above,
+        box: placeLabels(s.requests, [...s.obstacles, ...blockers], s.lines, BOUNDS, kept).get(key),
+      };
+    };
+    const first = place(250, true);
+    expect(first.box).not.toEqual(first.above);
+    expect(first.box).toEqual(spots(250).requests.find((r) => r.key === key)?.candidates[1]);
+    // … and in the next frames, the spot above free again, W is back above the horizon.
+    for (const az of [251, 252]) {
+      const next = place(az, false);
+      expect(next.box).toEqual(next.above);
+    }
+  });
+});
+
+describe("boxAlong", () => {
+  it("puts the box next to the point in the given direction, its near edge the gap away", () => {
+    expect(boxAlong([100, 100], [0, -1], 4, SIZE)).toEqual({ x: 65, y: 81, w: 70, h: 15 });
+    expect(boxAlong([100, 100], [0, 1], 4, SIZE)).toEqual({ x: 65, y: 104, w: 70, h: 15 });
+    expect(boxAlong([100, 100], [1, 0], 4, SIZE)).toEqual({ x: 104, y: 92.5, w: 70, h: 15 });
   });
 });
 

@@ -13,6 +13,7 @@ import {
   BRIGHT_STARS,
   brightStarDirection,
   DEG_PER_RAD,
+  RAD_PER_DEG,
   dot,
   horizontalInFrame,
   length,
@@ -29,7 +30,8 @@ import {
   type PlanetKey,
   type Vec3,
 } from "../../lib/astro";
-import { DEFAULT_LOOK, type SurfaceLook } from "./view";
+import { angleAtDistance, radialDistance, stereoForFov } from "./projection";
+import { DEFAULT_LOOK, LOOK_ALT_MAX_DEG, SURFACE_FOV_MAX_DEG, type SurfaceLook } from "./view";
 
 export interface SkyBody {
   /** Direction from the observer, local frame (east, north, up), unit vector. */
@@ -158,19 +160,45 @@ export function planetLabelled(
 }
 
 /**
- * Look on landing (descent, "Stand on the Earth"): towards the Sun if it is
- * up, else the Moon if it is up, else the equator (south on the northern
- * hemisphere, north on the southern). The view is aimed 15° up, so the
- * horizon with its compass points is in view; a body higher than 45° (near
- * the top edge of the widest view on a wide figure) raises it to 30° below the body.
+ * Share of the figure's height below the horizon on landing, in the middle
+ * of the figure (task 0046): the ground shows nothing, so the sky fills the rest.
  */
-export function landingLook(sky: Sky, latDeg: number): SurfaceLook {
+export const LANDING_GROUND_SHARE = 0.18;
+
+/**
+ * Look altitude on landing (deg) for a figure of `aspect` (width / height),
+ * in the widest view: the horizon in the middle of the figure lies
+ * `LANDING_GROUND_SHARE` of the height above the bottom edge (about 51° up on
+ * a wide laptop figure). On a tall figure (upright phone) it stops where the
+ * top edge would pass the zenith down to the far horizon – there would be
+ * ground upside down at the top – so the ground there takes a little more.
+ * Never below `DEFAULT_LOOK`'s altitude.
+ */
+export function landingAltDeg(aspect: number): number {
+  if (!(aspect > 0) || !Number.isFinite(aspect)) return DEFAULT_LOOK.lookAltDeg;
+  const p = stereoForFov(SURFACE_FOV_MAX_DEG);
+  const halfHeight = radialDistance((SURFACE_FOV_MAX_DEG / 2) * RAD_PER_DEG, p) / aspect;
+  const wantedDeg = angleAtDistance((1 - 2 * LANDING_GROUND_SHARE) * halfHeight, p) * DEG_PER_RAD;
+  const topDeg = angleAtDistance(halfHeight, p) * DEG_PER_RAD;
+  return Math.max(DEFAULT_LOOK.lookAltDeg, Math.min(wantedDeg, 180 - topDeg, LOOK_ALT_MAX_DEG));
+}
+
+/**
+ * Look on landing (descent, "Stand on the Earth") for a figure of `aspect`:
+ * towards the Sun if it is up, else the Moon if it is up, else the equator
+ * (south on the northern hemisphere, north on the southern). The view is
+ * aimed `landingAltDeg(aspect)` up, so the sky fills most of the figure and
+ * the horizon with its compass points stays in view; on a very wide figure a
+ * body higher than that + 30° raises it to 30° below the body (at most 60°).
+ */
+export function landingLook(sky: Sky, latDeg: number, aspect: number): SurfaceLook {
+  const lookAltDeg = landingAltDeg(aspect);
   const up = [sky.sun, sky.moon].find((b) => b.altDeg > 0);
-  if (!up) return { ...DEFAULT_LOOK, lookAzDeg: latDeg < 0 ? 0 : 180 };
+  if (!up) return { ...DEFAULT_LOOK, lookAzDeg: latDeg < 0 ? 0 : 180, lookAltDeg };
   return {
     ...DEFAULT_LOOK,
     lookAzDeg: up.azDeg,
-    lookAltDeg: Math.min(60, Math.max(DEFAULT_LOOK.lookAltDeg, up.altDeg - 30)),
+    lookAltDeg: Math.max(lookAltDeg, Math.min(60, up.altDeg - 30)),
   };
 }
 

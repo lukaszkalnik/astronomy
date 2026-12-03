@@ -23,12 +23,18 @@ needs the owner's device.
    running, "Earth close up", on the ground at night (e.g. `?d=2028-02-21T19:00Z&dist=0.00013&az=40&el=10&desc=1&laz=245&lalt=20&fov=110&place=cologne`,
    Venus and Saturn), the widest view on the ground (same link with
    `fov=200`, task 0040), and say whether it stutters.
-2. If it does: lower the per-frame work (e.g. lay out labels every second
+2. **Owner (task 0046):** tap "Stand on the Earth" with the phone upright:
+   the view now looks about 68° up, so the sky is a large disc with the
+   horizon around it (ground ≈ 25 % at the bottom in the middle, more in
+   the corners; north behind you at the top). Say whether that reads well,
+   or whether a lower look (more ground, but no sky "upside down" at the
+   top) is better – `landingAltDeg` in `src/pages/orrery/sky.ts`.
+3. If it stutters: lower the per-frame work (e.g. lay out labels every second
    frame while time runs, fewer orbit points, skip the readout / planet
    positions when unchanged) and measure again.
 
 ## Acceptance criteria
-- [ ] Owner's result recorded here
+- [ ] Owner's result recorded here (speed, and the upright landing view of 0046)
 - [ ] If changed: `npm run check`, build, E2E green; Roadmap updated
 
 ## Notes / log
