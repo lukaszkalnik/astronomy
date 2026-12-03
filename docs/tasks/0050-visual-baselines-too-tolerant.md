@@ -40,7 +40,7 @@ the check itself is still open.
 
 ## Acceptance criteria
 - [x] A changed label / nav order fails the visual test (shown once, then reverted)
-- [ ] CI green on three consecutive runs
+- [x] CI green on three consecutive runs
 - [x] task 0019 notes and CLAUDE.md "Visual regression" updated
 
 ## Notes / log
@@ -97,3 +97,5 @@ the check itself is still open.
   - Found: back-to-back local runs sometimes stop before the first test on
     Vite's preview lock (2 of 7 runs) – not a test flake, local only →
     task 0051 (Roadmap 16e, low).
+  - CI: run 47223070087 (234b071) green on attempts 1, 2 and 3 – no
+    flakes with the 10 / 100 px budgets.
