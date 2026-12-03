@@ -1,6 +1,7 @@
 # CLAUDE.md
 
-Guidance for working in this repository. Read this first, then `docs/Roadmap.md`
+Guidance for working in this repository. Read this first, pull `main` (Workflow 0),
+then `docs/Roadmap.md`
 and the task file you are working on in `docs/tasks/`.
 
 > **Standing owner rule – every problem you run into becomes a task, at once.**
@@ -191,6 +192,11 @@ npm audit --audit-level=high  # dependency audit (also runs in CI)
 ## Development rules
 
 ### Workflow
+0. **Pull `main` before starting a task** (owner rule, 2026-12-03). Run
+   `git fetch origin main` and merge it into the working branch
+   (`git merge --ff-only origin/main`, or a normal merge if the branch has
+   its own commits) *before* reading the Roadmap and picking the task – the
+   Roadmap on an outdated branch can name a task that is already done.
 1. Every non-trivial change belongs to a task in `docs/tasks/`. If none exists,
    write one first (copy `docs/tasks/0000-template.md`), then implement.
 2. Work through the task's acceptance criteria; tick them off in the task file
