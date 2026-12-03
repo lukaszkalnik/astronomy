@@ -156,7 +156,7 @@ src/
     base.css                # reset, focus, form control base; imports tokens.css
     site.css                # site header/nav/footer – tokens only
     fonts/<family>.css      # @font-face per family + woff2 files + LICENSES/
-tests/e2e/                  # Playwright specs
+tests/e2e/                  # Playwright specs; fonts.conf = fixed text rendering for the browser (task 0050)
 tests/fixtures/             # characterisation fixtures (e.g. legacy page output)
 scripts/                    # one-off Node scripts (fixture generators)
 docs/
@@ -323,11 +323,14 @@ npm audit --audit-level=high  # dependency audit (also runs in CI)
   figure gets an element screenshot. A Playwright version bump (Dependabot)
   can change rendering: regenerate and review baselines before merging it.
   Tolerance (task 0050): `threshold: 0.2` per pixel and at most
-  `maxDiffPixels: 10` differing pixels per shot – an absolute count, because
-  one small label is only ~30 px; the noise between the container and CI is
-  0 px. The orrery shots also compare the shown figure labels by key
-  (`expectFigureLabels` in `tests/e2e/visual/visual.ts`): a change in which
-  labels show updates that list in the same change.
+  `maxDiffPixels: 10` differing pixels per figure shot (100 for the full
+  pages, `FULL_PAGE`) – an absolute count, because one small label is only
+  ~30 px. Text renders alike in the container and CI only through the fixed
+  fontconfig `tests/e2e/fonts.conf` (`FONTCONFIG_FILE` in
+  `playwright.config.ts`); keep it. The orrery shots also compare the shown
+  figure labels by key (`expectFigureLabels` in
+  `tests/e2e/visual/visual.ts`): a change in which labels show updates that
+  list in the same change.
 
 ### UI, content and accessibility
 - **English in code:** all identifiers (variables, functions, types, CSS

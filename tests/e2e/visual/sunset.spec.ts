@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { visualSetup } from "./visual";
+import { FULL_PAGE, visualSetup } from "./visual";
 
 /** Screenshot comparisons of the Sonnenuntergang canvases (task 0019). */
 test.describe("@visual sunset", () => {
@@ -84,6 +84,6 @@ test.describe("@visual sunset", () => {
   test("full page", async ({ page }, testInfo) => {
     if (testInfo.project.name === "mobile") await page.setViewportSize({ width: 360, height: 800 });
     await open(page);
-    await expect(page).toHaveScreenshot("page.png", { fullPage: true, scale: "css" });
+    await expect(page).toHaveScreenshot("page.png", FULL_PAGE);
   });
 });

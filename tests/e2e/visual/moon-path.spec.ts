@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { settle, visualSetup } from "./visual";
+import { FULL_PAGE, settle, visualSetup } from "./visual";
 
 /** Screenshot comparisons of the Mondbahn figures (task 0019). */
 test.describe("@visual moon path", () => {
@@ -49,6 +49,6 @@ test.describe("@visual moon path", () => {
   test("full page", async ({ page }, testInfo) => {
     if (testInfo.project.name === "mobile") await page.setViewportSize({ width: 360, height: 800 });
     await open(page, "2026-03-15T21:00:00+01:00");
-    await expect(page).toHaveScreenshot("page.png", { fullPage: true, scale: "css" });
+    await expect(page).toHaveScreenshot("page.png", FULL_PAGE);
   });
 });

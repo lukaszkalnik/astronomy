@@ -16,6 +16,15 @@ export async function settle(page: Page): Promise<void> {
   });
 }
 
+/**
+ * Options of the full-page shots (task 0050): CSS scale keeps the PNGs small, and
+ * a larger pixel budget than the figures' 10 (playwright.config.ts). The text of
+ * the place menu on the mobile moon-path page differed by 45 pixels between the
+ * cloud container and CI even with the same fontconfig; a changed nav order or
+ * a missing line of text is 500 pixels and more.
+ */
+export const FULL_PAGE = { fullPage: true, scale: "css", maxDiffPixels: 100 } as const;
+
 /** Expected value per Playwright project (the desktop and the phone layout differ). */
 export interface PerProject<T> {
   desktop: T;

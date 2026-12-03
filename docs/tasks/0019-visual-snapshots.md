@@ -174,4 +174,8 @@ touches them; element shots are the main safety net.
     `threshold: 0.2` instead of `maxDiffPixelRatio: 0.0005` – the ratio let
     a missing or extra figure label (~30 px) and a changed nav order on the
     full pages pass. The orrery shots also check the shown labels by name
-    (`expectFigureLabels`). Measurements in the 0050 notes.
+    (`expectFigureLabels`). The full pages allow 100 px. The browser gets a
+    fixed fontconfig (`tests/e2e/fonts.conf`): without it, text edges
+    differed between the container and CI by up to ~500 px per shot (the
+    container's image had changed its font settings since the 2026-11-28
+    comparison). Measurements in the 0050 notes.
