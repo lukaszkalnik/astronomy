@@ -30,26 +30,27 @@ test.describe("@visual sunset", () => {
     await expect(page.locator("#sky")).toHaveScreenshot("sky-midnight-sun.png");
   });
 
-  test("sky: Earth in space (zoomed out, task 0031)", async ({ page }) => {
+  test("sky: flying in (task 0049)", async ({ page }) => {
     await open(page);
-    await page.locator("#zoom").fill("0");
+    await page.locator("#view").fill("45");
     await page.clock.runFor(100);
-    await expect(page.locator("#sky")).toHaveScreenshot("sky-earth.png");
+    await expect(page.locator("#sky")).toHaveScreenshot("sky-fly.png");
   });
 
-  test("sky: Earth in space, Sun fixed (task 0033)", async ({ page }) => {
+  test("sky: observer view with windows and traces (task 0049)", async ({ page }) => {
     await open(page);
-    await page.locator("#zoom").fill("0");
-    await page.getByRole("button", { name: "Sonne", exact: true }).click();
+    await page.locator("#view").fill("100");
     await page.clock.runFor(100);
-    await expect(page.locator("#sky")).toHaveScreenshot("sky-earth-sun-frame.png");
+    await expect(page.locator("#sky")).toHaveScreenshot("sky-observer.png");
   });
 
-  test("sky: facing the sunset point (task 0032)", async ({ page }) => {
+  test("sky: observer view in winter at 65° (task 0049)", async ({ page }) => {
     await open(page);
-    await page.getByRole("button", { name: "Blick zum Untergangspunkt" }).click();
+    await page.locator("#lat").fill("65");
+    await page.getByRole("button", { name: "Wintersonnenwende" }).click();
+    await page.locator("#view").fill("100");
     await page.clock.runFor(100);
-    await expect(page.locator("#sky")).toHaveScreenshot("sky-face.png");
+    await expect(page.locator("#sky")).toHaveScreenshot("sky-observer-winter-65.png");
   });
 
   const SEASONS = [

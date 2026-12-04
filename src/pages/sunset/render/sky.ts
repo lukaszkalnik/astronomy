@@ -1,58 +1,82 @@
-/** Figure 1: the celestial sphere with both daily paths, seen from a draggable camera. */
+/**
+ * Figure 1 (task 0049): "one slope, two paths". The celestial sphere with
+ * the horizon, the equinox path and the selected day's path; one control
+ * moves the camera from a side view along the east–west line, in to the
+ * observer, to a view over the observer's shoulder with a window at each
+ * sunset azimuth on which the sight line to the Sun leaves a trace.
+ */
 
-import { dot, RAD_PER_DEG, scale, sunVector, type Vec3 } from "../../../lib/astro";
+import { RAD_PER_DEG, scale, sunVector, type Vec3 } from "../../../lib/astro";
 import { FULL_CIRCLE, fitCanvas, setMonoFont } from "../../../lib/canvas";
+import { samplePolyline, type Obstacles, type Rect } from "../../../lib/labelLayout";
 import type { Text } from "../i18n";
 import type { Scene } from "../scene";
+import {
+  azimuthDir,
+  crossingOf,
+  dailyCircle,
+  splitByHorizon,
+  fallLine,
+  runHourAngleDeg,
+  slopeDeg,
+  smoothstep,
+  type Crossing,
+} from "../slopeGeometry";
+import {
+  eyeDistance,
+  lookAzDeg,
+  poseAt,
+  silhouette,
+  spreadDeg,
+  stageWeights,
+} from "../slopeCamera";
 import type { SunsetState } from "../state";
 import type { Theme } from "../theme";
-import { samplePolyline, type Obstacles, type Rect } from "../../../lib/labelLayout";
-import { angleInsetLayout, drawAngleInset } from "./skyInset";
+import {
+  circle3,
+  drawFallArrows,
+  drawSun,
+  drawWindow,
+  fillLoop,
+  P,
+  screenRuns,
+  strokeLine,
+  type Pt,
+  type View,
+} from "./skyParts";
+import { drawCompass } from "./skyCompass";
 import {
   baseline,
-  placeAxisLabel,
   placeHorizonLabel,
+  drawNote,
+  placeAtFirstFree,
+  placeNearPoint,
   placePathLabel,
   type PlacedLabel,
 } from "./skyLabels";
-import { camera, eachSegment, visibleRuns } from "./skyGeometry";
-import { drawEarth } from "./skyEarth";
-import { angleArc, clipOutsideGlobe, drawCompass, sunDot } from "./skyMarks";
-import { smoothstep, zoomLayers, zoomView } from "../zoomGeometry";
-import {
-  behindEarth,
-  earthAxis,
-  blendCameras,
-  framedCamera,
-  framedView,
-  sunFrameCamera,
-  sunFrameTurnDeg,
-  sunFrameWeight,
-} from "../frameGeometry";
-import { facedPath, projectedAngleDeg, setPoint, skyCameraDeg } from "../faceGeometry";
-import { drawFaceMarks, tangentOutline } from "./skyFace";
 
-type Pt = readonly [number, number];
-
-/** Spacing of the points that stand for a drawn line when placing labels. */
-const LABEL_SAMPLE_PX = 2;
 const CAPTION_PX = 10;
-
-/** Below this |declination| the selected path is not labelled (it lies on the equator). */
-const LABEL_MIN_DECL_DEG = 4;
-/** Horizon label: fractions of the disc radius from the centre towards the viewer. */
-const HORIZON_LABEL_RADII = [0.78, 0.6, 0.45] as const;
-/** Candidate spots for the horizon label: steps round the disc from its front point. */
-const HORIZON_LABEL_STEPS = [0, -1, 1, -2, 2, -3, 3] as const;
-const HORIZON_LABEL_STEP_RAD = 0.35;
-/** Face view: drop of the extra horizon-label spots below the (edge-on) horizon. */
-const HORIZON_LABEL_BELOW_PX = 15;
-
-/** The face-view marks fade in over this first part of the turn. */
-const FACE_MARKS_FADE = 0.15;
-
+const LABEL_SAMPLE_PX = 2;
 /** Step of the hour angle when sampling a daily path, degrees. */
 const PATH_STEP_DEG = 1.5;
+/** Hour angle of the Sun on the selected path when it does not set (polar day / night). */
+const POLAR_SUN_HOUR_DEG = 60;
+/** Radius of the side view's tilt arc, sphere radii. */
+const TILT_ARC = 0.32;
+/** Horizon label spots: azimuth away from the view's back direction and distance from the centre. */
+const HORIZON_LABEL_SPOTS: readonly (readonly [number, number])[] = [
+  [70, 0.75],
+  [100, 0.75],
+  [130, 0.75],
+  [70, 0.5],
+  [100, 0.5],
+];
+
+interface Path {
+  declDeg: number;
+  col: string;
+  crossing: Crossing | undefined;
+}
 
 export function drawSky(
   canvas: HTMLCanvasElement,
@@ -62,234 +86,220 @@ export function drawSky(
   tx: Text,
 ): void {
   const { ctx, w, h } = fitCanvas(canvas);
-  ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = c.ink2;
   ctx.fillRect(0, 0, w, h);
-
-  // Zoom (task 0031): at st.zoom = 1 the view is radius 1 around the observer.
-  // Face view (task 0032): blended towards looking at the setting point.
-  const camDeg = skyCameraDeg(st, scene);
-  const userCam = camera(camDeg.azDeg, camDeg.elDeg);
-  const faced = facedPath(scene);
-  const face = faced.g.state === "ok" ? st.face : 0;
-  // Frame of reference (task 0033): the Sun frame turns the camera round the
-  // Earth's axis; its camera shows the sunlight running to the right (task 0034).
-  const frameW = sunFrameWeight(st.frame, st.zoom);
-  const view = framedView(zoomView(st.zoom), frameW);
-  const layers = zoomLayers(st.zoom);
-  const R = Math.min(w, h) * 0.4;
-  const K = R / view.viewRadius;
-  const { cam, ox, oy } = framedCamera(
-    blendCameras(userCam, sunFrameCamera(st.latDeg, scene.declDeg, st.sunTiltDeg), frameW),
-    view.target,
-    earthAxis(st.latDeg),
-    sunFrameTurnDeg(frameW, st.hourAngleDeg),
-  );
-  const cx = w / 2;
-  const cy = h * 0.53;
-  const P = (v: Vec3): Pt => [cx + K * (dot(v, cam.r) - ox), cy - K * (dot(v, cam.u) - oy)];
-  const depth = (v: Vec3): number => dot(v, cam.f);
-  const line = (p1: Pt, p2: Pt): void => {
-    ctx.beginPath();
-    ctx.moveTo(p1[0], p1[1]);
-    ctx.lineTo(p2[0], p2[1]);
-    ctx.stroke();
-  };
-
   const { latDeg: phi, declDeg: d } = scene;
+  const sw = stageWeights(st.view);
 
-  // Star field (fixed pseudo-random pattern)
-  ctx.save();
-  ctx.globalAlpha = 0.5;
-  for (let i = 0; i < 70; i++) {
-    const a = i * 2.399;
-    const rr = R * 1.45 * Math.sqrt((i % 37) / 37);
-    const x = cx + Math.cos(a * 3.1) * rr;
-    const y = cy + Math.sin(a * 2.3) * rr * 0.75;
-    ctx.fillStyle = c.line;
-    ctx.fillRect(x, y, 1, 1);
+  const paths: Path[] = [{ declDeg: 0, col: c.cyan, crossing: crossingOf(phi, 0, scene.eq) }];
+  if (scene.showSel || scene.sel.state !== "ok") {
+    paths.push({ declDeg: d, col: c.rose, crossing: crossingOf(phi, d, scene.sel) });
   }
-  ctx.restore();
+  const crossings = paths.flatMap((p) => (p.crossing ? [p.crossing] : []));
+  const azs = crossings.map((x) => x.azDeg);
+  const lookAz = lookAzDeg(azs);
+  const pose = poseAt(sw.fly, lookAz, spreadDeg(azs), Math.min(w, h) * 0.38, w / 2);
+  const v: View = { ctx, pose, cx: w / 2, cy: h * (0.52 + 0.06 * sw.fly), c };
+  const lines: Pt[][] = [];
+  const keep = (runs: Pt[][]): void => void lines.push(...runs);
 
-  const v = { P, K, cam, w, h };
-  const earthLabels = drawEarth(
-    ctx,
-    v,
-    scene,
-    st.hourAngleDeg,
-    c,
-    tx,
-    layers.earth,
-    layers.earthLabels,
-  );
-  // Sun frame (task 0033): your place turns to the far side of the Earth –
-  // then the globe hides your sky where they overlap on screen.
-  ctx.save();
-  if (frameW > 0 && layers.earth > 0 && behindEarth(cam)) clipOutsideGlobe(ctx, P, K, w, h);
-  if (layers.bubble > 0) {
-    // Outline of the (enlarged) celestial sphere around the observer
-    const o = P([0, 0, 0]);
-    ctx.strokeStyle = c.alpha(c.ivory, 0.35 * layers.bubble);
+  // Outline of the sphere while the eye is outside it
+  const ring = silhouette(pose);
+  if (ring) {
+    const dist = eyeDistance(pose);
+    ctx.strokeStyle = c.alpha(c.ivory, 0.3 * (dist === Infinity ? 1 : smoothstep(1.05, 2, dist)));
     ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(o[0], o[1], K, 0, FULL_CIRCLE);
-    ctx.stroke();
+    strokeLine(v, ring);
   }
 
-  /** Sample a daily path and draw its part below the horizon dashed. */
-  function track(dd: number, col: string): Vec3[] {
-    const pts: Vec3[] = [];
-    for (let H = 0; H <= 360; H += PATH_STEP_DEG) pts.push(sunVector(phi, dd, H));
-    ctx.lineWidth = 1.6;
-    eachSegment(pts, (a, b) => {
-      if (!(a[2] < 0 && b[2] < 0)) return;
-      ctx.strokeStyle = col;
-      ctx.globalAlpha = 0.22 * layers.belowHorizon;
-      ctx.setLineDash([3, 4]);
-      line(P(a), P(b));
-    });
+  // Ground: the horizon disc
+  const horizon = circle3([0, 0, 0], [1, 0, 0], [0, 1, 0], 1, 180);
+  ctx.fillStyle = c.alpha(c.ink, 0.8);
+  fillLoop(v, horizon);
+  ctx.strokeStyle = c.brassDim;
+  ctx.lineWidth = 1.2;
+  keep(strokeLine(v, horizon));
+
+  // Planes of the daily circles: faint discs with the fall line (seen at a slant)
+  const pole: Vec3 = [0, Math.cos(phi * RAD_PER_DEG), Math.sin(phi * RAD_PER_DEG)];
+  const fl = fallLine(phi);
+  if (sw.discs > 0) {
+    for (const p of paths) {
+      const r = Math.cos(p.declDeg * RAD_PER_DEG);
+      ctx.fillStyle = c.alpha(p.col, 0.1 * sw.discs);
+      fillLoop(v, circle3(scale(pole, Math.sin(p.declDeg * RAD_PER_DEG)), [1, 0, 0], fl, r));
+    }
+    ctx.globalAlpha = sw.discs;
+    ctx.strokeStyle = c.brass;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([6, 4]);
+    strokeLine(v, [scale(fl, -1), fl]);
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
-    return pts;
   }
-  const ptsEq = track(0, c.cyan);
-  const ptsSel = track(d, c.rose);
-
-  // Horizon disc
-  const hp: Pt[] = [];
-  for (let a = 0; a <= 360; a += 3) {
-    const t = a * RAD_PER_DEG;
-    hp.push(P([Math.sin(t), Math.cos(t), 0]));
-  }
-  ctx.beginPath();
-  hp.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
-  ctx.closePath();
-  ctx.fillStyle = c.alpha(c.ink, 0.86);
-  ctx.fill();
-  ctx.strokeStyle = c.brassDim;
-  ctx.lineWidth = 1;
-  ctx.stroke();
 
   // Celestial axis
-  const pole: Vec3 = [0, Math.cos(phi * RAD_PER_DEG), Math.sin(phi * RAD_PER_DEG)];
-  const a1 = P(scale(pole, -1.25));
-  const a2 = P(scale(pole, 1.25));
-  ctx.strokeStyle = c.brassDim;
+  ctx.strokeStyle = c.alpha(c.brassDim, 1 - 0.7 * sw.windows);
   ctx.setLineDash([5, 5]);
   ctx.lineWidth = 1;
-  line(a1, a2);
+  const axisRuns = strokeLine(v, [scale(pole, -1.25), scale(pole, 1.25)]);
   ctx.setLineDash([]);
 
-  // Everything the labels must keep clear of (task 0024).
-  const inset = angleInsetLayout(ctx, w, h, tx);
-  const caption = `φ = ${tx.fmt.decimal(st.latDeg, 1)}°   δ = ${tx.fmt.decimal(d, 1)}°`;
+  // Daily paths: dashed and faint below the horizon
+  const upperRuns: Pt[][][] = [];
+  for (const p of paths) {
+    const { above, below } = splitByHorizon(dailyCircle(phi, p.declDeg, PATH_STEP_DEG));
+    ctx.strokeStyle = p.col;
+    ctx.globalAlpha = 0.3;
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([3, 4]);
+    for (const r of below) strokeLine(v, r);
+    ctx.setLineDash([]);
+    // Fainter in the observer view, so the traces on the windows stand out.
+    ctx.globalAlpha = 1 - 0.55 * sw.windows;
+    ctx.lineWidth = 2;
+    const ups = above.flatMap((r) => strokeLine(v, r));
+    ctx.globalAlpha = 1;
+    keep(ups);
+    upperRuns.push(ups);
+  }
+
+  // Side view: the common slope 90° − φ, measured from the southern horizon
+  let tiltAt: Pt[] = [];
+  if (sw.side > 0) {
+    const top: Vec3 = scale(fl, -1);
+    const arcPts: Vec3[] = [];
+    const a1 = Math.atan2(top[2], -top[1]);
+    for (let i = 0; i <= 20; i++) {
+      const a = (a1 * i) / 20;
+      arcPts.push([0, -TILT_ARC * Math.cos(a), TILT_ARC * Math.sin(a)]);
+    }
+    ctx.globalAlpha = sw.side;
+    ctx.strokeStyle = c.brass;
+    ctx.lineWidth = 1.4;
+    keep(strokeLine(v, arcPts));
+    ctx.globalAlpha = 1;
+    // Next to the arc, else below the horizon on the south side (clear of the paths).
+    tiltAt = [
+      [0, -TILT_ARC * 1.25 * Math.cos(a1 / 2), TILT_ARC * 1.25 * Math.sin(a1 / 2)] as Vec3,
+      [0, -0.45, -0.12] as Vec3,
+      [0, -0.6, -0.25] as Vec3,
+    ].flatMap((q): Pt[] => {
+      const s = P(v, q);
+      return s ? [s] : [];
+    });
+  }
+
+  // Fall-line arrows at the crossings
+  for (const p of paths) {
+    // Fainter behind the windows in the observer view.
+    const a = 1 - 0.5 * sw.windows;
+    if (p.crossing) keep(screenRuns(v, drawFallArrows(v, phi, p.crossing, p.col, a)));
+  }
+
+  // Windows, sight lines and traces (observer view)
+  const gammas: { at: Pt | null; deg: number; col: string }[] = [];
+  const windowAngles: string[] = [];
+  if (sw.windows > 0) {
+    for (const p of paths) {
+      if (!p.crossing) continue;
+      const m = drawWindow(v, phi, p.declDeg, p.crossing, p.col, sw.windows, sw.trace);
+      lines.push(m.outline, m.trace);
+      gammas.push({ at: m.gammaAt, deg: m.gammaDeg, col: p.col });
+      windowAngles.push(m.gammaDeg.toFixed(2));
+    }
+  }
+  // Machine-readable γ read off the windows (E2E checks it against the readout).
+  canvas.dataset.windowGammaDeg = sw.trace >= 1 ? windowAngles.join(" ") : "";
+
+  // The Suns, running down their paths
+  const suns: Pt[] = [];
+  for (const p of paths) {
+    const H = p.crossing ? runHourAngleDeg(p.crossing, sw.trace) : POLAR_SUN_HOUR_DEG;
+    const s = drawSun(v, sunVector(phi, p.declDeg, H), p.col);
+    if (s) suns.push(s);
+  }
+  // The observer
+  const you = P(v, [0, 0, 0]);
+  if (you) {
+    ctx.fillStyle = c.ivory;
+    ctx.beginPath();
+    ctx.arc(you[0], you[1], 3.2, 0, FULL_CIRCLE);
+    ctx.fill();
+  }
+
+  // ---- labels (placed clear of each other and of the lines)
+  const caption = `φ = ${tx.fmt.decimal(phi, 1)}°   δ = ${tx.fmt.decimal(d, 1)}°`;
   setMonoFont(ctx, CAPTION_PX, 400);
-  const captionRect: Rect = {
-    x: 14,
-    y: h - 14 - CAPTION_PX,
-    w: ctx.measureText(caption).width,
-    h: CAPTION_PX * 1.2,
-  };
-  // Tangent plane and on-screen angle while turning or dragging (task 0032)
-  const sp = setPoint(phi, faced.declDeg, faced.g);
-  // Machine-readable angle on screen (E2E checks it against γ)
-  canvas.dataset.screenAngleDeg = sp
-    ? (projectedAngleDeg(cam, sp.tPath, sp.tHorizon)?.toFixed(2) ?? "")
-    : "";
-  const faceAlpha = (st.dragging ? 1 : smoothstep(0, FACE_MARKS_FADE, face)) * layers.skyLabels;
-  const square = sp && faceAlpha > 0 ? tangentOutline(sp, P) : [];
-  const lines = [
-    ...visibleRuns(ptsEq).map((r) => r.map(P)),
-    ...visibleRuns(ptsSel).map((r) => r.map(P)),
-    hp,
-    square,
-  ].flatMap((run) => samplePolyline(run, LABEL_SAMPLE_PX));
-  const taken: Rect[] = [inset.box, captionRect];
+  const taken: Rect[] = [
+    { x: 14, y: h - 14 - CAPTION_PX, w: ctx.measureText(caption).width, h: CAPTION_PX * 1.2 },
+    ...suns.map(([x, y]) => ({ x: x - 9, y: y - 9, w: 18, h: 18 })),
+  ];
+  if (you) taken.push({ x: you[0] - 5, y: you[1] - 5, w: 10, h: 10 });
+  const sampled = lines.flatMap((run) => samplePolyline(run, LABEL_SAMPLE_PX));
   const obstacles = (): Obstacles => ({
     rects: taken,
-    lines,
+    lines: sampled,
     bounds: { x: 2, y: 2, w: w - 4, h: h - 4 },
   });
-
-  drawCompass({ ctx, P, c }, cam, face, layers.compass, tx, taken);
-
-  const drawLabel = (l: PlacedLabel | undefined, col: string): void => {
+  const drawLabel = (l: PlacedLabel | undefined, col: string, alpha = 1): void => {
     if (!l) return;
     taken.push(l.rect);
     ctx.fillStyle = col;
-    ctx.globalAlpha = layers.skyLabels;
+    ctx.globalAlpha = alpha;
     ctx.fillText(l.text, l.rect.x, baseline(l));
     ctx.globalAlpha = 1;
   };
-  drawLabel(placeAxisLabel(ctx, tx.t("skyAxis"), [a2, a1], w * 0.45, obstacles()), c.brass);
 
-  /** The part of a path above the horizon; the far side of the sphere is faded. */
-  function upper(pts: Vec3[], col: string): void {
-    ctx.strokeStyle = col;
-    ctx.lineWidth = 2;
-    ctx.globalAlpha = 1;
-    eachSegment(pts, (a, b) => {
-      if (a[2] < 0 || b[2] < 0) return;
-      // Far side faded – in the face view the side behind you instead.
-      ctx.globalAlpha = depth(a) > 0 ? 0.45 + 0.55 * face : 1 - 0.8 * face;
-      line(P(a), P(b));
-    });
-    ctx.globalAlpha = 1;
+  // Polar day / night: a message instead of the selected crossing
+  if (scene.sel.state !== "ok") {
+    const key = scene.sel.state === "midnight" ? "skyMidnightSun" : "skyPolarNight";
+    taken.push(...drawNote(ctx, tx.t(key), w, c.rose));
   }
-  upper(ptsEq, c.cyan);
-  upper(ptsSel, c.rose);
+  drawCompass(v, tx, taken);
 
-  // Horizon label inside the disc, near its front edge if that is clear of the
-  // paths (they move with season and latitude), else further round or inwards.
-  const front = Math.atan2(-cam.f[0], -cam.f[1]);
-  const spots = HORIZON_LABEL_RADII.flatMap((rr) =>
-    HORIZON_LABEL_STEPS.map((k) => {
-      const az = front + k * HORIZON_LABEL_STEP_RAD;
-      return P([Math.sin(az) * rr, Math.cos(az) * rr, 0]);
-    }),
-  );
-  // Seen edge on (face view, task 0032) the disc is a line: also try just below it.
-  if (face > 0) spots.push(...spots.map(([x, y]): Pt => [x, y + HORIZON_LABEL_BELOW_PX]));
+  for (const gm of gammas) {
+    if (gm.at) {
+      drawLabel(
+        placeNearPoint(
+          ctx,
+          tx.t("skyGamma", { deg: tx.fmt.decimal(gm.deg, 1) }),
+          gm.at,
+          w / 2,
+          obstacles(),
+        ),
+        gm.col,
+      );
+    }
+  }
+  if (sw.side > 0.3) {
+    const text = tx.t("skySlope", { deg: tx.fmt.decimal(slopeDeg(phi), 1) });
+    const best = placeAtFirstFree(ctx, text, tiltAt, w / 2, obstacles());
+    drawLabel(best, c.brass, sw.side);
+  }
+  const labelAlpha = 1 - sw.windows;
+  if (labelAlpha > 0) {
+    const ends = axisRuns.flat();
+    const top = ends[ends.length - 1];
+    if (top)
+      drawLabel(
+        placeNearPoint(ctx, tx.t("skyAxis"), top, w * 0.45, obstacles()),
+        c.brass,
+        labelAlpha,
+      );
+  }
+  // Horizon label on the ground, off to the side of the view direction
+  const spots = HORIZON_LABEL_SPOTS.flatMap(([dAz, rr]) =>
+    [-1, 1].map((sgn) => P(v, scale(azimuthDir(lookAz + 180 + sgn * dAz), rr))),
+  ).filter((q): q is Pt => q !== null);
   drawLabel(placeHorizonLabel(ctx, tx.t("skyHorizon"), spots, w, obstacles()), c.dim);
-
-  // Path names (task 0023); the equinox path lies on the celestial equator.
-  const upperScreen = (pts: Vec3[]): Pt[] => visibleRuns(pts).flat().map(P);
-  drawLabel(placePathLabel(ctx, tx.t("skyEquator"), upperScreen(ptsEq), w, obstacles()), c.cyan);
-  // Same path at the equinox; a second label would overlap.
-  if (Math.abs(d) >= LABEL_MIN_DECL_DEG) {
-    drawLabel(
-      placePathLabel(ctx, tx.t("skySelectedDay"), upperScreen(ptsSel), w, obstacles()),
-      c.rose,
-    );
+  const [eqRuns, selRuns] = upperRuns;
+  if (eqRuns)
+    drawLabel(placePathLabel(ctx, tx.t("skyEquator"), eqRuns.flat(), w, obstacles()), c.cyan);
+  if (selRuns && Math.abs(d) >= 4) {
+    drawLabel(placePathLabel(ctx, tx.t("skySelectedDay"), selRuns.flat(), w, obstacles()), c.rose);
   }
 
-  const marks = { ctx, P, phi, c };
-  angleArc(marks, 0, scene.eq, c.cyan);
-  if (scene.showSel) angleArc(marks, d, scene.sel, c.rose);
-
-  if (sp && faced.g.state === "ok" && faceAlpha > 0) {
-    drawFaceMarks(
-      { ctx, P, cam, c, tx, w },
-      sp,
-      faced.g.gammaDeg,
-      scene.showSel ? c.rose : c.cyan,
-      faceAlpha,
-      obstacles(),
-      taken,
-    );
-  }
-  sunDot(marks, 0, st.hourAngleDeg, c.cyan);
-  sunDot(marks, d, st.hourAngleDeg, c.rose);
-  ctx.restore();
-
-  earthLabels();
-  if (layers.skyLabels > 0) {
-    ctx.globalAlpha = layers.skyLabels;
-    drawAngleInset(ctx, inset, scene, c, tx);
-    ctx.globalAlpha = 1;
-  }
-
-  // Caption inside the figure
   setMonoFont(ctx, CAPTION_PX, 400);
   ctx.fillStyle = c.dim;
   ctx.fillText(caption, 14, h - 14);

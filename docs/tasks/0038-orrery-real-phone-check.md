@@ -29,7 +29,11 @@ needs the owner's device.
    the corners; north behind you at the top). Say whether that reads well,
    or whether a lower look (more ground, but no sky "upside down" at the
    top) is better – `landingAltDeg` in `src/pages/orrery/sky.ts`.
-3. If it stutters: lower the per-frame work (e.g. lay out labels every second
+3. **Owner (task 0049):** open `/de/sunset.html` on the phone and drag the
+   "Kamera" slider (or the figure sideways) from "Seite" to "Dein Blick":
+   does the fly-in of the sunset figure run smoothly? If not, 0049 names the
+   fallback: a flat stereographic all-sky chart (idea 4).
+4. If it stutters: lower the per-frame work (e.g. lay out labels every second
    frame while time runs, fewer orbit points, skip the readout / planet
    positions when unchanged) and measure again.
 

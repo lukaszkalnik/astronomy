@@ -1,6 +1,6 @@
 # 0049 – Sunset: "one slope, two paths" – show why the crossing angle differs
 
-- **Status:** todo
+- **Status:** done
 - **Phase:** 1
 - **Depends on:** 0032–0035 (current sky figure and texts, which this replaces)
 - **Estimate:** L
@@ -120,19 +120,19 @@ Current code that goes or changes:
   `src/lib/astro/index.ts`, unit-tested).
 
 ## Acceptance criteria
-- [ ] Earth zoom, frame switch, pause and "face" button removed (code, tests, keys, URL)
-- [ ] New figure with side view → fly-in → observer view on one control (slider, drag, keys)
-- [ ] Side view shows both daily circles with the same tilt 90° − φ
-- [ ] Observer view: sight line + trace on a window at each sunset azimuth; γ arcs match `sunsetGeometry()`
-- [ ] Fall-line arrows at both crossing points; sideways part zero at the equinox
-- [ ] Polar day / night handled in every stage
-- [ ] Texts cut to caption + short list + one paragraph; formulas in a closed `<details>`; all four languages; GLOSSARY.md updated
-- [ ] Unit tests for the new geometry; URL parameter round trip + E2E
-- [ ] E2E, axe and visual baselines green; screenshots and video reviewed (Workflow 7)
-- [ ] `npm run check` and `npm run build` green; CI green on the pushed head
-- [ ] Docs updated (README, CLAUDE.md layout/URL notes, Roadmap)
+- [x] Earth zoom, frame switch, pause and "face" button removed (code, tests, keys, URL)
+- [x] New figure with side view → fly-in → observer view on one control (slider, drag, keys)
+- [x] Side view shows both daily circles with the same tilt 90° − φ
+- [x] Observer view: sight line + trace on a window at each sunset azimuth; γ arcs match `sunsetGeometry()`
+- [x] Fall-line arrows at both crossing points; sideways part zero at the equinox
+- [x] Polar day / night handled in every stage
+- [x] Texts cut to caption + short list + one paragraph; formulas in a closed `<details>`; all four languages; GLOSSARY.md updated
+- [x] Unit tests for the new geometry; URL parameter round trip + E2E
+- [x] E2E, axe and visual baselines green; screenshots and video reviewed (Workflow 7)
+- [x] `npm run check` and `npm run build` green; CI green on the pushed head
+- [x] Docs updated (README, CLAUDE.md layout/URL notes, Roadmap)
 
-## Open questions
+## Open questions (answered in the log)
 - Canvas 2D (extends `render/skyGeometry.ts`) or three.js for the fly-in?
   The owner leaves it to the implementer (2026-12-03): pick three.js if it
   pays off (perspective camera inside the sphere, clipping, depth, smooth
@@ -147,3 +147,50 @@ Current code that goes or changes:
   0045 so the redesign restyles the final figures, not the ones removed here.
 - 2026-12-03: owner: three.js may be used if it brings an advantage; the
   "orrery page only" rule in CLAUDE.md is lifted (decided per task).
+- 2026-12-04: **Canvas 2D, not three.js.** The figure is lines, discs,
+  arrows and two flat windows; a small own camera (`slopeGeometry.ts`:
+  `Pose`, `project`, near-plane cut in `frontRuns`) does perspective from
+  inside the sphere. 1/distance runs linearly from 0, so the side view is
+  exactly orthographic (the daily circles are exact straight lines) and the
+  fly-in grows the perspective smoothly. No extra ~140 kB gzip download, no
+  WebGL-2 fallback, deterministic visual baselines.
+- Camera path: side view from the east looking west (North on the right);
+  mid-flight the camera swings up and round (`SWING_YAW_DEG`,
+  `SWING_PITCH_DEG`) so the planes of the daily circles show as discs with
+  their fall line; at the end it stands 0.5 behind and 0.3 above the
+  observer, looking between the two crossings (`lookAzDeg`), field of view
+  widened when the crossings are far apart (`spreadDeg`).
+- Stages on one control 0…1 (`stageWeights`): side ≤ 0.15, fly-in to 0.7,
+  windows fade in to 0.78, then the Suns run down their last 32° of hour
+  angle to the crossing and the sight line leaves its trace (slider-driven,
+  so there is no animation at all in this figure: nothing to pause, nothing
+  runs while idle, `prefers-reduced-motion` is respected by design). The
+  rotation pause button therefore went away without a WCAG 2.2.2 problem.
+- Windows: gnomonic projection on a plane 0.75 sphere radii in front of the
+  observer facing each sunset azimuth; at its centre it keeps angles, so the
+  trace meets the window's horizon at exactly γ (unit test within 0.1°, E2E
+  reads `data-window-gamma-deg` against the readout).
+- Fall-line split: tPath = downShare · fall line + sideways (E–W) part;
+  downShare · cos φ = sin γ (unit test); sideways part is 0 at δ = 0.
+- Control: native range `#view` (keys, `aria-valuetext` with the stage
+  name) plus horizontal drag on the canvas (`viewAfterDrag`); the canvas is
+  `role="img"` and no longer focusable (the slider is its keyboard
+  alternative). URL `&view=0…1`, written only once set.
+- Texts: caption (3 sentences), legend with arrow / window keys (shape, not
+  colour alone), glossary (fall line, window added; tangent plane, frame of
+  reference removed), "the three views" list, one "why longer" paragraph
+  with a link to the 3D start page, all formulas (δ, γ, dh/dt) with their
+  symbol definitions in a closed `<details>` "For the curious". The Earth
+  side-view SVG (tropics, ε) went with the prose; the 3D start page shows
+  the seasons. GLOSSARY.md: fall line, window, line of sight.
+- Horizon race: kept as its own panel below (default of the open question).
+- Review (Workflow 7): screenshots of all stages at 1200 px (de) and 360 px
+  (pl, fr), equinox / summer / winter at 65° / midnight sun at 70°, full
+  pages de 1280 and fr 360 (no horizontal scroll), every regenerated
+  baseline; video of the slider sweep at 1200 px (de) and 360 px (pl),
+  cut into frame sheets. Fixed: windows overlapping each other (narrower),
+  traces hidden behind the paths (more parallax, paths faded at the end),
+  side-view slope label on the equator path (spots below the horizon).
+  Leftover: labels jump sides mid-flight → task 0052 (Phase 1, low, after
+  0045). Phone smoothness and the fallback decision (idea 4) → owner check
+  added to task 0038 (requirement 3).

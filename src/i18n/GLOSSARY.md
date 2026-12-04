@@ -25,6 +25,9 @@ source. Add a row when a new term appears in more than one message.
 | circle of latitude | Breitenkreis | circle of latitude | parallèle | równoleżnik |
 | tangent plane | Berührebene | tangent plane | plan tangent | płaszczyzna styczna |
 | crossing angle γ (path vs. horizon) | Schnittwinkel | crossing angle | angle d’intersection | kąt przecięcia |
+| fall line (steepest way down a sloping plane, task 0049) | Falllinie | fall line | ligne de plus grande pente | linia największego spadku |
+| window (imaginary pane the path is traced on, task 0049) | Fenster | window | fenêtre | okno |
+| line of sight | Sichtlinie | line of sight | ligne de visée | linia wzroku |
 | sunset point angle A (from north via west) | – (A) | – (A) | – (A) | – (A) |
 | culmination (highest daily point) | Höchststand / Mittagsstand | highest point | point le plus haut | górowanie / najwyższe położenie |
 | equinox / March equinox | Tagundnachtgleiche / Frühlingspunkt | equinox / March equinox | équinoxe / équinoxe de mars | równonoc / równonoc wiosenna |

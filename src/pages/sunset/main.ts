@@ -29,7 +29,7 @@ const changed = (): void => {
   urlSync.schedule();
 };
 
-wireControls(el, st, theme, tx, changed);
+wireControls(el, st, tx, changed);
 wireShareLink(el.share, el.shareStatus, search, {
   copied: tx.t("linkCopied"),
   failed: tx.t("linkCopyFailed"),

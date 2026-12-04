@@ -2,8 +2,8 @@
 
 Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 
-> **Next:** 0049 (sunset figure rework, owner
-> request 2026-12-03; before 0045), 0038 (needs the owner's phone; now also
+> **Next:** 0045 (sunset page in the shared design, now that 0049 rebuilt
+> its figure), 0038 (needs the owner's phone; now also
 > the upright landing view of 0046), 0021 (Node 26 LTS with Dependabot PR #1
 > – Node 22 support ends 2027-04-30), Phase 2. 0020 (TypeScript 7,
 > Dependabot PR #2, red CI) stays parked until typescript-eslint supports
@@ -11,7 +11,8 @@ Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 > finding that blocked CI, is fixed; 0017's privacy policy is live; 0044 and
 > 0046, the 3D model as start page and its ground view framing, are done;
 > the imprint, 0048, is skipped for now – owner, 2026-12-03; 0050, the
-> too loose visual tolerance, is done.)
+> too loose visual tolerance, is done; 0049, the sunset "one slope, two
+> paths" figure, is done.)
 
 Each item links to a task file in [`tasks/`](tasks/). Items in later phases
 without a task file are ideas; write the task file (from
@@ -84,10 +85,11 @@ Goal: confidence that changes don't break pages; accessible and consistent.
 | 15a | 0035 | [Structure long texts: sections, legends, glossary layout](tasks/0035-structure-long-texts.md) | 0034 | ✅ |
 | 16 | 0009 | [Accessibility audit and fixes](tasks/0009-accessibility-audit.md) | 0007, 0035 | ✅ |
 | 16a | 0050 | [Visual baselines miss label and nav changes (tolerance too loose)](tasks/0050-visual-baselines-too-tolerant.md) | 0019 | ✅ |
-| 16b | 0049 | [Sunset: "one slope, two paths" – show why the crossing angle differs](tasks/0049-sunset-one-slope-two-paths.md) | 0032–0035 | ⬜ |
+| 16b | 0049 | [Sunset: "one slope, two paths" – show why the crossing angle differs](tasks/0049-sunset-one-slope-two-paths.md) | 0032–0035 | ✅ |
 | 16c | 0045 | [Sunset page in the same design as the other two pages](tasks/0045-sunset-design-like-other-pages.md) | 0008, 0044 | ⬜ |
 | 16d | 0047 | [44 px touch targets for text links on the explainer pages](tasks/0047-orrery-small-text-links.md) | 0009 | ⬜ |
 | 16e | 0051 | [Back-to-back local E2E runs fail on Vite's preview lock](tasks/0051-e2e-preview-lock-back-to-back.md) | 0007 | ⬜ |
+| 16f | 0052 | [Sunset figure: labels keep their spot during the fly-in](tasks/0052-sunset-label-spots-during-fly-in.md) | 0049 | ⬜ |
 
 Why this order:
 - **0014 first:** every later task adds UI strings; the later localization
@@ -115,6 +117,8 @@ Why this order:
 - **0050** (found in 0046, 2026-12-03) went first of the open Phase 1
   tasks: stale screenshot baselines passed CI, so the visual check could
   miss real regressions.
+- **0052** (found in 0049's video review, 2026-12-04): labels of the new
+  sunset figure jump sides mid-flight; cosmetic, after 0045.
 - **0051** (found in 0050, 2026-12-03): back-to-back local E2E runs can
   fail on Vite's preview lock; local only, small, any time.
 

@@ -4,9 +4,10 @@
  * close-up box and the drawn paths.
  */
 
-import { fitMonoText, setMonoFont } from "../../../lib/canvas";
+import { fitMonoLines, fitMonoText, setMonoFont } from "../../../lib/canvas";
 import {
   bestCandidate,
+  labelCost,
   textRect,
   type Obstacles,
   type Pt,
@@ -102,4 +103,71 @@ export function placeHorizonLabel(
     ob,
   );
   return rect && { text: label, rect };
+}
+
+/**
+ * A label next to a point: right of it (the default), else left, above,
+ * below, then the same further away.
+ */
+export function placeNearPoint(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  [x, y]: Pt,
+  maxWidth: number,
+  ob: Obstacles,
+): PlacedLabel | undefined {
+  const label = fitMonoText(ctx, text, maxWidth, LABEL_PX, LABEL_WEIGHT);
+  const tw = ctx.measureText(label).width;
+  const cands: Rect[] = [];
+  for (const k of [1, 2.2, 3.6]) {
+    const g = GAP_PX * k;
+    cands.push(
+      textRect(x + g, y + 3, tw, LABEL_PX),
+      textRect(x - g - tw, y + 3, tw, LABEL_PX),
+      textRect(x - tw / 2, y - g, tw, LABEL_PX),
+      textRect(x - tw / 2, y + g + LABEL_PX * 0.8, tw, LABEL_PX),
+      textRect(x + g, y - g, tw, LABEL_PX),
+      textRect(x - g - tw, y - g, tw, LABEL_PX),
+      textRect(x + g, y + g + LABEL_PX * 0.8, tw, LABEL_PX),
+      textRect(x - g - tw, y + g + LABEL_PX * 0.8, tw, LABEL_PX),
+    );
+  }
+  const rect = bestCandidate(cands, ob);
+  return rect && { text: label, rect };
+}
+
+/** {@link placeNearPoint} round each spot in turn: the first clear placement, else the cheapest. */
+export function placeAtFirstFree(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  spots: readonly Pt[],
+  maxWidth: number,
+  ob: Obstacles,
+): PlacedLabel | undefined {
+  let best: PlacedLabel | undefined;
+  let bestCost = Infinity;
+  for (const q of spots) {
+    const l = placeNearPoint(ctx, text, q, maxWidth, ob);
+    if (!l) continue;
+    const cost = labelCost(l.rect, ob);
+    if (cost === 0) return l;
+    if (cost < bestCost) [best, bestCost] = [l, cost];
+  }
+  return best;
+}
+
+/** A note at the top left of the figure (one or two lines); returns the boxes it takes. */
+export function drawNote(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  w: number,
+  col: string,
+): Rect[] {
+  const lines = fitMonoLines(ctx, text, w - 28, LABEL_PX + 1, 500);
+  ctx.fillStyle = col;
+  return lines.map((line, i) => {
+    const y = 22 + i * (LABEL_PX + 5);
+    ctx.fillText(line, 14, y);
+    return { x: 14, y: y - LABEL_PX, w: ctx.measureText(line).width, h: LABEL_PX * 1.3 };
+  });
 }

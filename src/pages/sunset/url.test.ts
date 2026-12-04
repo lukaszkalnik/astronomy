@@ -15,6 +15,14 @@ describe("parseSunsetUrl", () => {
     expect(parseSunsetUrl("?lat=NaN&day=17.5")).toEqual({});
     expect(parseSunsetUrl("?lat=Infinity&day=1e2")).toEqual({});
     expect(parseSunsetUrl("")).toEqual({});
+    expect(parseSunsetUrl("?view=1.5")).toEqual({});
+    expect(parseSunsetUrl("?view=-0.1")).toEqual({});
+    expect(parseSunsetUrl("?view=<script>")).toEqual({});
+  });
+
+  it("reads the camera of the slope figure (task 0049)", () => {
+    expect(parseSunsetUrl("?view=0.5")).toEqual({ view: 0.5 });
+    expect(parseSunsetUrl("?view=1")).toEqual({ view: 1 });
   });
 });
 
@@ -22,6 +30,17 @@ describe("sunsetSearch", () => {
   it("writes latitude and day", () => {
     expect(sunsetSearch({ latDeg: 51, eclLonDeg: 90 })).toBe("?lat=51&day=171");
     expect(sunsetSearch({ latDeg: 40.7, eclLonDeg: 0 })).toBe("?lat=40.7&day=80");
+  });
+
+  it("writes the view only once it was set (task 0049)", () => {
+    expect(sunsetSearch({ latDeg: 51, eclLonDeg: 90, view: 0.3, viewSet: false })).toBe(
+      "?lat=51&day=171",
+    );
+    expect(sunsetSearch({ latDeg: 51, eclLonDeg: 90, view: 0.333, viewSet: true })).toBe(
+      "?lat=51&day=171&view=0.33",
+    );
+    const s = { latDeg: 51, eclLonDeg: 90, view: 0.75, viewSet: true };
+    expect(parseSunsetUrl(sunsetSearch(s))).toEqual({ latDeg: 51, eclLonDeg: 90, view: 0.75 });
   });
 
   it("round-trips state → URL → state", () => {

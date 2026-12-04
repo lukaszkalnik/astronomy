@@ -132,7 +132,10 @@ src/
     GLOSSARY.md             # astronomy terms in de/en/fr/pl, style per language
   pages/
     moon-path/              # page.html (template), main.ts, i18n.ts, state.ts, url.ts, update.ts, controls.ts, data.ts, render/*.ts, style.css
-    sunset/                 # page.html, main.ts, i18n.ts, state.ts, url.ts, scene.ts, update.ts, animation.ts, controls.ts, theme.ts, render/*.ts
+    sunset/                 # page.html, main.ts, i18n.ts, state.ts, url.ts, scene.ts, update.ts, animation.ts, controls.ts, theme.ts,
+                            #   slopeGeometry.ts (crossing, fall-line split, windows / traces) + slopeCamera.ts (stages,
+                            #   pose, projection with near plane) of the "one slope, two paths" figure (task 0049),
+                            #   render/*.ts (sky, skyParts, skyLabels, skyCompass = that figure, Canvas 2D; orbit; horizon race)
     orrery/                 # page.html, main.ts, i18n.ts, state.ts, url.ts, timeInput.ts, controls.ts, loop.ts,
                             #   frame.ts (world ↔ three.js frame), scale.ts (scale blend), scene.ts (layout, orbits),
                             #   camera.ts (orbit camera: limits, target hand-over, keys, presets, flight),
@@ -473,7 +476,7 @@ visitor privacy. Background and review findings: task 0016.
   refraction yet (see roadmap). Document any change in accuracy on the page.
 - The Moon-phase icon is mirrored on the southern hemisphere (`lat < 0`).
 - **URL state (task 0010):** moon path (`moon-path.html`) `?d=<UTC, YYYY-MM-DDTHH:MMZ>&place=<slug>`
-  or `&lat=…&lon=…`; sunset `?lat=<0…72>&day=<1…366>`; orrery (the start page `/{lang}/`) `?d=…` (written once the
+  or `&lat=…&lon=…`; sunset `?lat=<0…72>&day=<1…366>&view=<0…1>` (`view` = camera of the slope figure, written once moved, task 0049); orrery (the start page `/{lang}/`) `?d=…` (written once the
   visitor picks a moment or pauses) `&dist=<AU>&az=<deg>&el=<deg>` (written
   once the visitor moves the camera) `&desc=<0…1>&laz=&lalt=&fov=` (on the way
   down / on the ground, task 0029; `fov` = field of view across the figure, 2…200°, task 0040) `&place=…` (once chosen, or with a

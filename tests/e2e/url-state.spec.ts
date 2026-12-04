@@ -154,6 +154,20 @@ test.describe("sunset", () => {
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(new URL(copied).search).toBe("?lat=59.3&day=80");
   });
+
+  test("the camera of the slope figure goes into the link once moved (task 0049)", async ({
+    page,
+  }) => {
+    await page.goto("de/sunset.html");
+    await page.locator("#view").fill("75");
+    await expect.poll(() => search(page)).toBe("?lat=51&day=171&view=0.75");
+    await page.reload();
+    await expect(page.locator("#view")).toHaveValue("75");
+    await expect(page.locator("#view")).toHaveAttribute("aria-valuetext", /Dein Blick/);
+    await page.goto("de/sunset.html?view=2");
+    await expect(page.locator("#view")).toHaveValue("0");
+    expect(search(page)).toBe("?view=2"); // opening a page never rewrites the address
+  });
 });
 
 test.describe("orrery", () => {

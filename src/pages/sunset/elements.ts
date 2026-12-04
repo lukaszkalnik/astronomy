@@ -21,13 +21,7 @@ function chips(selector: string, attr: "lam" | "lat"): ValueChip[] {
 export function getElements() {
   return {
     sky: byId("sky", HTMLCanvasElement),
-    zoom: byId("zoom", HTMLInputElement),
-    zoomEarth: byId("zoomEarth", HTMLButtonElement),
-    zoomSky: byId("zoomSky", HTMLButtonElement),
-    faceSet: byId("faceSet", HTMLButtonElement),
-    spin: byId("spin", HTMLButtonElement),
-    frameEarth: byId("frameEarth", HTMLButtonElement),
-    frameSun: byId("frameSun", HTMLButtonElement),
+    view: byId("view", HTMLInputElement),
     orbit: byId("orbit", HTMLCanvasElement),
     horizon: byId("horizon", HTMLCanvasElement),
     seasonChips: chips("#seasonChips .chip[data-lam]", "lam"),

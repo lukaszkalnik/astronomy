@@ -85,7 +85,7 @@ test("figure labels follow the state (task 0009)", async ({ page }) => {
   await page.goto("de/sunset.html?lat=50&day=172");
   await expect(page.locator("#sky")).toHaveAttribute(
     "aria-label",
-    /Gezeigt: Breite φ = 50,0° N, Deklination δ = 23,4°\.$/,
+    /Ansicht: Seitenansicht.*Breite φ = 50,0° N, Deklination δ = 23,4°\.$/,
   );
   await expect(page.locator("#horizon")).toHaveAttribute(
     "aria-label",

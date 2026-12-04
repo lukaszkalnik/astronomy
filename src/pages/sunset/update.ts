@@ -1,12 +1,13 @@
 /** Readouts and the figures that change only with the state (not every animation frame). */
 
-import { syncFaceAvailability } from "./controls";
+import { showView } from "./controls";
 import type { Elements } from "./elements";
 import type { Text } from "./i18n";
 import { approxDateForEclLon, sameEclLon } from "./orbitGeometry";
 import { drawOrbit } from "./render/orbit";
 import { drawSky } from "./render/sky";
 import { sceneOf, SAME_AS_EQUINOX_DEG } from "./scene";
+import { stageName } from "./slopeCamera";
 import type { SunsetState } from "./state";
 import type { Theme } from "./theme";
 
@@ -31,7 +32,18 @@ export function update(el: Elements, st: SunsetState, c: Theme, tx: Text): void 
   // Figure labels follow the state for screen readers (task 0009).
   el.sky.setAttribute(
     "aria-label",
-    t("skyAriaNow", { sky: t("skyAria"), lat: latText, deg: fmt.decimal(d, 1) }),
+    t("skyAriaNow", {
+      sky: t("skyAria"),
+      lat: latText,
+      deg: fmt.decimal(d, 1),
+      stage: t(
+        stageName(st.view) === "side"
+          ? "viewSide"
+          : stageName(st.view) === "fly"
+            ? "viewFly"
+            : "viewObserver",
+      ),
+    }),
   );
   const eqMin = eq.state === "ok" ? fmt.decimal(eq.durationMin, 2) : NO_VALUE;
   el.horizon.setAttribute(
@@ -82,7 +94,12 @@ export function update(el: Elements, st: SunsetState, c: Theme, tx: Text): void 
     chip.button.setAttribute("aria-pressed", String(sameEclLon(st.eclLonDeg, chip.value)));
   }
 
-  syncFaceAvailability(el, st);
+  showView(el, st);
+  const stage = stageName(st.view);
+  el.view.setAttribute(
+    "aria-valuetext",
+    t(stage === "side" ? "viewSide" : stage === "fly" ? "viewFly" : "viewObserver"),
+  );
   drawOrbit(el.orbit, st, scene, c, tx);
   drawSky(el.sky, st, scene, c, tx);
 }
