@@ -29,6 +29,7 @@ import {
   eyeOf,
   FLY_END,
   frontRuns,
+  gentleEase,
   inFront,
   lookAzDeg,
   NEAR,
@@ -38,6 +39,8 @@ import {
   spreadDeg,
   stageName,
   stageWeights,
+  TRACE_START,
+  WINDOWS_START,
 } from "./slopeCamera";
 
 const LATS = [0, 20, 40.7, 51, 59.3, 65];
@@ -109,14 +112,65 @@ describe("crossing and fall line", () => {
 describe("stages", () => {
   it("names and weights the stages along the control", () => {
     expect(stageName(0)).toBe("side");
+    expect(stageName(0.01)).toBe("fly");
     expect(stageName(0.4)).toBe("fly");
+    expect(stageName(FLY_END)).toBe("observer");
     expect(stageName(1)).toBe("observer");
     const s0 = stageWeights(0);
     expect(s0).toMatchObject({ fly: 0, side: 1, discs: 0, windows: 0, trace: 0 });
     const s1 = stageWeights(1);
     expect(s1).toMatchObject({ fly: 1, side: 0, discs: 0, windows: 1, trace: 1 });
     expect(stageWeights(0.4).discs).toBeGreaterThan(0.5);
-    expect(stageWeights(FLY_END).windows).toBe(0);
+    expect(stageWeights(WINDOWS_START).windows).toBe(0);
+    expect(stageWeights(FLY_END).fly).toBe(1);
+    expect(stageWeights(TRACE_START)).toMatchObject({ windows: 1, trace: 0 });
+    // The tilt mark is gone after a few steps.
+    expect(stageWeights(0.1).side).toBe(0);
+  });
+
+  it("eases gently: never flat, roughly linear (task 0053)", () => {
+    expect(gentleEase(0)).toBe(0);
+    expect(gentleEase(1)).toBe(1);
+    for (let i = 0; i < 100; i++) {
+      const step = gentleEase((i + 1) / 100) - gentleEase(i / 100);
+      expect(step).toBeGreaterThan(0.004);
+      expect(step).toBeLessThan(0.0126);
+    }
+  });
+
+  it("every slider step moves the picture (task 0053)", () => {
+    // Screen positions of points on the sphere for the pose of a control value
+    // (600 × 400 figure as drawn by render/sky.ts); a step must move one by ≥ 1 px.
+    const pts: Vec3[] = [
+      [0, 0, 1],
+      [-1, 0, 0],
+      [0, 1, 0],
+      [0, -1, 0],
+      [-0.7, 0.3, 0.65],
+      [-0.7, -0.3, 0.65],
+    ];
+    const screen = (view: number) => {
+      const pose = poseAt(stageWeights(view).fly, 290, 10, 400 * 0.38, 300);
+      return pts.map((v) => project(pose, v));
+    };
+    const steps = Math.round(FLY_END * 100);
+    let prev = screen(0);
+    for (let i = 1; i <= steps; i++) {
+      const cur = screen(i / 100);
+      let moved = 0;
+      cur.forEach((q, k) => {
+        const p = prev[k];
+        if (q && p) moved = Math.max(moved, Math.hypot(q[0] - p[0], q[1] - p[1]));
+      });
+      expect(moved, `step ${String(i - 1)} → ${String(i)}`).toBeGreaterThan(1);
+      prev = cur;
+    }
+    // After the flight the Suns run down to the horizon, step by step.
+    for (let i = steps; i < 100; i++) {
+      const a = stageWeights(i / 100);
+      const b = stageWeights((i + 1) / 100);
+      expect(b.trace - a.trace).toBeGreaterThan(0.03);
+    }
   });
 
   it("looks between the crossings at the end, West without one", () => {

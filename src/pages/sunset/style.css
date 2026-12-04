@@ -42,18 +42,19 @@ h1 em {
 /* ---------- layout ---------- */
 .stage {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 18px;
   align-items: start;
 }
 /* Order (task 0009): sphere → controls → race → explanations, so both
-   animated figures stay next to the controls. Desktop: sphere | controls,
-   then race and explanations full width (same order as the DOM). */
+   animated figures stay next to the controls. Desktop (task 0053): the slope
+   figure full width, then controls | race, then the explanations (same order
+   as the DOM). */
 @media (min-width: 861px) {
   .stage {
     grid-template-areas:
-      "sphere controls"
-      "race race"
+      "sphere sphere"
+      "controls race"
       "notes notes";
   }
   .stage > .sphere {
@@ -134,6 +135,13 @@ canvas {
 }
 #sky.drag {
   cursor: grabbing;
+}
+/* Full page width on desktop (task 0053): taller, but the figure and its
+   camera slider still fit a 1280 × 800 window. */
+@media (min-width: 861px) {
+  #sky {
+    height: clamp(320px, 58vh, 600px);
+  }
 }
 #horizon {
   height: clamp(200px, 30vh, 300px);

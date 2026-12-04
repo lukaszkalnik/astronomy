@@ -2,8 +2,7 @@
 
 Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 
-> **Next:** 0053 (sunset figure full width; its camera slider does
-> nothing over its first steps – owner, 2026-12-04), 0052 (sunset figure
+> **Next:** 0052 (sunset figure
 > labels: kept spots in the fly-in and the crowded phone spots found in
 > 0045), 0047 (44 px text links), 0038 (needs the owner's phone; now also
 > the upright landing view of 0046), 0021 (Node 26 LTS with Dependabot PR #1
@@ -15,7 +14,8 @@ Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 > the imprint, 0048, is skipped for now – owner, 2026-12-03; 0050, the
 > too loose visual tolerance, is done; 0049, the sunset "one slope, two
 > paths" figure, is done; 0045, the sunset page in the site's one design,
-> is done.)
+> is done; 0053, the sunset figure at full width with a slider that
+> acts from its first step, is done.)
 
 Each item links to a task file in [`tasks/`](tasks/). Items in later phases
 without a task file are ideas; write the task file (from
@@ -89,7 +89,7 @@ Goal: confidence that changes don't break pages; accessible and consistent.
 | 16 | 0009 | [Accessibility audit and fixes](tasks/0009-accessibility-audit.md) | 0007, 0035 | ✅ |
 | 16a | 0050 | [Visual baselines miss label and nav changes (tolerance too loose)](tasks/0050-visual-baselines-too-tolerant.md) | 0019 | ✅ |
 | 16b | 0049 | [Sunset: "one slope, two paths" – show why the crossing angle differs](tasks/0049-sunset-one-slope-two-paths.md) | 0032–0035 | ✅ |
-| 16b1 | 0053 | [Sunset figure: full page width, and the camera slider acts from its first step](tasks/0053-sunset-figure-full-width-and-slider-start.md) | 0049 | ⬜ |
+| 16b1 | 0053 | [Sunset figure: full page width, and the camera slider acts from its first step](tasks/0053-sunset-figure-full-width-and-slider-start.md) | 0049 | ✅ |
 | 16c | 0045 | [Sunset page in the same design as the other two pages](tasks/0045-sunset-design-like-other-pages.md) | 0008, 0044 | ✅ |
 | 16d | 0047 | [44 px touch targets for text links on the explainer pages](tasks/0047-orrery-small-text-links.md) | 0009 | ⬜ |
 | 16e | 0051 | [Back-to-back local E2E runs fail on Vite's preview lock](tasks/0051-e2e-preview-lock-back-to-back.md) | 0007 | ⬜ |
@@ -116,9 +116,8 @@ Why this order:
   rebuilt (side view → fly-in → observer view with fall-line arrows and a
   traced projection; Earth zoom and long maths removed). The redesign then
   restyles the final figures instead of ones that are about to go.
-- **0053** (owner feedback, 2026-12-04) first of the open Phase 1 tasks:
-  the new sunset figure looks broken (slider start does nothing) and is
-  too narrow; before 0045, so the redesign styles the final layout.
+- **0053** (owner feedback, 2026-12-04, done): the new sunset figure
+  looked broken (slider start did nothing) and was too narrow.
 - **0047** (found in 0017, 2026-12-02): two orrery links are 39 px tall;
   small, after 0045 (or together with it).
 - **0050** (found in 0046, 2026-12-03) went first of the open Phase 1

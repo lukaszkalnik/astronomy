@@ -78,6 +78,9 @@ interface Path {
   crossing: Crossing | undefined;
 }
 
+/** Widest width : height the end view is fitted to (task 0053). */
+const MAX_FIT_ASPECT = 1.9;
+
 export function drawSky(
   canvas: HTMLCanvasElement,
   st: SunsetState,
@@ -98,7 +101,10 @@ export function drawSky(
   const crossings = paths.flatMap((p) => (p.crossing ? [p.crossing] : []));
   const azs = crossings.map((x) => x.azDeg);
   const lookAz = lookAzDeg(azs);
-  const pose = poseAt(sw.fly, lookAz, spreadDeg(azs), Math.min(w, h) * 0.38, w / 2);
+  // The end view fits its windows into at most ~1.9 heights across, so a
+  // wide figure (full page width, task 0053) does not cut them off at the top.
+  const fitHalfWidth = Math.min(w / 2, h * MAX_FIT_ASPECT * 0.5);
+  const pose = poseAt(sw.fly, lookAz, spreadDeg(azs), Math.min(w, h) * 0.38, fitHalfWidth);
   const v: View = { ctx, pose, cx: w / 2, cy: h * (0.52 + 0.06 * sw.fly), c };
   const lines: Pt[][] = [];
   const keep = (runs: Pt[][]): void => void lines.push(...runs);

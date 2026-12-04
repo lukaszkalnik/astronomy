@@ -51,3 +51,8 @@ New labels or a different figure.
 
 ## Notes / log
 - 2026-12-04: requirement 3 added from task 0045's screenshot review.
+- 2026-12-04 (task 0053): the camera timing changed (fly-in 0 … 0.7, near
+  linear; windows fade in over 0.58 … 0.7; Suns run from 0.7) and the figure
+  is full width on desktop. The jumps remain: in the sweep video
+  "équateur céleste" / "jour choisi" swap sides during the flight, and both
+  curve labels move to the top corners once the γ arcs appear (~0.7).

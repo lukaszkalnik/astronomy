@@ -45,10 +45,17 @@ export interface Pose {
 /** Points closer to the eye than this (sphere radii) are clipped. */
 export const NEAR = 0.03;
 
-/** Stages of the camera control (0…1): side view, fly-in, observer view with the trace. */
-export const SIDE_END = 0.15;
+/**
+ * Stages of the camera control (0…1, task 0053): the side view only at 0,
+ * then the fly-in (camera progress close to linear in the control, so every
+ * step of the slider moves the picture), the windows fading in over the end
+ * of the flight, and the Suns running down to the horizon.
+ */
 export const FLY_END = 0.7;
-export const TRACE_START = 0.78;
+export const WINDOWS_START = 0.58;
+export const TRACE_START = FLY_END;
+/** The side view's tilt mark fades over the first steps of the control. */
+const SIDE_FADE_END = 0.08;
 
 /** Blend weights of the figure's parts for a control value `view` (0…1). */
 export interface StageWeights {
@@ -64,13 +71,24 @@ export interface StageWeights {
   trace: number;
 }
 
+/**
+ * Gentle ease: half linear, half smoothstep. Its slope is 0.5 at both ends
+ * and 1.25 in the middle, so the motion starts and stops softly but never
+ * stands still (a plain smoothstep is flat at its ends – the dead zone of
+ * task 0053).
+ */
+export function gentleEase(x: number): number {
+  const t = clamp01(x);
+  return 0.5 * t + 0.5 * t * t * (3 - 2 * t);
+}
+
 export function stageWeights(view: number): StageWeights {
-  const fly = smoothstep(SIDE_END, FLY_END, view);
+  const fly = gentleEase(view / FLY_END);
   return {
     fly,
-    side: 1 - smoothstep(SIDE_END, SIDE_END + 0.12, view),
+    side: 1 - smoothstep(0, SIDE_FADE_END, view),
     discs: smoothstep(0, 0.25, fly) * (1 - smoothstep(0.55, 0.85, fly)),
-    windows: smoothstep(FLY_END, TRACE_START, view),
+    windows: clamp01((view - WINDOWS_START) / (TRACE_START - WINDOWS_START)),
     trace: clamp01((view - TRACE_START) / (1 - TRACE_START)),
   };
 }
@@ -79,7 +97,7 @@ export function stageWeights(view: number): StageWeights {
 export type StageName = "side" | "fly" | "observer";
 
 export function stageName(view: number): StageName {
-  if (view <= SIDE_END) return "side";
+  if (view <= 0) return "side";
   if (view < FLY_END) return "fly";
   return "observer";
 }
