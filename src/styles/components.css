@@ -1,0 +1,139 @@
+/*
+ * Shared page components (task 0045): the layout and controls that look the
+ * same on every explainer page – bands, headings, lead text, cards, chips,
+ * sliders, legends, glossary lists. Uses only the shared tokens
+ * (tokens.css). Imported by each explainer's style.css after site.css; the
+ * page's own rules come after and may tune a component (e.g. a wider
+ * glossary column), never restyle it.
+ */
+
+* {
+  min-width: 0;
+}
+body {
+  line-height: 1.55;
+  overflow-x: clip;
+}
+
+/* ---------- headings and text ---------- */
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.05;
+  text-wrap: balance;
+  margin: 0 0 0.4em;
+}
+h1 {
+  font-size: clamp(32px, 5vw, 50px);
+}
+h2 {
+  font-size: clamp(24px, 3.2vw, 32px);
+}
+p {
+  margin: 0.4em 0;
+  max-width: 68ch;
+}
+/* Small line above the title */
+.eyebrow {
+  margin: 0 0 0.6em;
+  color: var(--text-muted);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* Lead text under the title */
+.lede {
+  color: var(--text-muted);
+  font-size: 17px;
+}
+.list {
+  margin: 0.4em 0;
+  padding-left: 1.2em;
+  max-width: 68ch;
+}
+
+/* ---------- page layout ---------- */
+.band {
+  padding: clamp(24px, 4vw, 56px) var(--gutter);
+}
+.wrap {
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+
+/* ---------- frames ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+/* ---------- controls ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: 4px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+}
+.chip:hover {
+  border-color: var(--accent);
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+/* ---------- legend: swatch + label ---------- */
+.leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 10px 0;
+}
+.leg i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+/* ---------- glossary layout (task 0035): term | definition, stacked on narrow screens ---------- */
+.terms {
+  display: grid;
+  grid-template-columns: minmax(6em, max-content) minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 0;
+  max-width: 68ch;
+  color: var(--text-muted);
+}
+.terms dt {
+  color: var(--text);
+  font-weight: 500;
+}
+.terms dd {
+  margin: 0;
+}
+@media (max-width: 560px) {
+  .terms {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .terms dd {
+    margin-bottom: 8px;
+  }
+}
