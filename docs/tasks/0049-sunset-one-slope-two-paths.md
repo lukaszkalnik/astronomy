@@ -194,3 +194,5 @@ Current code that goes or changes:
   Leftover: labels jump sides mid-flight → task 0052 (Phase 1, low, after
   0045). Phone smoothness and the fallback decision (idea 4) → owner check
   added to task 0038 (requirement 3).
+  Leftover (owner, 2026-12-04): figure too narrow and a still stretch at
+  the start of the camera slider → task 0053 (Phase 1, first, before 0045).
