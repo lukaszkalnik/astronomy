@@ -65,7 +65,7 @@ dragged from 0 to 100 in ~5 s, cut into a frame sheet with ffmpeg):
 - [x] Slider changes the figure from its first step; no still stretch anywhere (video checked)
 - [x] Unit tests for the stage timing; `aria-valuetext` stages updated
 - [x] Visual baselines regenerated and reviewed; E2E and axe green
-- [ ] `npm run check` and `npm run build` green; CI green on the pushed head
+- [x] `npm run check` and `npm run build` green; CI green on the pushed head
 - [x] Docs updated (task 0049 log pointer, Roadmap; CLAUDE.md only if the layout notes change)
 
 ## Open questions
