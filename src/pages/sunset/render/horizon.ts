@@ -97,11 +97,23 @@ export function drawHorizon(
     setLabelFont(ctx, 12, 500);
     ctx.fillStyle = col;
     ctx.textAlign = "center";
-    ctx.fillText(
-      `${done ? "✓ " : ""}${tx.t("minutes", { value: tx.fmt.decimal(total, 2) })}`,
-      x,
-      groundY + (side > 0 ? 20 : 36),
-    );
+    const text = tx.t("minutes", { value: tx.fmt.decimal(total, 2) });
+    const textY = groundY + (side > 0 ? 20 : 36);
+    // The check mark of a finished sun is drawn, not typed: Inter has no ✓, and
+    // a fallback glyph differs between machines (task 0045).
+    const checkW = done ? 13 : 0;
+    const textX = x + checkW / 2;
+    ctx.fillText(text, textX, textY);
+    if (done) {
+      const left = textX - ctx.measureText(text).width / 2 - checkW;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(left, textY - 4);
+      ctx.lineTo(left + 3, textY - 1);
+      ctx.lineTo(left + 8, textY - 8);
+      ctx.stroke();
+    }
     ctx.textAlign = "left";
     return total;
   }

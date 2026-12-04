@@ -133,6 +133,10 @@ websites (owner request, 2026-12-01).
   - Path labels (`placePathLabel`) got side-shifted candidates after the
     centred ones: with the taller Inter label no centred spot was clear on
     a steep path, and "RÓWNIK NIEBIESKI" landed on its own line.
+  - CI found the race's "✓ 3,39 min" shifted by a few pixels (617 px
+    differed in `mobile/…/horizon-4s.png`): Inter has no ✓, so its width
+    came from a fallback font that differs between the container and the
+    runner. The check mark is now drawn as a path (`render/horizon.ts`).
   - Removed: Bodoni Moda, IBM Plex Sans, IBM Plex Mono (woff2, css,
     licences) and the "Heading Dash" alias. The privacy policy names no
     fonts, so it needed no change.
