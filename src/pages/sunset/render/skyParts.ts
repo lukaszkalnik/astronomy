@@ -142,9 +142,9 @@ export function drawFallArrows(
   const start = add(cr.p0, scale(cr.tPath, -ARROW_LEN));
   const knee = add(start, scale(split.down, ARROW_LEN));
   ctx.globalAlpha = alpha;
-  arrow(v, start, knee, c.brass, 3);
+  arrow(v, start, knee, c.mark, 3);
   if (Math.hypot(...split.side) * ARROW_LEN > 0.01) {
-    arrow(v, knee, cr.p0, c.ivory, 1.6, [4, 3]);
+    arrow(v, knee, cr.p0, c.light, 1.6, [4, 3]);
   }
   arrow(v, start, cr.p0, col, 1.6);
   ctx.globalAlpha = 1;
@@ -217,12 +217,12 @@ export function drawWindow(
     W(-WINDOW_HALF_W, -WINDOW_BELOW),
   ];
   ctx.globalAlpha = alpha;
-  ctx.fillStyle = c.alpha(c.ivory, 0.07);
+  ctx.fillStyle = c.alpha(c.light, 0.07);
   fillLoop(v, corners);
-  ctx.strokeStyle = c.alpha(c.ivory, 0.55);
+  ctx.strokeStyle = c.alpha(c.light, 0.55);
   ctx.lineWidth = 1;
   const outline = strokeLine(v, corners).flat();
-  ctx.strokeStyle = c.brassDim;
+  ctx.strokeStyle = c.markDim;
   strokeLine(v, [W(-WINDOW_HALF_W, 0), W(WINDOW_HALF_W, 0)]);
 
   // Trace on the window
@@ -233,7 +233,7 @@ export function drawWindow(
 
   // Sight line: eye → window → Sun
   const sun = sunVector(lat, decl, runHourAngleDeg(cr, trace));
-  ctx.strokeStyle = c.alpha(c.ivory, 0.7);
+  ctx.strokeStyle = c.alpha(c.light, 0.7);
   ctx.lineWidth = 1;
   ctx.setLineDash([2, 3]);
   strokeLine(v, [[0, 0, 0], sun]);

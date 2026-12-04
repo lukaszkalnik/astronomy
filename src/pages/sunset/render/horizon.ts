@@ -1,7 +1,7 @@
 /** Figure 2: view of the western horizon – the race of the two setting suns. */
 
 import { SUN_DIAMETER_DEG, type SunsetGeometry } from "../../../lib/astro";
-import { FULL_CIRCLE, fitCanvas, fitMonoText, setMonoFont } from "../../../lib/canvas";
+import { FULL_CIRCLE, fitCanvas, fitLabelText, setLabelFont } from "../../../lib/canvas";
 import type { Text } from "../i18n";
 import type { Scene } from "../scene";
 import type { Theme } from "../theme";
@@ -39,7 +39,7 @@ export function drawHorizon(
   // Ground and horizon line
   ctx.fillStyle = c.ink;
   ctx.fillRect(0, groundY, w, h - groundY);
-  ctx.strokeStyle = c.brassDim;
+  ctx.strokeStyle = c.markDim;
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(0, groundY + 0.5);
@@ -94,7 +94,7 @@ export function drawHorizon(
 
     // Finish label
     const done = raceMin >= total;
-    setMonoFont(ctx, 11, 500);
+    setLabelFont(ctx, 12, 500);
     ctx.fillStyle = col;
     ctx.textAlign = "center";
     ctx.fillText(
@@ -115,7 +115,7 @@ export function drawHorizon(
     fov: tx.fmt.integer(VIEW_WIDTH_DEG),
     disc: tx.fmt.decimal(SUN_DIAMETER_DEG, 3),
   });
-  ctx.fillText(fitMonoText(ctx, scale, w - 28, 10), 14, 18);
+  ctx.fillText(fitLabelText(ctx, scale, w - 28, 11), 14, 18);
 
   return Math.max(tEq, tSel);
 }

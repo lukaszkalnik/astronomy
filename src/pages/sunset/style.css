@@ -1,101 +1,49 @@
-/* Sunset page ("Sonnenuntergang", sunset.html): ink / brass / ivory,
-   Bodoni Moda + IBM Plex. Maps the shared tokens (src/styles/tokens.css) to
-   this look; custom properties are the single source of truth for colours,
-   the canvases read them via theme.ts. */
+/* Sunset page ("Sonnenuntergang", sunset.html).
+   LOOK (task 0045): the site's night sky like the moon path page and the 3D
+   model – shared token defaults (night blue, moon silver, sun coral; Outfit
+   for titles, Inter for text) and the shared components (components.css).
+   Only the colours inside the figures are the page's own (below); the
+   canvases read them via theme.ts, so no colour is written in TS. */
 @import "../../styles/base.css";
 @import "../../styles/site.css";
-@import "../../styles/fonts/bodoni-moda.css";
-@import "../../styles/fonts/ibm-plex-sans.css";
-@import "../../styles/fonts/ibm-plex-mono.css";
-
-/* Bodoni Moda draws the em dash as a hairline that vanishes at heading sizes
-   on the dark background (task 0008). Headings set in Bodoni take U+2014 from
-   IBM Plex Sans instead (same file as the body text, so no extra download). */
-@font-face {
-  font-family: "Heading Dash";
-  font-style: normal;
-  font-weight: 100 700;
-  font-display: swap;
-  src: url("../../styles/fonts/ibm-plex-sans-var-latin.woff2") format("woff2");
-  unicode-range: U+2014;
-}
+@import "../../styles/components.css";
+@import "../../styles/fonts/outfit.css";
+@import "../../styles/fonts/inter.css";
 
 :root {
-  /* Shared tokens */
-  --bg: #0c1626; /* ink */
-  --surface: #131f33;
-  --line: #2a3b57;
-  --text: #e9e3d5; /* ivory */
-  --text-muted: #93a0b4;
-  --accent: #c9a24b; /* brass */
-  --sun: #ffd79a;
-  --moon: var(--text);
-  --font-display: "Heading Dash", "Bodoni Moda", Didot, Georgia, serif;
-  --font-body: "IBM Plex Sans", system-ui, sans-serif;
-  --font-label: "IBM Plex Mono", monospace;
-  --pad: clamp(18px, 4vw, 44px);
-  --gutter: var(--pad);
-  --content-max: calc(1180px - 2 * var(--pad));
-  /* Page colours */
-  --accent-dim: #7c6531; /* brass, dimmed */
-  --cyan: #6ba8b8;
-  --rose: #c4708f;
-  /* Canvas-only colours (read by theme.ts) */
+  /* Figure colours. Lines and labels need ≥ 3:1 against --bg / --dusk-*. */
+  /* Marks: sky axis, fall-line arrow, angle γ, west point, Earth's place on
+     its orbit – the gold of the Earth's axis in the 3D model. */
+  --figure-mark: #ffd27a;
+  --figure-mark-dim: #8a7442; /* horizon and helper lines */
+  /* The Sun in the figures: the pale Sun of the 3D model (--scene-sun), so the
+     cyan / rose rims that tell the two suns apart stay visible. */
+  --figure-sun: #ffd9a0;
+  --cyan: #6ba8b8; /* equinox: daily path on the celestial equator */
+  --rose: #e0809f; /* the selected day */
   --earth: #5b7fa6;
   --dusk-top: #14243d;
   --dusk-mid: #25344a;
   --dusk-low: #3e3a42;
 }
-body {
-  font-weight: 300;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-}
-.wrap {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: var(--pad);
-}
 
 /* ---------- page intro ---------- */
-.intro {
-  padding-bottom: clamp(20px, 4vw, 38px);
-  border-bottom: 1px solid var(--line);
+.band-head {
+  padding-bottom: 12px;
 }
-.eyebrow {
-  font-family: var(--font-label);
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin: 0 0 18px;
-}
-h1 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(30px, 5.6vw, 60px);
-  line-height: 1.06;
-  letter-spacing: -0.01em;
-  margin: 0 0 18px;
-  max-width: 17ch;
+.band-first {
+  padding-top: 8px;
 }
 h1 em {
-  font-style: italic;
+  font-style: normal;
   color: var(--accent);
-}
-.standfirst {
-  max-width: 62ch;
-  color: var(--text-muted);
-  font-size: clamp(15px, 1.6vw, 18px);
-  margin: 0;
 }
 
 /* ---------- layout ---------- */
 .stage {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  gap: clamp(18px, 3vw, 34px);
-  margin-top: clamp(24px, 4vw, 40px);
+  gap: 18px;
   align-items: start;
 }
 /* Order (task 0009): sphere → controls → race → explanations, so both
@@ -146,37 +94,33 @@ h1 em {
   }
 }
 
+/* A card in parts: header, body, figure flush to the edges. */
 .panel {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  position: relative;
+  padding: 0;
+  overflow: hidden;
 }
 .panel-hd {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
-  padding: 14px 18px;
+  gap: 4px 12px;
+  padding: 14px 18px 12px;
   border-bottom: 1px solid var(--line);
 }
 .panel-hd h2 {
-  font-family: var(--font-label);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--text);
+  font-size: 19px;
   margin: 0;
 }
 .panel-hd .hint {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-muted);
-  font-family: var(--font-label);
-  letter-spacing: 0.04em;
 }
 .panel-bd {
   padding: 14px 18px 18px;
+}
+.panel-bd.flush {
+  padding: 0;
 }
 
 canvas {
@@ -186,9 +130,14 @@ canvas {
 }
 #sky {
   height: clamp(320px, 48vh, 520px);
+  cursor: grab;
+}
+#sky.drag {
+  cursor: grabbing;
 }
 #horizon {
   height: clamp(200px, 30vh, 300px);
+  border-radius: 10px;
 }
 #orbit {
   height: 210px;
@@ -198,19 +147,16 @@ canvas {
   cursor: grabbing;
 }
 
-/* ---------- sky zoom (task 0031) ---------- */
+/* ---------- camera slider of the slope figure (tasks 0031, 0049) ---------- */
 .zoom {
   padding: 12px 18px 4px;
   border-top: 1px solid var(--line);
 }
 .zoom-lbl {
   display: block;
-  font-family: var(--font-label);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--text-muted);
-  margin-bottom: 6px;
+  margin-bottom: 2px;
 }
 .zoom-row {
   display: flex;
@@ -220,9 +166,6 @@ canvas {
 .zoom-row input {
   flex: 1 1 auto;
   min-width: 60px;
-}
-.zoom-row .chip {
-  flex: 0 0 auto;
 }
 @media (max-width: 520px) {
   .zoom-row {
@@ -237,138 +180,84 @@ canvas {
     order: 1;
   }
 }
-
 .zoom-end {
   flex: 0 0 auto;
-  font-family: var(--font-label);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
+  font-size: 13px;
   color: var(--text-muted);
-}
-#sky {
-  cursor: grab;
-}
-#sky.drag {
-  cursor: grabbing;
 }
 /* Caption of the slope figure (task 0049) */
 .sky-caption {
   margin: 0;
   padding: 10px 18px 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text-muted);
-  max-width: 68ch;
 }
-/* Legend keys of the arrows and the window (task 0049): shape, not colour alone */
-.key {
-  flex: none;
+
+/* ---------- legends ---------- */
+.sphere-legend {
+  margin: 0;
+  padding: 10px 18px 14px;
+  gap: 8px 16px;
+}
+.leg i.sw-c,
+.rkey .sw-c {
+  background: var(--cyan);
+}
+.leg i.sw-r,
+.rkey .sw-r {
+  background: var(--rose);
+}
+/* Keys of the arrows and the window (task 0049): shape, not colour alone. */
+.leg i.key {
   width: 18px;
   height: 0;
+  border-radius: 0;
+  vertical-align: 4px;
 }
-.key-down {
-  border-top: 3px solid var(--accent);
+.leg i.key-down {
+  border-top: 3px solid var(--figure-mark);
 }
-.key-side {
+.leg i.key-side {
   border-top: 2px dashed var(--text);
 }
-.key-window {
+.leg i.key-window {
   height: 10px;
+  vertical-align: -1px;
   border: 1px solid var(--text-muted);
-  background: rgba(233, 227, 213, 0.07);
+  background: rgb(232 236 244 / 0.07);
 }
 
 /* ---------- controls ---------- */
-.ctl {
-  margin-bottom: 22px;
-}
-.ctl:last-child {
-  margin-bottom: 0;
+.ctl.ctl-lat {
+  margin-top: 24px;
 }
 .ctl-lbl {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-family: var(--font-label);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  gap: 12px;
+  font-size: 14px;
   color: var(--text-muted);
-  margin-bottom: 10px;
 }
 .ctl-val {
-  color: var(--accent);
-  font-size: 13px;
-  letter-spacing: 0.02em;
+  color: var(--text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 input[type="range"] {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 44px; /* touch target (task 0009); the track stays a 1 px line */
-  background: transparent;
+  height: var(--tap); /* touch target (task 0009) */
+  margin: 0;
   cursor: pointer;
 }
-input[type="range"]::-webkit-slider-runnable-track {
-  height: 1px;
-  background: var(--line);
-}
-input[type="range"]::-moz-range-track {
-  height: 1px;
-  background: var(--line);
-}
-input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 13px;
-  height: 13px;
-  margin-top: -6px;
-  border-radius: 50%;
-  background: var(--accent);
-  border: none;
-}
-input[type="range"]::-moz-range-thumb {
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: var(--accent);
-  border: none;
-}
-input[type="range"]:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-}
-
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin-top: 10px;
 }
-.chip {
-  font-family: var(--font-label);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  background: transparent;
-  color: var(--text-muted);
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  /* Touch target ≥ 44 px (task 0009); the label stays small and centred. */
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 4px 12px;
-  transition: 0.15s;
-}
-/* Hover only with a real pointer: on touch screens it sticks after a tap. */
-@media (hover: hover) {
-  .chip:hover:not(:disabled) {
-    border-color: var(--accent-dim);
-    color: var(--text);
-  }
-}
+/* The selected chip: accent border and a tinted fill, not the border alone. */
 .chip[aria-pressed="true"] {
-  border-color: var(--accent);
-  color: var(--accent);
+  background: rgb(156 199 255 / 0.14);
 }
 .chip:disabled {
   opacity: 0.45;
@@ -379,101 +268,75 @@ input[type="range"]:focus-visible {
 .readout {
   border-top: 1px solid var(--line);
   margin-top: 20px;
-  padding-top: 18px;
+  padding-top: 16px;
+}
+.rhead {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0 0 6px;
 }
 .rrow {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 10px;
   align-items: baseline;
-  padding: 7px 0;
+  padding: 6px 0;
 }
 .rrow + .rrow {
-  border-top: 1px solid rgba(42, 59, 87, 0.5);
+  border-top: 1px solid var(--line);
 }
 .rkey {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
 }
-.swatch {
-  width: 9px;
-  height: 9px;
+.rkey .swatch {
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   flex: none;
 }
-.sw-c {
-  background: var(--cyan);
-}
-.sw-r {
-  background: var(--rose);
-}
 .rval {
-  font-family: var(--font-label);
-  font-size: 15px;
-  color: var(--text);
+  font-size: 16px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .rval small {
-  font-size: 11px;
+  font-size: 13px;
+  font-weight: 400;
   color: var(--text-muted);
   margin-left: 3px;
-}
-.rhead {
-  font-family: var(--font-label);
-  font-size: 10.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin: 0 0 6px;
 }
 .factor {
   margin-top: 16px;
   padding: 14px 16px;
-  border: 1px solid var(--accent-dim);
-  border-radius: 2px;
-  background: rgba(201, 162, 75, 0.05);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
 }
 .factor .big {
   font-family: var(--font-display);
-  font-size: 34px;
+  font-size: 40px;
+  font-weight: 600;
   line-height: 1;
-  color: var(--accent);
 }
 .factor .cap {
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--text-muted);
   margin-top: 6px;
 }
 .warn {
   color: var(--rose);
-  font-size: 13px;
+  font-size: 14px;
   margin-top: 12px;
   display: none;
 }
 .warn.on {
   display: block;
-}
-
-/* ---------- race legend ---------- */
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-  margin-top: 14px;
-}
-.lg {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  color: var(--text-muted);
-}
-.lg .swatch {
-  width: 10px;
-  height: 10px;
 }
 .btnrow {
   display: flex;
@@ -483,99 +346,19 @@ input[type="range"]:focus-visible {
 }
 /* Copy-link status (task 0010); takes no space while empty. */
 .share-status {
-  margin: 8px 0 0;
-  font-size: 12.5px;
+  margin: 6px 0 0;
+  font-size: 14px;
   color: var(--text-muted);
 }
 .share-status:empty {
   margin: 0;
 }
 
-/* ---------- formulas for the curious (task 0049) ---------- */
-.curious {
-  margin-top: clamp(34px, 6vw, 60px);
-  border-top: 1px solid var(--line);
-  padding-top: clamp(18px, 3vw, 28px);
-  max-width: 78ch;
-}
-.curious summary {
-  font-family: var(--font-label);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--accent);
-  cursor: pointer;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-}
-.curious summary::before {
-  content: "+";
-  display: inline-block;
-  width: 1.4em;
-}
-.curious[open] summary::before {
-  content: "−";
-}
-.curious summary::-webkit-details-marker {
-  display: none;
-}
-.curious summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-}
-.curious-bd {
-  padding-top: 10px;
-  font-size: 14.5px;
-  color: var(--text-muted);
-}
-.curious-bd p {
-  margin: 0 0 10px;
-}
-.curious-bd p strong {
-  color: var(--text);
-  font-weight: 500;
-}
-.eq {
-  font-family: var(--font-label);
-  font-size: 14px;
-  color: var(--accent);
-  background: var(--surface);
-  border-left: 2px solid var(--accent);
-  padding: 12px 14px;
-  margin: 14px 0;
-  overflow-x: auto;
-  white-space: nowrap;
-}
-.fineprint {
-  margin-top: clamp(30px, 5vw, 54px);
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-  font-size: 12.5px;
-  color: var(--text-muted);
-  max-width: 70ch;
-}
-
-/* ---------- former inline styles (the CSP blocks style attributes) ---------- */
-.panel-bd.flush {
-  padding: 0;
-}
-.ctl.ctl-lat {
-  margin-top: 24px;
-}
-
-/* ---------- explanations (task 0023) ---------- */
 /* ---------- structured explanations (tasks 0023, 0035) ---------- */
-.sphere-legend {
-  margin: 0;
-  padding: 10px 18px 14px;
-  gap: 8px 18px;
-}
 .expl {
   padding: 14px 18px 4px;
   border-top: 1px solid var(--line);
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 .expl:last-child {
@@ -586,58 +369,93 @@ input[type="range"]:focus-visible {
 }
 .expl h3 {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 19px;
+  font-weight: 600;
+  font-size: 17px;
   line-height: 1.2;
   color: var(--text);
   margin: 0 0 8px;
 }
 .expl p {
   margin: 0 0 10px;
-  max-width: 68ch;
 }
 .expl strong,
-.list strong,
-.terms dt {
+.list strong {
   color: var(--text);
   font-weight: 500;
 }
-/* Glossary layout: term | definition; stacked on narrow screens. */
 .terms {
-  display: grid;
   grid-template-columns: minmax(7.5em, max-content) minmax(0, 1fr);
-  gap: 6px 16px;
   margin: 0 0 12px;
-  font-size: 13.5px;
-  color: var(--text-muted);
-}
-.terms dd {
-  margin: 0;
-}
-@media (max-width: 560px) {
-  .terms {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .terms dd {
-    margin-bottom: 8px;
-  }
 }
 .list {
   margin: 0 0 12px;
-  padding-left: 1.2em;
-  max-width: 68ch;
 }
 .list li {
   margin: 0 0 6px;
 }
-.fineprint h2 {
-  font-family: var(--font-label);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+
+/* ---------- formulas for the curious (task 0049) ---------- */
+.curious {
+  margin-top: clamp(28px, 5vw, 48px);
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  max-width: 78ch;
+}
+.curious summary {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+}
+.curious summary::before {
+  content: "+";
+  display: inline-block;
+  width: 1.2em;
   color: var(--accent);
+}
+.curious[open] summary::before {
+  content: "−";
+}
+.curious summary::-webkit-details-marker {
+  display: none;
+}
+.curious-bd {
+  padding-top: 6px;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+.curious-bd p {
+  margin: 0 0 10px;
+}
+.curious-bd p strong {
+  color: var(--text);
+  font-weight: 500;
+}
+.eq {
+  font-size: 15px;
+  color: var(--text);
+  background: var(--surface);
+  border-left: 2px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  padding: 12px 14px;
+  margin: 14px 0;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.fineprint {
+  margin-top: clamp(28px, 5vw, 48px);
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--text-muted);
+  max-width: 70ch;
+}
+.fineprint h2 {
+  font-size: 19px;
+  color: var(--text);
   margin: 0 0 8px;
 }
 .fineprint p {

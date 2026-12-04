@@ -1,6 +1,6 @@
 # 0045 – Sunset page in the same design as the other two pages
 
-- **Status:** todo
+- **Status:** done
 - **Phase:** 1
 - **Depends on:** 0008 (shared tokens); best after 0044 (orrery as the main page) and 0049 (new sunset figure)
 - **Estimate:** M
@@ -27,7 +27,7 @@ websites (owner request, 2026-12-01).
   `--rose`, `--earth`, `--dusk-*` …), so most of the figures follow a token
   change without TS changes.
 - Canvas text on the sunset page is drawn in IBM Plex Mono through
-  `setMonoFont` / `fitMonoText` / `fitMonoLines` (`src/lib/canvas.ts:28-30`,
+  `setLabelFont` / `fitLabelText` / `fitLabelLines` (`src/lib/canvas.ts:28-30`,
   used only by `src/pages/sunset/render/*.ts`); `src/pages/sunset/main.ts:38`
   redraws once the fonts are loaded.
 - The "Heading Dash" `@font-face` alias exists only because Bodoni Moda draws
@@ -57,7 +57,7 @@ websites (owner request, 2026-12-01).
    at zero violations). Colours stay in CSS custom properties, none in TS.
 4. Canvas label font: decide whether the sunset canvases keep a mono face
    (IBM Plex Mono) or use the same face as the other pages' figure labels;
-   `fitMonoText` / `fitMonoLines` must still keep every label inside its
+   `fitLabelText` / `fitLabelLines` must still keep every label inside its
    space in all four languages.
 5. Fonts no longer used by any page (Bodoni Moda, possibly IBM Plex Sans /
    Mono) are removed with their licences, and the "Heading Dash" alias with
@@ -74,20 +74,20 @@ websites (owner request, 2026-12-01).
 - Light theme.
 
 ## Acceptance criteria
-- [ ] Sunset page uses the shared colours and fonts; only page-only
+- [x] Sunset page uses the shared colours and fonts; only page-only
       colours in its `:root`
-- [ ] Shared components styled from one place in `src/styles/`; moon path
+- [x] Shared components styled from one place in `src/styles/`; moon path
       and orrery baselines unchanged
-- [ ] All sunset figures readable in the new palette, colour meanings kept;
+- [x] All sunset figures readable in the new palette, colour meanings kept;
       axe zero violations
-- [ ] Unused fonts, licences and the "Heading Dash" alias removed
-- [ ] Sunset `@visual` baselines regenerated and every PNG looked at
-- [ ] Screenshots reviewed (Workflow 7): sunset at desktop and 360 px in fr
+- [x] Unused fonts, licences and the "Heading Dash" alias removed
+- [x] Sunset `@visual` baselines regenerated and every PNG looked at
+- [x] Screenshots reviewed (Workflow 7): sunset at desktop and 360 px in fr
       and pl, each season and polar day / night, Earth and Sun frame;
       side-by-side with the moon path page and the orrery
-- [ ] Rotation animation checked on a video (Workflow 7)
-- [ ] `npm run check`, `npm run build`, E2E green
-- [ ] Docs updated (CLAUDE.md "Shared design", `tokens.css` comment,
+- [x] Rotation animation checked on a video (Workflow 7)
+- [x] `npm run check`, `npm run build`, E2E green
+- [x] Docs updated (CLAUDE.md "Shared design", `tokens.css` comment,
       Roadmap)
 
 ## Open questions
@@ -101,3 +101,48 @@ websites (owner request, 2026-12-01).
 ## Notes / log
 - Planned 2026-12-01 on owner request ("match the sunset design to the
   other two pages").
+- Done 2026-12-04. Decisions:
+  - **Open question 1 (own accent?):** identical page tokens; the page's
+    `:root` keeps only figure colours. The figure marks (sky axis, fall-line
+    arrow, angle γ, west point, the Earth's place on its orbit) were brass
+    (`--accent`); they are now `--figure-mark` `#ffd27a`, the gold of the
+    Earth's axis in the 3D model, so the page accent blue (links, active
+    chips) never appears in a figure and cannot be mistaken for the
+    equinox path (cyan). Helper lines: `--figure-mark-dim` `#8a7442`
+    (≈ 4:1 on `--bg`).
+  - Suns in the figures: `--figure-sun` `#ffd9a0` (the 3D model's
+    `--scene-sun`), not the coral `--sun` token – with coral discs the
+    cyan / rose rims that tell the two racing suns apart disappeared (seen
+    on the video). Selected day `--rose` brightened to `#e0809f`.
+  - **Open question 2 (canvas font):** Inter, like the moon path's SVG
+    labels and the orrery's HTML labels; helpers renamed
+    `setLabelFont` / `fitLabelText` / `fitLabelLines` (`src/lib/canvas.ts`).
+    Sizes raised a little for the narrower face (sky labels 9.5 → 10 px,
+    caption 11, compass 12, race 12 / 11, orbit 11.5); 11 px sky labels
+    crowded the phone view more, 10 px keeps the old layout closest.
+  - Shared components moved to `src/styles/components.css` (from the moon
+    path and the orrery, unchanged there – their baselines did not change):
+    `* {min-width}`, body line height, `h1`/`h2`/`p`, `.eyebrow`, `.lede`,
+    `.list`, `.band`, `.wrap`, `.card`, `.chip` (the orrery's pill), range
+    slider (`accent-color`), `.leg` legend, `.terms` glossary. The sunset
+    page uses them: header in `band`/`wrap` with eyebrow + lede, panels are
+    `card panel` (header / body parts, radius 14), readout in Inter with
+    tabular numbers, panel headings Outfit 19 px instead of mono caps.
+    A pressed sunset chip also gets a tinted fill (the shared rule marks it
+    only with the border, which is weak for the season / place chips).
+  - Path labels (`placePathLabel`) got side-shifted candidates after the
+    centred ones: with the taller Inter label no centred spot was clear on
+    a steep path, and "RÓWNIK NIEBIESKI" landed on its own line.
+  - Removed: Bodoni Moda, IBM Plex Sans, IBM Plex Mono (woff2, css,
+    licences) and the "Heading Dash" alias. The privacy policy names no
+    fonts, so it needed no change.
+- Review (Workflow 7): before / after screenshots of the sunset page at
+  1280 and 360 px in de, fr, pl – summer, winter, equinox, midnight sun,
+  polar night, side / fly-in / observer view; moon path and orrery
+  side by side. Videos (360 px pl: fly-in sweep, orbit keys, race) – race
+  smooth; the label side jumps during the fly-in are task 0052. All 24
+  regenerated sunset baselines looked at. Texts unchanged (no catalog edit).
+- Leftovers → task 0052 (requirement 3, todo, Phase 1 row 16f): crowded
+  label spots on the phone (two path labels stacked in the observer view,
+  new here; γ labels on the window's horizon line, polar note touching a
+  label, slope label on the axis – pre-existing).

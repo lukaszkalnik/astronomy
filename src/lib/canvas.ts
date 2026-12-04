@@ -25,17 +25,17 @@ export function fitCanvas(canvas: HTMLCanvasElement): FittedCanvas {
   return { ctx, w: rect.width, h: rect.height };
 }
 
-/** Set the context font to IBM Plex Mono at `px` CSS pixels. */
-export function setMonoFont(ctx: CanvasRenderingContext2D, px: number, weight = 400): void {
-  ctx.font = `${weight} ${px}px 'IBM Plex Mono', monospace`;
+/** Set the context font to the figure label face (Inter, as the other pages' figure labels) at `px` CSS pixels. */
+export function setLabelFont(ctx: CanvasRenderingContext2D, px: number, weight = 400): void {
+  ctx.font = `${weight} ${px}px Inter, sans-serif`;
 }
 
 /**
- * Set the mono font so `text` fits into `maxWidth` CSS pixels: shrink from
+ * Set the label font so `text` fits into `maxWidth` CSS pixels: shrink from
  * `px` down to `minPx`, then cut the text with "…". Returns the text to draw.
  * Labels are translated (task 0014), so their length is not known in advance.
  */
-export function fitMonoText(
+export function fitLabelText(
   ctx: CanvasRenderingContext2D,
   text: string,
   maxWidth: number,
@@ -44,10 +44,10 @@ export function fitMonoText(
   minPx = px * 0.8,
 ): string {
   for (let size = px; size >= minPx; size -= 0.5) {
-    setMonoFont(ctx, size, weight);
+    setLabelFont(ctx, size, weight);
     if (ctx.measureText(text).width <= maxWidth) return text;
   }
-  setMonoFont(ctx, minPx, weight);
+  setLabelFont(ctx, minPx, weight);
   const chars = [...text];
   while (chars.length > 1 && ctx.measureText(`${chars.join("").trimEnd()}…`).width > maxWidth) {
     chars.pop();
@@ -59,12 +59,12 @@ export function fitMonoText(
 export const FULL_CIRCLE = Math.PI * 2;
 
 /**
- * Like {@link fitMonoText}, but a text that does not fit on one line even at
+ * Like {@link fitLabelText}, but a text that does not fit on one line even at
  * `minPx` is broken into two lines (at " · " if present, else at the space
  * nearest the middle), both drawn at the same size. Lines that still do not
  * fit are cut with "…". Leaves the context font set to the chosen size.
  */
-export function fitMonoLines(
+export function fitLabelLines(
   ctx: CanvasRenderingContext2D,
   text: string,
   maxWidth: number,
@@ -75,17 +75,17 @@ export function fitMonoLines(
   const fits = (lines: string[]): boolean =>
     lines.every((l) => ctx.measureText(l).width <= maxWidth);
   for (let size = px; size >= minPx; size -= 0.5) {
-    setMonoFont(ctx, size, weight);
+    setLabelFont(ctx, size, weight);
     if (fits([text])) return [text];
   }
   const lines = splitInTwo(text);
-  if (lines.length === 1) return [fitMonoText(ctx, text, maxWidth, px, weight, minPx)];
+  if (lines.length === 1) return [fitLabelText(ctx, text, maxWidth, px, weight, minPx)];
   for (let size = px; size >= minPx; size -= 0.5) {
-    setMonoFont(ctx, size, weight);
+    setLabelFont(ctx, size, weight);
     if (fits(lines)) return lines;
   }
-  const cut = lines.map((l) => fitMonoText(ctx, l, maxWidth, minPx, weight, minPx));
-  setMonoFont(ctx, minPx, weight);
+  const cut = lines.map((l) => fitLabelText(ctx, l, maxWidth, minPx, weight, minPx));
+  setLabelFont(ctx, minPx, weight);
   return cut;
 }
 

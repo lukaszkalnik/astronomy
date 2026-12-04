@@ -117,7 +117,7 @@ src/
     format.ts               # locale-aware formatting helpers (Intl)
     urlState.ts             # URL parameter parsing/writing (strict, pure) – task 0010
     urlSync.ts              # throttled replaceState, clipboard copy (browser objects injected)
-    canvas.ts  color.ts     # Canvas 2D helpers (fitCanvas, setMonoFont, fitMonoText, fitMonoLines), hex → rgba
+    canvas.ts  color.ts     # Canvas 2D helpers (fitCanvas, setLabelFont, fitLabelText, fitLabelLines), hex → rgba
     labelLayout.ts          # label placement: candidate spots clear of labels and lines
   i18n/
     common/ moonPath/ sunset/ orrery/ privacy/  # catalogs per namespace: de.ts (source), en.ts, fr.ts, pl.ts,
@@ -155,9 +155,10 @@ src/
     language-select/        # page.html + main.ts of the root redirect
     not-found/              # page.html + style.css of 404.html
   styles/
-    tokens.css              # shared token NAMES (--bg, --text, --accent, --font-display …) + defaults
+    tokens.css              # shared tokens (--bg, --text, --accent, --font-display …): the site's one look
     base.css                # reset, focus, form control base; imports tokens.css
     site.css                # site header/nav/footer – tokens only
+    components.css          # shared page components (bands, headings, cards, chips, sliders, legends, glossary)
     fonts/<family>.css      # @font-face per family + woff2 files + LICENSES/
 tests/e2e/                  # Playwright specs; fonts.conf = fixed text rendering for the browser (task 0050)
 tests/fixtures/             # characterisation fixtures (e.g. legacy page output)
@@ -442,11 +443,17 @@ visitor privacy. Background and review findings: task 0016.
   files (ignored in `.gitignore`).
 
 ### Shared design (task 0008)
-- Every page's `style.css` starts with `@import` of `src/styles/base.css`
-  (which imports `tokens.css`), `site.css` and the font files it uses, then
-  maps the shared tokens to its own look in `:root` (moon path: the defaults;
-  sunset: ink/brass/ivory). Shared components use only token names, never a
-  page colour. Page-only colours keep their own names (`--cyan`, `--dusk-top`).
+- One look for the whole site (task 0045): the token defaults (night blue,
+  moon silver, sun coral; Outfit titles, Inter text). Every page's
+  `style.css` starts with `@import` of `src/styles/base.css` (which imports
+  `tokens.css`), `site.css`, `components.css` (explainer pages: bands,
+  headings, `.lede`, `.eyebrow`, `.card`, `.chip`, range sliders, `.leg`
+  legends, `.terms` glossary) and the font files it uses; its `:root` holds
+  only page-only figure colours (`--scene-*`, `--figure-mark`, `--dusk-top`).
+  A component that two pages need goes into `components.css`, not into both
+  pages. Shared components use only token names, never a page colour.
+- Canvas figure labels use Inter like the other pages' figure labels
+  (`setLabelFont` / `fitLabelText` / `fitLabelLines` in `src/lib/canvas.ts`).
 - Header and footer are static markup from `build/siteChrome.ts`, inserted at
   build time (no JS); the current page gets `aria-current="page"`. Every
   new page uses the `<!-- site-footer -->` placeholder, so it links the
@@ -455,9 +462,6 @@ visitor privacy. Background and review findings: task 0016.
   `src/content/contact.ts`, never in catalogs or templates; the e-mail never
   appears in clear in generated HTML or built JS (tests in
   `build/i18nPages.test.ts`, `tests/e2e/privacy.spec.ts`).
-- Bodoni Moda draws the em dash as an invisible hairline: on the sunset page,
-  `--font-display` starts with the alias "Heading Dash" (U+2014 from IBM Plex
-  Sans). New Bodoni text gets it via `var(--font-display)`.
 
 ### Domain notes / gotchas
 - Time is handled as Unix ms (`t`). Julian date: `t / 86_400_000 + 2440587.5`.
@@ -572,8 +576,8 @@ visitor privacy. Background and review findings: task 0016.
     (`src/pages/*/i18n.ts`); numbers, dates, times via `tx.fmt.*`
     (`src/lib/format.ts`), never by hand. Years go in as strings (no
     grouping). Plurals: a `{ one, few, many, other }` message plus `count`.
-  - Canvas text has unknown length: draw it through `fitMonoText()` (or
-    `fitMonoLines()` for a title that may wrap); SVG labels must not assume
+  - Canvas text has unknown length: draw it through `fitLabelText()` (or
+    `fitLabelLines()` for a title that may wrap); SVG labels must not assume
     German length. Labels that move with the figure (sunset sky) pick a spot
     with `src/lib/labelLayout.ts` so they never overlap each other or lines.
 - **Add a language:** add it to `LANGS`, `DEFAULT_LOCALE` and `OG_LOCALE` in

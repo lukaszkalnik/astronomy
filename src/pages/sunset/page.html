@@ -24,248 +24,259 @@
   </head>
   <body>
     <!-- site-header -->
-    <main class="wrap">
-      <header class="intro">
-        <p class="eyebrow" data-i18n="sunset.eyebrow"></p>
-        <h1 data-i18n="sunset.heading"></h1>
-        <p class="standfirst" data-i18n="sunset.standfirst"></p>
+    <main>
+      <header class="band band-head">
+        <div class="wrap">
+          <p class="eyebrow" data-i18n="sunset.eyebrow"></p>
+          <h1 data-i18n="sunset.heading"></h1>
+          <p class="lede" data-i18n="sunset.standfirst"></p>
+        </div>
       </header>
 
-      <div class="stage">
-        <!-- SPHERE -->
-        <section class="panel sphere">
-          <div class="panel-hd">
-            <h2 data-i18n="sunset.sphereHeading"></h2>
-            <span class="hint" data-i18n="sunset.sphereHint"></span>
-          </div>
-          <div class="panel-bd flush">
-            <canvas id="sky" role="img" data-i18n-aria-label="sunset.skyAria"></canvas>
-          </div>
-          <!-- One camera control (task 0049): side view → fly-in → observer view -->
-          <div class="zoom">
-            <label class="zoom-lbl" for="view" data-i18n="sunset.viewLabel"></label>
-            <div class="zoom-row">
-              <span class="zoom-end" aria-hidden="true" data-i18n="sunset.viewFrom"></span>
-              <input type="range" id="view" min="0" max="100" step="1" value="0" />
-              <span class="zoom-end" aria-hidden="true" data-i18n="sunset.viewTo"></span>
-            </div>
-          </div>
-          <p class="sky-caption" data-i18n="sunset.skyCaption"></p>
-          <!-- Legend of the figure (tasks 0035, 0049) -->
-          <div class="legend sphere-legend">
-            <span class="lg"
-              ><i class="swatch sw-c"></i><span data-i18n="sunset.sphereLegendEquinox"></span
-            ></span>
-            <span class="lg"
-              ><i class="swatch sw-r"></i><span data-i18n="sunset.sphereLegendSelected"></span
-            ></span>
-            <span class="lg"
-              ><i class="key key-down"></i><span data-i18n="sunset.legendDown"></span
-            ></span>
-            <span class="lg"
-              ><i class="key key-side"></i><span data-i18n="sunset.legendSide"></span
-            ></span>
-            <span class="lg"
-              ><i class="key key-window"></i><span data-i18n="sunset.legendWindow"></span
-            ></span>
-          </div>
-        </section>
-
-        <!-- CONTROLS -->
-        <section class="panel controls">
-          <div class="panel-hd"><h2 data-i18n="sunset.controlsHeading"></h2></div>
-          <div class="panel-bd">
-            <canvas
-              id="orbit"
-              role="slider"
-              tabindex="0"
-              aria-valuemin="0"
-              aria-valuemax="359"
-              aria-valuenow="90"
-              data-i18n-aria-label="sunset.orbitAria"
-            ></canvas>
-            <div class="chips" id="seasonChips">
-              <button class="chip" data-lam="0" data-i18n="sunset.marchEquinox"></button>
-              <button class="chip" data-lam="90" data-i18n="sunset.juneSolstice"></button>
-              <button class="chip" data-lam="180" data-i18n="sunset.septemberEquinox"></button>
-              <button class="chip" data-lam="270" data-i18n="sunset.decemberSolstice"></button>
-            </div>
-
-            <div class="ctl ctl-lat">
-              <label class="ctl-lbl" for="lat">
-                <span id="latName" data-i18n="sunset.latLabel"></span
-                ><span class="ctl-val" id="latVal"></span>
-              </label>
-              <input
-                type="range"
-                id="lat"
-                min="0"
-                max="72"
-                step="0.5"
-                value="51"
-                aria-labelledby="latName"
-              />
-              <div class="chips">
-                <button class="chip" data-lat="0" data-i18n="sunset.placeEquator"></button>
-                <button class="chip" data-lat="40.7" data-i18n="sunset.placeNewYork"></button>
-                <button class="chip" data-lat="50.9" data-i18n="common.placeCologne"></button>
-                <button class="chip" data-lat="59.3" data-i18n="sunset.placeStockholm"></button>
-                <button class="chip" data-lat="69.7" data-i18n="sunset.placeTromso"></button>
+      <div class="band band-first">
+        <div class="wrap">
+          <div class="stage">
+            <!-- SPHERE -->
+            <section class="card panel sphere">
+              <div class="panel-hd">
+                <h2 data-i18n="sunset.sphereHeading"></h2>
+                <span class="hint" data-i18n="sunset.sphereHint"></span>
               </div>
-            </div>
-
-            <div class="readout">
-              <p class="rhead" data-i18n="sunset.readoutHeading"></p>
-              <div class="rrow">
-                <span class="rkey"
-                  ><i class="swatch sw-c"></i><span data-i18n="sunset.rowEquinox"></span
+              <div class="panel-bd flush">
+                <canvas id="sky" role="img" data-i18n-aria-label="sunset.skyAria"></canvas>
+              </div>
+              <!-- One camera control (task 0049): side view → fly-in → observer view -->
+              <div class="zoom">
+                <label class="zoom-lbl" for="view" data-i18n="sunset.viewLabel"></label>
+                <div class="zoom-row">
+                  <span class="zoom-end" aria-hidden="true" data-i18n="sunset.viewFrom"></span>
+                  <input type="range" id="view" min="0" max="100" step="1" value="0" />
+                  <span class="zoom-end" aria-hidden="true" data-i18n="sunset.viewTo"></span>
+                </div>
+              </div>
+              <p class="sky-caption" data-i18n="sunset.skyCaption"></p>
+              <!-- Legend of the figure (tasks 0035, 0049) -->
+              <div class="leg sphere-legend">
+                <span class="lg"
+                  ><i class="swatch sw-c"></i><span data-i18n="sunset.sphereLegendEquinox"></span
                 ></span>
-                <span class="rval" id="durEq">—</span>
-              </div>
-              <div class="rrow">
-                <span class="rkey"
-                  ><i class="swatch sw-r"></i
-                  ><span><span data-i18n="sunset.rowSelected"></span> ·</span
-                  ><span id="dLabel"></span
+                <span class="lg"
+                  ><i class="swatch sw-r"></i><span data-i18n="sunset.sphereLegendSelected"></span
                 ></span>
-                <span class="rval" id="durSel">—</span>
+                <span class="lg"
+                  ><i class="key key-down"></i><span data-i18n="sunset.legendDown"></span
+                ></span>
+                <span class="lg"
+                  ><i class="key key-side"></i><span data-i18n="sunset.legendSide"></span
+                ></span>
+                <span class="lg"
+                  ><i class="key key-window"></i><span data-i18n="sunset.legendWindow"></span
+                ></span>
               </div>
-              <div class="rrow">
-                <span class="rkey" data-i18n="sunset.rowGamma"></span>
-                <span class="rval" id="gam">—</span>
-              </div>
-              <div class="rrow">
-                <span class="rkey" data-i18n="sunset.rowRate"></span>
-                <span class="rval" id="rate">—</span>
-              </div>
-              <div class="rrow">
-                <span class="rkey" data-i18n="sunset.rowAzimuth"></span>
-                <span class="rval" id="az">—</span>
-              </div>
-              <div class="factor">
-                <div class="big" id="factor">—</div>
-                <div class="cap" id="factorCap"></div>
-              </div>
-              <p class="warn" id="warn"></p>
-            </div>
-            <div class="btnrow">
-              <button class="chip" id="share" data-i18n="common.shareLink"></button>
-            </div>
-            <p class="share-status" id="shareStatus" role="status"></p>
-          </div>
-        </section>
+            </section>
 
-        <!-- RACE -->
-        <section class="panel race">
-          <div class="panel-hd">
-            <h2 data-i18n="sunset.raceHeading"></h2>
-            <span class="hint" id="clock"></span>
-          </div>
-          <div class="panel-bd">
-            <canvas id="horizon" role="img" data-i18n-aria-label="sunset.raceHeading"></canvas>
-            <div class="legend">
-              <span class="lg"
-                ><i class="swatch sw-c"></i><span data-i18n="sunset.legendEquinoxPath"></span
-              ></span>
-              <span class="lg"
-                ><i class="swatch sw-r"></i><span data-i18n="sunset.legendSelectedPath"></span
-              ></span>
-              <span class="lg" data-i18n="sunset.legendStart"></span>
-            </div>
-            <div class="btnrow">
-              <button class="chip" id="play" aria-pressed="true" data-i18n="sunset.pause"></button>
-              <button class="chip" id="again" data-i18n="sunset.again"></button>
-            </div>
-          </div>
-        </section>
+            <!-- CONTROLS -->
+            <section class="card panel controls">
+              <div class="panel-hd"><h2 data-i18n="sunset.controlsHeading"></h2></div>
+              <div class="panel-bd">
+                <canvas
+                  id="orbit"
+                  role="slider"
+                  tabindex="0"
+                  aria-valuemin="0"
+                  aria-valuemax="359"
+                  aria-valuenow="90"
+                  data-i18n-aria-label="sunset.orbitAria"
+                ></canvas>
+                <div class="chips" id="seasonChips">
+                  <button class="chip" data-lam="0" data-i18n="sunset.marchEquinox"></button>
+                  <button class="chip" data-lam="90" data-i18n="sunset.juneSolstice"></button>
+                  <button class="chip" data-lam="180" data-i18n="sunset.septemberEquinox"></button>
+                  <button class="chip" data-lam="270" data-i18n="sunset.decemberSolstice"></button>
+                </div>
 
-        <!-- Explanations of the slope figure (tasks 0035, 0049): what each camera stage
+                <div class="ctl ctl-lat">
+                  <label class="ctl-lbl" for="lat">
+                    <span id="latName" data-i18n="sunset.latLabel"></span
+                    ><span class="ctl-val" id="latVal"></span>
+                  </label>
+                  <input
+                    type="range"
+                    id="lat"
+                    min="0"
+                    max="72"
+                    step="0.5"
+                    value="51"
+                    aria-labelledby="latName"
+                  />
+                  <div class="chips">
+                    <button class="chip" data-lat="0" data-i18n="sunset.placeEquator"></button>
+                    <button class="chip" data-lat="40.7" data-i18n="sunset.placeNewYork"></button>
+                    <button class="chip" data-lat="50.9" data-i18n="common.placeCologne"></button>
+                    <button class="chip" data-lat="59.3" data-i18n="sunset.placeStockholm"></button>
+                    <button class="chip" data-lat="69.7" data-i18n="sunset.placeTromso"></button>
+                  </div>
+                </div>
+
+                <div class="readout">
+                  <p class="rhead" data-i18n="sunset.readoutHeading"></p>
+                  <div class="rrow">
+                    <span class="rkey"
+                      ><i class="swatch sw-c"></i><span data-i18n="sunset.rowEquinox"></span
+                    ></span>
+                    <span class="rval" id="durEq">—</span>
+                  </div>
+                  <div class="rrow">
+                    <span class="rkey"
+                      ><i class="swatch sw-r"></i
+                      ><span><span data-i18n="sunset.rowSelected"></span> ·</span
+                      ><span id="dLabel"></span
+                    ></span>
+                    <span class="rval" id="durSel">—</span>
+                  </div>
+                  <div class="rrow">
+                    <span class="rkey" data-i18n="sunset.rowGamma"></span>
+                    <span class="rval" id="gam">—</span>
+                  </div>
+                  <div class="rrow">
+                    <span class="rkey" data-i18n="sunset.rowRate"></span>
+                    <span class="rval" id="rate">—</span>
+                  </div>
+                  <div class="rrow">
+                    <span class="rkey" data-i18n="sunset.rowAzimuth"></span>
+                    <span class="rval" id="az">—</span>
+                  </div>
+                  <div class="factor">
+                    <div class="big" id="factor">—</div>
+                    <div class="cap" id="factorCap"></div>
+                  </div>
+                  <p class="warn" id="warn"></p>
+                </div>
+                <div class="btnrow">
+                  <button class="chip" id="share" data-i18n="common.shareLink"></button>
+                </div>
+                <p class="share-status" id="shareStatus" role="status"></p>
+              </div>
+            </section>
+
+            <!-- RACE -->
+            <section class="card panel race">
+              <div class="panel-hd">
+                <h2 data-i18n="sunset.raceHeading"></h2>
+                <span class="hint" id="clock"></span>
+              </div>
+              <div class="panel-bd">
+                <canvas id="horizon" role="img" data-i18n-aria-label="sunset.raceHeading"></canvas>
+                <div class="leg">
+                  <span class="lg"
+                    ><i class="swatch sw-c"></i><span data-i18n="sunset.legendEquinoxPath"></span
+                  ></span>
+                  <span class="lg"
+                    ><i class="swatch sw-r"></i><span data-i18n="sunset.legendSelectedPath"></span
+                  ></span>
+                  <span class="lg" data-i18n="sunset.legendStart"></span>
+                </div>
+                <div class="btnrow">
+                  <button
+                    class="chip"
+                    id="play"
+                    aria-pressed="true"
+                    data-i18n="sunset.pause"
+                  ></button>
+                  <button class="chip" id="again" data-i18n="sunset.again"></button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Explanations of the slope figure (tasks 0035, 0049): what each camera stage
              shows, why that changes the minutes, and the terms in the picture. -->
-        <section class="panel sphere-notes">
-          <div class="panel-hd"><h2 data-i18n="sunset.sphereNotesHeading"></h2></div>
-          <div class="expl">
-            <h3 data-i18n="sunset.termsHeading"></h3>
-            <dl class="terms">
-              <dt data-i18n="sunset.termSphere"></dt>
-              <dd data-i18n="sunset.defSphere"></dd>
-              <dt data-i18n="sunset.termHorizon"></dt>
-              <dd data-i18n="sunset.defHorizon"></dd>
-              <dt data-i18n="sunset.termAxis"></dt>
-              <dd data-i18n="sunset.defAxis"></dd>
-              <dt data-i18n="sunset.termCelestialEquator"></dt>
-              <dd data-i18n="sunset.defCelestialEquator"></dd>
-              <dt data-i18n="sunset.termDailyPath"></dt>
-              <dd data-i18n="sunset.defDailyPath"></dd>
-              <dt data-i18n="sunset.termFallLine"></dt>
-              <dd data-i18n="sunset.defFallLine"></dd>
-              <dt data-i18n="sunset.termGamma"></dt>
-              <dd data-i18n="sunset.defGamma"></dd>
-              <dt data-i18n="sunset.termWindow"></dt>
-              <dd data-i18n="sunset.defWindow"></dd>
-            </dl>
+            <section class="card panel sphere-notes">
+              <div class="panel-hd"><h2 data-i18n="sunset.sphereNotesHeading"></h2></div>
+              <div class="expl">
+                <h3 data-i18n="sunset.termsHeading"></h3>
+                <dl class="terms">
+                  <dt data-i18n="sunset.termSphere"></dt>
+                  <dd data-i18n="sunset.defSphere"></dd>
+                  <dt data-i18n="sunset.termHorizon"></dt>
+                  <dd data-i18n="sunset.defHorizon"></dd>
+                  <dt data-i18n="sunset.termAxis"></dt>
+                  <dd data-i18n="sunset.defAxis"></dd>
+                  <dt data-i18n="sunset.termCelestialEquator"></dt>
+                  <dd data-i18n="sunset.defCelestialEquator"></dd>
+                  <dt data-i18n="sunset.termDailyPath"></dt>
+                  <dd data-i18n="sunset.defDailyPath"></dd>
+                  <dt data-i18n="sunset.termFallLine"></dt>
+                  <dd data-i18n="sunset.defFallLine"></dd>
+                  <dt data-i18n="sunset.termGamma"></dt>
+                  <dd data-i18n="sunset.defGamma"></dd>
+                  <dt data-i18n="sunset.termWindow"></dt>
+                  <dd data-i18n="sunset.defWindow"></dd>
+                </dl>
+              </div>
+              <div class="expl">
+                <h3 data-i18n="sunset.stagesHeading"></h3>
+                <ul class="list">
+                  <li data-i18n="sunset.stageSideItem"></li>
+                  <li data-i18n="sunset.stageFlyItem"></li>
+                  <li data-i18n="sunset.stageObserverItem"></li>
+                </ul>
+              </div>
+              <div class="expl">
+                <h3 data-i18n="sunset.whyHeading"></h3>
+                <p data-i18n="sunset.whyText"></p>
+                <p>
+                  <span data-i18n="sunset.seasonText"></span>
+                  <a href="./" data-i18n="sunset.seasonLink"></a>
+                </p>
+              </div>
+            </section>
           </div>
-          <div class="expl">
-            <h3 data-i18n="sunset.stagesHeading"></h3>
+
+          <!-- Formulas for the curious (task 0049): closed by default -->
+          <details class="prose curious">
+            <summary data-i18n="sunset.curiousHeading"></summary>
+            <div class="curious-bd">
+              <p data-i18n="sunset.curiousIntro"></p>
+              <dl class="terms">
+                <dt data-i18n="sunset.termTilt"></dt>
+                <dd data-i18n="sunset.defTilt"></dd>
+                <dt data-i18n="sunset.termOrbitLon"></dt>
+                <dd data-i18n="sunset.defOrbitLon"></dd>
+                <dt data-i18n="sunset.termDeclination"></dt>
+                <dd data-i18n="sunset.defDeclination"></dd>
+                <dt data-i18n="sunset.termLatitude"></dt>
+                <dd data-i18n="sunset.defLatitude"></dd>
+                <dt data-i18n="sunset.termSetAngle"></dt>
+                <dd data-i18n="sunset.defSetAngle"></dd>
+                <dt data-i18n="sunset.termHeight"></dt>
+                <dd data-i18n="sunset.defHeight"></dd>
+                <dt data-i18n="sunset.termRate"></dt>
+                <dd data-i18n="sunset.defRate"></dd>
+                <dt data-i18n="sunset.termTurn"></dt>
+                <dd data-i18n="sunset.defTurn"></dd>
+              </dl>
+              <p data-i18n="sunset.curiousDecl"></p>
+              <div class="eq" translate="no">sin δ = sin ε · sin λ</div>
+              <p data-i18n="sunset.curiousGamma"></p>
+              <div class="eq" translate="no">sin γ = cos φ · sin A / cos δ</div>
+              <p data-i18n="sunset.curiousRate"></p>
+              <div class="eq" translate="no">dh/dt = 15°/h · cos φ · sin A</div>
+              <p data-i18n="sunset.minutesText1"></p>
+            </div>
+          </details>
+
+          <section class="fineprint">
+            <h2 data-i18n="sunset.accuracyHeading"></h2>
+            <p data-i18n="sunset.accuracyText"></p>
             <ul class="list">
-              <li data-i18n="sunset.stageSideItem"></li>
-              <li data-i18n="sunset.stageFlyItem"></li>
-              <li data-i18n="sunset.stageObserverItem"></li>
+              <li data-i18n="sunset.accuracyRefraction"></li>
+              <li data-i18n="sunset.accuracyEccentricity"></li>
+              <li data-i18n="sunset.accuracyObserver"></li>
             </ul>
-          </div>
-          <div class="expl">
-            <h3 data-i18n="sunset.whyHeading"></h3>
-            <p data-i18n="sunset.whyText"></p>
-            <p>
-              <span data-i18n="sunset.seasonText"></span>
-              <a href="./" data-i18n="sunset.seasonLink"></a>
-            </p>
-          </div>
-        </section>
-      </div>
-
-      <!-- Formulas for the curious (task 0049): closed by default -->
-      <details class="prose curious">
-        <summary data-i18n="sunset.curiousHeading"></summary>
-        <div class="curious-bd">
-          <p data-i18n="sunset.curiousIntro"></p>
-          <dl class="terms">
-            <dt data-i18n="sunset.termTilt"></dt>
-            <dd data-i18n="sunset.defTilt"></dd>
-            <dt data-i18n="sunset.termOrbitLon"></dt>
-            <dd data-i18n="sunset.defOrbitLon"></dd>
-            <dt data-i18n="sunset.termDeclination"></dt>
-            <dd data-i18n="sunset.defDeclination"></dd>
-            <dt data-i18n="sunset.termLatitude"></dt>
-            <dd data-i18n="sunset.defLatitude"></dd>
-            <dt data-i18n="sunset.termSetAngle"></dt>
-            <dd data-i18n="sunset.defSetAngle"></dd>
-            <dt data-i18n="sunset.termHeight"></dt>
-            <dd data-i18n="sunset.defHeight"></dd>
-            <dt data-i18n="sunset.termRate"></dt>
-            <dd data-i18n="sunset.defRate"></dd>
-            <dt data-i18n="sunset.termTurn"></dt>
-            <dd data-i18n="sunset.defTurn"></dd>
-          </dl>
-          <p data-i18n="sunset.curiousDecl"></p>
-          <div class="eq" translate="no">sin δ = sin ε · sin λ</div>
-          <p data-i18n="sunset.curiousGamma"></p>
-          <div class="eq" translate="no">sin γ = cos φ · sin A / cos δ</div>
-          <p data-i18n="sunset.curiousRate"></p>
-          <div class="eq" translate="no">dh/dt = 15°/h · cos φ · sin A</div>
-          <p data-i18n="sunset.minutesText1"></p>
+            <p data-i18n="sunset.accuracyTail"></p>
+          </section>
         </div>
-      </details>
-
-      <section class="fineprint">
-        <h2 data-i18n="sunset.accuracyHeading"></h2>
-        <p data-i18n="sunset.accuracyText"></p>
-        <ul class="list">
-          <li data-i18n="sunset.accuracyRefraction"></li>
-          <li data-i18n="sunset.accuracyEccentricity"></li>
-          <li data-i18n="sunset.accuracyObserver"></li>
-        </ul>
-        <p data-i18n="sunset.accuracyTail"></p>
-      </section>
+      </div>
     </main>
     <!-- site-footer -->
 

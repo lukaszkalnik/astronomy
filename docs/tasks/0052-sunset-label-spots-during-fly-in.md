@@ -24,13 +24,30 @@ spots (`placeLabels(…, kept)`, task 0039).
    that candidate is still clear (or nearly as good), as in the orrery.
 2. A video of the slider sweep shows no label jumping while its old spot is
    free (Workflow 7).
+3. Crowded spots seen in task 0045's review (labels in Inter 10 px since
+   then; all states existed before 0045 except where noted):
+   - observer view on phones (`?view=1`, 51°, summer; visual baseline
+     `mobile/…/sky-observer.png`): "GEWÄHLTER TAG" sits right on top of
+     "HIMMELSÄQUATOR" (2 px apart, read as one block) and away from its path
+     – new in 0045 (taller labels);
+   - the γ labels cross the window's horizon line (both windows, every
+     observer view) – the window lines are not obstacles for
+     `placeNearPoint`;
+   - midnight sun at 360 px (fr, `?lat=69.7&day=172&view=1`): the polar note
+     and "JOUR CHOISI" touch;
+   - polar night at 360 px (pl, `?lat=69.7&day=355&view=0`): the slope label
+     "NACHYLENIE 90° − φ = 20,3°" crosses the dashed sky axis;
+   - observer view in winter at 65° on phones: "γ = 9,0°" moved onto the
+     dotted sight line (0045).
 
 ## Out of scope
 New labels or a different figure.
 
 ## Acceptance criteria
 - [ ] Labels keep their spots during the fly-in (video analysis)
+- [ ] The crowded spots of requirement 3 are clear (screenshots at 360 px and desktop)
 - [ ] Unit test for the kept-spot choice; `npm run check` green
 - [ ] Visual baselines unchanged or regenerated and reviewed
 
 ## Notes / log
+- 2026-12-04: requirement 3 added from task 0045's screenshot review.

@@ -1,13 +1,11 @@
 /*
  * Shared design tokens (task 0008).
  *
- * Every page uses the same token NAMES; each page maps them to its own look
- * in its style.css (`:root { --bg: …; }` after importing this file):
- *   moon path – night blue / moon silver / sun coral, Outfit + Inter
- *   sunset    – ink / brass / ivory, Bodoni Moda + IBM Plex
- * Shared components (header, nav, footer in site.css) use only these tokens,
- * so they take on each page's style. The defaults below are the neutral
- * night-sky look of the language and 404 pages.
+ * Every page uses these defaults – the site's one look (task 0045): night
+ * blue, moon silver, sun coral; Outfit for titles, Inter for text. A page's
+ * style.css adds only its own figure colours (e.g. `--scene-*`, `--dusk-*`).
+ * Shared components (site.css: header, nav, footer; components.css: bands,
+ * headings, cards, chips, sliders, legends, glossary) use only these tokens.
  */
 :root {
   /* Colour */

@@ -35,7 +35,7 @@ wireShareLink(el.share, el.shareStatus, search, {
   failed: tx.t("linkCopyFailed"),
 });
 window.addEventListener("resize", render);
-// Canvas text uses IBM Plex Mono: redraw once the web fonts are ready.
+// Canvas text uses the web font Inter: redraw once the web fonts are ready.
 void document.fonts.ready.then(render);
 
 render();

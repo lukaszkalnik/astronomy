@@ -7,7 +7,7 @@
  */
 
 import { RAD_PER_DEG, scale, sunVector, type Vec3 } from "../../../lib/astro";
-import { FULL_CIRCLE, fitCanvas, setMonoFont } from "../../../lib/canvas";
+import { FULL_CIRCLE, fitCanvas, setLabelFont } from "../../../lib/canvas";
 import { samplePolyline, type Obstacles, type Rect } from "../../../lib/labelLayout";
 import type { Text } from "../i18n";
 import type { Scene } from "../scene";
@@ -55,7 +55,7 @@ import {
   type PlacedLabel,
 } from "./skyLabels";
 
-const CAPTION_PX = 10;
+const CAPTION_PX = 11;
 const LABEL_SAMPLE_PX = 2;
 /** Step of the hour angle when sampling a daily path, degrees. */
 const PATH_STEP_DEG = 1.5;
@@ -107,7 +107,7 @@ export function drawSky(
   const ring = silhouette(pose);
   if (ring) {
     const dist = eyeDistance(pose);
-    ctx.strokeStyle = c.alpha(c.ivory, 0.3 * (dist === Infinity ? 1 : smoothstep(1.05, 2, dist)));
+    ctx.strokeStyle = c.alpha(c.light, 0.3 * (dist === Infinity ? 1 : smoothstep(1.05, 2, dist)));
     ctx.lineWidth = 1;
     strokeLine(v, ring);
   }
@@ -116,7 +116,7 @@ export function drawSky(
   const horizon = circle3([0, 0, 0], [1, 0, 0], [0, 1, 0], 1, 180);
   ctx.fillStyle = c.alpha(c.ink, 0.8);
   fillLoop(v, horizon);
-  ctx.strokeStyle = c.brassDim;
+  ctx.strokeStyle = c.markDim;
   ctx.lineWidth = 1.2;
   keep(strokeLine(v, horizon));
 
@@ -130,7 +130,7 @@ export function drawSky(
       fillLoop(v, circle3(scale(pole, Math.sin(p.declDeg * RAD_PER_DEG)), [1, 0, 0], fl, r));
     }
     ctx.globalAlpha = sw.discs;
-    ctx.strokeStyle = c.brass;
+    ctx.strokeStyle = c.mark;
     ctx.lineWidth = 1;
     ctx.setLineDash([6, 4]);
     strokeLine(v, [scale(fl, -1), fl]);
@@ -139,7 +139,7 @@ export function drawSky(
   }
 
   // Celestial axis
-  ctx.strokeStyle = c.alpha(c.brassDim, 1 - 0.7 * sw.windows);
+  ctx.strokeStyle = c.alpha(c.markDim, 1 - 0.7 * sw.windows);
   ctx.setLineDash([5, 5]);
   ctx.lineWidth = 1;
   const axisRuns = strokeLine(v, [scale(pole, -1.25), scale(pole, 1.25)]);
@@ -175,7 +175,7 @@ export function drawSky(
       arcPts.push([0, -TILT_ARC * Math.cos(a), TILT_ARC * Math.sin(a)]);
     }
     ctx.globalAlpha = sw.side;
-    ctx.strokeStyle = c.brass;
+    ctx.strokeStyle = c.mark;
     ctx.lineWidth = 1.4;
     keep(strokeLine(v, arcPts));
     ctx.globalAlpha = 1;
@@ -222,7 +222,7 @@ export function drawSky(
   // The observer
   const you = P(v, [0, 0, 0]);
   if (you) {
-    ctx.fillStyle = c.ivory;
+    ctx.fillStyle = c.light;
     ctx.beginPath();
     ctx.arc(you[0], you[1], 3.2, 0, FULL_CIRCLE);
     ctx.fill();
@@ -230,7 +230,7 @@ export function drawSky(
 
   // ---- labels (placed clear of each other and of the lines)
   const caption = `φ = ${tx.fmt.decimal(phi, 1)}°   δ = ${tx.fmt.decimal(d, 1)}°`;
-  setMonoFont(ctx, CAPTION_PX, 400);
+  setLabelFont(ctx, CAPTION_PX, 400);
   const taken: Rect[] = [
     { x: 14, y: h - 14 - CAPTION_PX, w: ctx.measureText(caption).width, h: CAPTION_PX * 1.2 },
     ...suns.map(([x, y]) => ({ x: x - 9, y: y - 9, w: 18, h: 18 })),
@@ -275,7 +275,7 @@ export function drawSky(
   if (sw.side > 0.3) {
     const text = tx.t("skySlope", { deg: tx.fmt.decimal(slopeDeg(phi), 1) });
     const best = placeAtFirstFree(ctx, text, tiltAt, w / 2, obstacles());
-    drawLabel(best, c.brass, sw.side);
+    drawLabel(best, c.mark, sw.side);
   }
   const labelAlpha = 1 - sw.windows;
   if (labelAlpha > 0) {
@@ -284,7 +284,7 @@ export function drawSky(
     if (top)
       drawLabel(
         placeNearPoint(ctx, tx.t("skyAxis"), top, w * 0.45, obstacles()),
-        c.brass,
+        c.mark,
         labelAlpha,
       );
   }
@@ -300,7 +300,7 @@ export function drawSky(
     drawLabel(placePathLabel(ctx, tx.t("skySelectedDay"), selRuns.flat(), w, obstacles()), c.rose);
   }
 
-  setMonoFont(ctx, CAPTION_PX, 400);
+  setLabelFont(ctx, CAPTION_PX, 400);
   ctx.fillStyle = c.dim;
   ctx.fillText(caption, 14, h - 14);
 }

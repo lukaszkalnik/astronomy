@@ -4,7 +4,7 @@
  * close-up box and the drawn paths.
  */
 
-import { fitMonoLines, fitMonoText, setMonoFont } from "../../../lib/canvas";
+import { fitLabelLines, fitLabelText, setLabelFont } from "../../../lib/canvas";
 import {
   bestCandidate,
   labelCost,
@@ -14,7 +14,7 @@ import {
   type Rect,
 } from "../../../lib/labelLayout";
 
-export const LABEL_PX = 9.5;
+export const LABEL_PX = 10;
 const LABEL_WEIGHT = 500;
 /** Gap between a point and the label next to it. */
 const GAP_PX = 7;
@@ -45,7 +45,7 @@ export function placeAxisLabel(
   maxWidth: number,
   ob: Obstacles,
 ): PlacedLabel | undefined {
-  const label = fitMonoText(ctx, text, maxWidth, LABEL_PX, LABEL_WEIGHT);
+  const label = fitLabelText(ctx, text, maxWidth, LABEL_PX, LABEL_WEIGHT);
   const tw = ctx.measureText(label).width;
   const cands: Rect[] = [];
   for (const [x, y] of ends) {
@@ -72,14 +72,18 @@ export function placePathLabel(
   ob: Obstacles,
 ): PlacedLabel | undefined {
   if (!path.length) return undefined;
-  setMonoFont(ctx, LABEL_PX, LABEL_WEIGHT);
-  const label = fitMonoText(ctx, text, w - 8, LABEL_PX, LABEL_WEIGHT);
+  setLabelFont(ctx, LABEL_PX, LABEL_WEIGHT);
+  const label = fitLabelText(ctx, text, w - 8, LABEL_PX, LABEL_WEIGHT);
   const tw = ctx.measureText(label).width;
   const left = (x: number): number => Math.min(Math.max(x - tw / 2, 4), w - tw - 4);
   const byHeight = [...path].sort((a, b) => a[1] - b[1]);
-  // Above the path first (8 px, then 18 px clear), then below it.
-  const cands: Rect[] = [-8, -18, 8 + LABEL_PX * 0.8].flatMap((dy) =>
-    byHeight.map(([x, y]) => textRect(left(x), y + dy, tw, LABEL_PX)),
+  // Above the path first (8 px, then 18 px clear), then below it; centred on
+  // a point first, then beside it (a steep path runs through a centred
+  // label, task 0045).
+  const cands: Rect[] = [0, -1, 1].flatMap((side) =>
+    [-8, -18, 8 + LABEL_PX * 0.8].flatMap((dy) =>
+      byHeight.map(([x, y]) => textRect(left(x + side * (tw / 2 + GAP_PX)), y + dy, tw, LABEL_PX)),
+    ),
   );
   const rect = bestCandidate(cands, ob);
   return rect && { text: label, rect };
@@ -96,7 +100,7 @@ export function placeHorizonLabel(
   w: number,
   ob: Obstacles,
 ): PlacedLabel | undefined {
-  const label = fitMonoText(ctx, text, w / 2, LABEL_PX, LABEL_WEIGHT);
+  const label = fitLabelText(ctx, text, w / 2, LABEL_PX, LABEL_WEIGHT);
   const tw = ctx.measureText(label).width;
   const rect = bestCandidate(
     spots.map(([x, y]) => textRect(x - tw / 2, y, tw, LABEL_PX)),
@@ -116,7 +120,7 @@ export function placeNearPoint(
   maxWidth: number,
   ob: Obstacles,
 ): PlacedLabel | undefined {
-  const label = fitMonoText(ctx, text, maxWidth, LABEL_PX, LABEL_WEIGHT);
+  const label = fitLabelText(ctx, text, maxWidth, LABEL_PX, LABEL_WEIGHT);
   const tw = ctx.measureText(label).width;
   const cands: Rect[] = [];
   for (const k of [1, 2.2, 3.6]) {
@@ -163,7 +167,7 @@ export function drawNote(
   w: number,
   col: string,
 ): Rect[] {
-  const lines = fitMonoLines(ctx, text, w - 28, LABEL_PX + 1, 500);
+  const lines = fitLabelLines(ctx, text, w - 28, LABEL_PX + 1, 500);
   ctx.fillStyle = col;
   return lines.map((line, i) => {
     const y = 22 + i * (LABEL_PX + 5);

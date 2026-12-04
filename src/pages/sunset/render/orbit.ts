@@ -1,7 +1,7 @@
 /** Figure 3: the Earth's orbit around the Sun; the Earth can be dragged along it. */
 
 import { OBLIQUITY_J2000_DEG, RAD_PER_DEG } from "../../../lib/astro";
-import { FULL_CIRCLE, fitCanvas, fitMonoText } from "../../../lib/canvas";
+import { FULL_CIRCLE, fitCanvas, fitLabelText } from "../../../lib/canvas";
 import type { Text } from "../i18n";
 import { approxDateForEclLon, ORBIT_FLATTEN, orbitAngleRad } from "../orbitGeometry";
 import type { Scene } from "../scene";
@@ -64,7 +64,7 @@ export function drawOrbit(
   ctx.beginPath();
   ctx.arc(ex, ey, 7, 0, FULL_CIRCLE);
   ctx.fill();
-  ctx.strokeStyle = c.ivory;
+  ctx.strokeStyle = c.light;
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -73,13 +73,13 @@ export function drawOrbit(
   const aL = 15;
   const ax = Math.sin(tilt) * aL;
   const ay = -Math.cos(tilt) * aL;
-  ctx.strokeStyle = c.brass;
+  ctx.strokeStyle = c.mark;
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(ex - ax, ey - ay);
   ctx.lineTo(ex + ax, ey + ay);
   ctx.stroke();
-  ctx.fillStyle = c.brass;
+  ctx.fillStyle = c.mark;
   ctx.beginPath();
   ctx.arc(ex + ax, ey + ay, 1.8, 0, FULL_CIRCLE);
   ctx.fill();
@@ -87,9 +87,9 @@ export function drawOrbit(
   // Labels
   const date = tx.fmt.dayMonthShort(approxDateForEclLon(st.eclLonDeg).getTime());
   const lambda = `λ = ${tx.fmt.integer(Math.round(st.eclLonDeg))}°   ≈ ${date}`;
-  ctx.fillStyle = c.brass;
-  ctx.fillText(fitMonoText(ctx, lambda, w - 24, 10.5, 500), 12, h - 24);
+  ctx.fillStyle = c.mark;
+  ctx.fillText(fitLabelText(ctx, lambda, w - 24, 11.5, 500), 12, h - 24);
   ctx.fillStyle = c.dim;
   const decl = tx.t("orbitDeclination", { deg: tx.fmt.decimal(scene.declDeg, 1) });
-  ctx.fillText(fitMonoText(ctx, decl, w - 24, 10.5, 400), 12, h - 9);
+  ctx.fillText(fitLabelText(ctx, decl, w - 24, 11.5, 400), 12, h - 9);
 }

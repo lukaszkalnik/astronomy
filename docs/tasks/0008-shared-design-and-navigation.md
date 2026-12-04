@@ -5,6 +5,12 @@
 - **Depends on:** 0002, 0003
 - **Estimate:** M
 
+> **Superseded in part by task 0045 (2026-12-04):** the two looks described
+> below are gone. The sunset page now uses the shared token defaults (night
+> blue, Outfit + Inter) and the shared components in
+> `src/styles/components.css`; Bodoni Moda, IBM Plex and the "Heading Dash"
+> alias were removed. The text below is the record of 0008 as done.
+
 ## Goal
 The pages feel like one site: shared base styles, consistent navigation,
 common footer – while each explainer may keep its own character.

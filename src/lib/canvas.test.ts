@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fitCanvas, fitMonoLines, fitMonoText, setMonoFont } from "./canvas";
+import { fitCanvas, fitLabelLines, fitLabelText, setLabelFont } from "./canvas";
 
 function fakeCanvas(width: number, height: number) {
   const ctx = { setTransform: vi.fn(), font: "" };
@@ -40,18 +40,18 @@ describe("fitCanvas", () => {
   });
 });
 
-describe("setMonoFont", () => {
+describe("setLabelFont", () => {
   it("builds the font shorthand", () => {
     const ctx = { font: "" } as CanvasRenderingContext2D;
-    setMonoFont(ctx, 9.5, 500);
-    expect(ctx.font).toBe("500 9.5px 'IBM Plex Mono', monospace");
-    setMonoFont(ctx, 10);
-    expect(ctx.font).toBe("400 10px 'IBM Plex Mono', monospace");
+    setLabelFont(ctx, 9.5, 500);
+    expect(ctx.font).toBe("500 9.5px Inter, sans-serif");
+    setLabelFont(ctx, 10);
+    expect(ctx.font).toBe("400 10px Inter, sans-serif");
   });
 });
 
-/** Mono font: every character is 0.6 em wide. */
-function monoCtx() {
+/** Fake metrics: every character is 0.6 em wide. */
+function fixedWidthCtx() {
   const ctx = {
     font: "",
     measureText(text: string) {
@@ -62,54 +62,54 @@ function monoCtx() {
   return ctx as unknown as CanvasRenderingContext2D & { font: string };
 }
 
-describe("fitMonoText", () => {
+describe("fitLabelText", () => {
   it("keeps the size when the text fits", () => {
-    const ctx = monoCtx();
-    expect(fitMonoText(ctx, "HIMMELSACHSE", 100, 10, 500)).toBe("HIMMELSACHSE");
-    expect(ctx.font).toBe("500 10px 'IBM Plex Mono', monospace");
+    const ctx = fixedWidthCtx();
+    expect(fitLabelText(ctx, "HIMMELSACHSE", 100, 10, 500)).toBe("HIMMELSACHSE");
+    expect(ctx.font).toBe("500 10px Inter, sans-serif");
   });
 
   it("shrinks the font down to the minimum size", () => {
-    const ctx = monoCtx();
+    const ctx = fixedWidthCtx();
     // 20 chars × 0.6 em: fits at 9 px (108 px), not at 10 px (120 px).
-    expect(fitMonoText(ctx, "x".repeat(20), 110, 10)).toBe("x".repeat(20));
-    expect(ctx.font).toBe("400 9px 'IBM Plex Mono', monospace");
+    expect(fitLabelText(ctx, "x".repeat(20), 110, 10)).toBe("x".repeat(20));
+    expect(ctx.font).toBe("400 9px Inter, sans-serif");
   });
 
   it("cuts the text with an ellipsis when even the minimum size is too wide", () => {
-    const ctx = monoCtx();
+    const ctx = fixedWidthCtx();
     // Minimum 8 px → 4.8 px per char → 10 chars in 48 px, including "…".
-    const out = fitMonoText(ctx, "Bildbreite ≈ 6° am Horizont", 48, 10);
+    const out = fitLabelText(ctx, "Bildbreite ≈ 6° am Horizont", 48, 10);
     expect(out).toBe("Bildbreit…");
-    expect(ctx.font).toBe("400 8px 'IBM Plex Mono', monospace");
+    expect(ctx.font).toBe("400 8px Inter, sans-serif");
   });
 });
 
-describe("fitMonoLines", () => {
+describe("fitLabelLines", () => {
   it("keeps one line when it fits at some size down to the minimum", () => {
-    const ctx = monoCtx();
+    const ctx = fixedWidthCtx();
     // 20 chars: 108 px at 9 px.
-    expect(fitMonoLines(ctx, "x".repeat(20), 110, 10)).toEqual(["x".repeat(20)]);
-    expect(ctx.font).toBe("400 9px 'IBM Plex Mono', monospace");
+    expect(fitLabelLines(ctx, "x".repeat(20), 110, 10)).toEqual(["x".repeat(20)]);
+    expect(ctx.font).toBe("400 9px Inter, sans-serif");
   });
 
   it("breaks at ' · ' into two lines at the largest size that fits both", () => {
-    const ctx = monoCtx();
+    const ctx = fixedWidthCtx();
     // 31 chars do not fit 80 px at 8 px; "LUPA KĄTA γ" (11) and the rest (16) do at 8 px.
-    const lines = fitMonoLines(ctx, "LUPA KĄTA γ · PRAWDZIWY KSZTAŁT", 80, 10, 500, 7.5);
+    const lines = fitLabelLines(ctx, "LUPA KĄTA γ · PRAWDZIWY KSZTAŁT", 80, 10, 500, 7.5);
     expect(lines).toEqual(["LUPA KĄTA γ", "PRAWDZIWY KSZTAŁT"]);
-    expect(ctx.font).toBe("500 7.5px 'IBM Plex Mono', monospace");
+    expect(ctx.font).toBe("500 7.5px Inter, sans-serif");
   });
 
   it("breaks at the space nearest the middle without a separator", () => {
-    const ctx = monoCtx();
-    expect(fitMonoLines(ctx, "aaaa bb cccc", 45, 10)).toEqual(["aaaa bb", "cccc"]);
+    const ctx = fixedWidthCtx();
+    expect(fitLabelLines(ctx, "aaaa bb cccc", 45, 10)).toEqual(["aaaa bb", "cccc"]);
   });
 
   it("cuts lines that still do not fit, and single words, with an ellipsis", () => {
-    const ctx = monoCtx();
-    expect(fitMonoLines(ctx, "aaaaaaaaaa bbbbbbbbbb", 30, 10)).toEqual(["aaaaa…", "bbbbb…"]);
-    expect(ctx.font).toBe("400 8px 'IBM Plex Mono', monospace");
-    expect(fitMonoLines(ctx, "x".repeat(20), 30, 10)).toEqual(["xxxxx…"]);
+    const ctx = fixedWidthCtx();
+    expect(fitLabelLines(ctx, "aaaaaaaaaa bbbbbbbbbb", 30, 10)).toEqual(["aaaaa…", "bbbbb…"]);
+    expect(ctx.font).toBe("400 8px Inter, sans-serif");
+    expect(fitLabelLines(ctx, "x".repeat(20), 30, 10)).toEqual(["xxxxx…"]);
   });
 });
