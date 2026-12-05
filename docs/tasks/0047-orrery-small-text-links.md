@@ -59,4 +59,7 @@ if one fails the check, exclude inline links by selector with a reason.
 - Review: screenshots of the "things to try" cards in pl and fr at 360 px
   and 1280 px – links 44 px tall, no overlap. No visual baseline changed;
   full E2E (incl. `@visual`) green, 5 skips are the intended desktop/touch
-  splits in `orrery.spec.ts`. No new problems to track.
+  splits in `orrery.spec.ts`.
+- CI on the pushed head failed on a sunset `@visual` shot this task does not
+  touch – flaky since 0052 (label spots depend on frame history). Tracked
+  as **0055**, top of the Roadmap (blocker).
