@@ -46,3 +46,8 @@ The label polish of task 0054.
 
 ## Notes / log
 - 2026-12-05 – Created from task 0047 (Workflow 9): CI red on its head.
+- 2026-12-05 – Merge of 0047 to `main` held (owner): on head 8ae01ef, run
+  47458246303 failed on `[mobile] sky: midnight sun at 70°` in the first
+  attempt **and** in the re-run – same shot twice, so it may be more
+  deterministic on the CI runner than "flaky" suggests. Merge once this
+  task makes CI green.
