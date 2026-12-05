@@ -2,14 +2,14 @@
 
 Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 
-> **Next:** 0055 (flaky sunset `@visual` shots – CI red, blocker),
-> 0054 (sunset label polish), 0038 (needs the owner's phone; now also
+> **Next:** 0054 (sunset label polish), 0038 (needs the owner's phone; now also
 > the upright landing view of 0046), 0021 (Node 26 LTS with Dependabot PR #1
 > – Node 22 support ends 2027-04-30), Phase 2. 0020 (TypeScript 7,
 > Dependabot PR #2, red CI) stays parked until typescript-eslint supports
 > TS 7 (re-checked 2026-12-01). (0042, the critical `cross-spawn` audit
 > finding that blocked CI, is fixed; 0017's privacy policy is live; 0044 and
 > 0046, the 3D model as start page and its ground view framing, are done;
+> 0055, the flaky sunset `@visual` shots, is done – CI green again;
 > the imprint, 0048, is skipped for now – owner, 2026-12-03; 0050, the
 > too loose visual tolerance, is done; 0049, the sunset "one slope, two
 > paths" figure, is done; 0045, the sunset page in the site's one design,
@@ -92,7 +92,7 @@ Goal: confidence that changes don't break pages; accessible and consistent.
 | 16b | 0049 | [Sunset: "one slope, two paths" – show why the crossing angle differs](tasks/0049-sunset-one-slope-two-paths.md) | 0032–0035 | ✅ |
 | 16b1 | 0053 | [Sunset figure: full page width, and the camera slider acts from its first step](tasks/0053-sunset-figure-full-width-and-slider-start.md) | 0049 | ✅ |
 | 16c | 0045 | [Sunset page in the same design as the other two pages](tasks/0045-sunset-design-like-other-pages.md) | 0008, 0044 | ✅ |
-| 16c2 | 0055 | [Flaky sunset `@visual` shots: label spots depend on frame history](tasks/0055-flaky-sunset-visual-label-spots.md) | 0052 | 🟦 |
+| 16c2 | 0055 | [Flaky sunset `@visual` shots: label spots depend on frame history](tasks/0055-flaky-sunset-visual-label-spots.md) | 0052 | ✅ |
 | 16d | 0047 | [44 px touch targets for text links on the explainer pages](tasks/0047-orrery-small-text-links.md) | 0009 | ✅ |
 | 16e | 0051 | [Back-to-back local E2E runs fail on Vite's preview lock](tasks/0051-e2e-preview-lock-back-to-back.md) | 0007 | ⬜ |
 | 16f | 0052 | [Sunset figure: labels keep their spot during the fly-in](tasks/0052-sunset-label-spots-during-fly-in.md) | 0049 | ✅ |

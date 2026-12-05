@@ -1,6 +1,6 @@
 # 0055 – Flaky sunset `@visual` shots: label spots depend on frame history
 
-- **Status:** in progress
+- **Status:** done
 - **Phase:** 1
 - **Depends on:** 0052
 - **Estimate:** S
@@ -40,9 +40,9 @@ The label polish of task 0054.
 
 ## Acceptance criteria
 - [x] Failing test first, then fix
-- [ ] Sunset `@visual` stable in CI (≥ 3 green runs on one head)
-- [ ] `npm run check` green; E2E green
-- [ ] Docs updated (Roadmap)
+- [x] Sunset `@visual` stable in CI (≥ 3 green runs on one head)
+- [x] `npm run check` green; E2E green
+- [x] Docs updated (Roadmap)
 
 ## Notes / log
 - 2026-12-05 – Created from task 0047 (Workflow 9): CI red on its head.
@@ -75,3 +75,8 @@ The label polish of task 0054.
     lies on the horizon line on the right (before: left) → requirement 5 in
     task 0054. Latitude drags now place labels afresh every step (as before
     0052) → requirement 6 in task 0054.
+  - **Checks:** `npm run check` green; local E2E 343 passed (incl.
+    `@visual` with the pinned Chromium). CI run 47519618603 on head 4a9a492
+    green in three attempts (first run + two re-runs). 0047's merge to
+    `main` is no longer held by CI.
+- 2026-12-05 – Done. Leftovers: task 0054 requirements 5 and 6.
