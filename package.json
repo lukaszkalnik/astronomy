@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Everyday Astronomy Page – interactive physics & astronomy explainers",
   "engines": {
-    "node": ">=22 <23"
+    "node": ">=26 <27"
   },
   "scripts": {
     "dev": "vite",
@@ -27,7 +27,7 @@
     "@axe-core/playwright": "^4.14.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
-    "@types/node": "^22.20.7",
+    "@types/node": "^26.6.11",
     "@types/three": "0.187.0",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",

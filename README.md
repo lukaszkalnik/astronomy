@@ -29,7 +29,7 @@ Sprachen: Deutsch, Englisch, Französisch, Polnisch – unter `/de/`, `/en/`, `/
 
 ## Development
 
-Requires Node 22 (LTS, see `.nvmrc`). Setup and everyday commands:
+Requires Node 26 (LTS, see `.nvmrc`). Setup and everyday commands:
 
 ```
 npm ci            # install exact dependencies

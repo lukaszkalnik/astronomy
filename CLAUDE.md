@@ -78,7 +78,7 @@ accounts. Computation is done client-side with simplified orbital formulas
 | Format        | **Prettier**                             | No style debates. |
 | CI            | GitHub Actions                           | audit → format → lint → typecheck → test → build → e2e; Dependabot weekly |
 | Hosting       | GitHub Pages, published via GitHub Actions (`dist/` artifact) | https://lukaszkalnik.github.io/astronomy/ |
-| Node          | LTS (22.x), pinned via `.nvmrc` and `engines` | |
+| Node          | LTS (26.x), pinned via `.nvmrc` and `engines`; `@types/node` on the same major (Dependabot ignores its majors) | |
 
 Do not add runtime dependencies without a clear reason written in the task file.
 Dev dependencies are fine. Prefer the platform (Intl, SVG, Canvas) over libraries.

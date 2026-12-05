@@ -1,6 +1,6 @@
 # 0021 – Upgrade Node 22 → 26 LTS (with @types/node 26)
 
-- **Status:** todo
+- **Status:** done (merge to `main` and its CI / Deploy run pending the owner)
 - **Phase:** maintenance
 - **Depends on:** –
 - **Estimate:** S
@@ -38,14 +38,16 @@ exactly the runtime we use.
 - Other major dependency updates.
 
 ## Acceptance criteria
-- [ ] `.nvmrc`, `engines`, `@types/node` on 26; `npm ci` clean on Node 26
-- [ ] `npm run check`, `npm run build`, `npm run test:e2e` green locally
+- [x] `.nvmrc`, `engines`, `@types/node` on 26; `npm ci` clean on Node 26
+- [x] `npm run check`, `npm run build`, `npm run test:e2e` green locally
 - [ ] CI and Deploy green on `main`
-- [ ] Dependabot PR #1 merged as part of this, or closed and superseded
-- [ ] Dependabot keeps `@types/node` on the runtime major (ignore rule for
+- [x] Dependabot PR #1 merged as part of this, or closed and superseded
+      (PR #1 was already replaced by PR #5, `@types/node` 26.6.11 – the
+      same version is taken here; Dependabot closes #5 once `main` has it)
+- [x] Dependabot keeps `@types/node` on the runtime major (ignore rule for
       `@types/node` semver-major in `.github/dependabot.yml`, with a comment
       to lift it together with `.nvmrc`)
-- [ ] Docs updated (CLAUDE.md Node row, Roadmap)
+- [x] Docs updated (CLAUDE.md Node row, Roadmap)
 
 ## Open questions
 - –
@@ -58,3 +60,18 @@ exactly the runtime we use.
   the current Lithium release. Node 22 maintenance LTS ends 2027-04-30, so
   this is the **next maintenance task**: ranked after 0043, before Phase 2
   (Roadmap "Next" note). Size S, no user-visible change.
+- 2026-12-05: done on branch `ccr-bbdf1609-fyc87h`. Node 26.14.0 (Lithium,
+  npm 11.21.3): `.nvmrc` 26, `engines.node` `>=26 <27`, `@types/node`
+  `^26.6.11` (PR #5's version), lockfile regenerated with npm 11. `npm ci`
+  clean, no engine warnings. `npm run check` (988 unit tests),
+  `format:check`, `build` green; `npm run test:e2e` incl. `@visual` with the
+  pinned Chromium: 345 passed, 5 skipped (the intended per-device
+  `test.skip`s), no baseline changed. Workflows already read `.nvmrc`
+  (`ci.yml`, `update-screenshots.yml`; `deploy.yml` uses CI's artifact and
+  no Node) – no version hard-coded. `dependabot.yml` ignores `@types/node`
+  semver-major. README and CLAUDE.md Node row updated.
+- Open: "CI and Deploy green on `main`" can only be ticked after the owner
+  asks to merge (Workflow 8); CI on the branch head is checked below.
+- Found (Workflow 9): `npm audit` reports 1 low (`minimatch` 11.0.9,
+  GHSA-3924-r96c-gp9w), present on `main` before this change, dev-only →
+  task **0057**, low priority, first row of Maintenance.
