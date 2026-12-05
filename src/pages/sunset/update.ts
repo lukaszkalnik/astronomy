@@ -20,7 +20,17 @@ function setValue(el: HTMLElement, value: string, unit: string, space = true): v
   el.replaceChildren(space ? `${value} ` : value, small);
 }
 
-export function update(el: Elements, st: SunsetState, c: Theme, tx: Text): void {
+/**
+ * Redraw everything for `st`. `skyLabels` remembers where the sky figure's
+ * labels were in the last frame, so they keep their spots (task 0052).
+ */
+export function update(
+  el: Elements,
+  st: SunsetState,
+  c: Theme,
+  tx: Text,
+  skyLabels?: Map<string, string>,
+): void {
   const { t, fmt } = tx;
   const scene = sceneOf(st);
   const { eq, sel, declDeg: d } = scene;
@@ -101,5 +111,5 @@ export function update(el: Elements, st: SunsetState, c: Theme, tx: Text): void 
     t(stage === "side" ? "viewSide" : stage === "fly" ? "viewFly" : "viewObserver"),
   );
   drawOrbit(el.orbit, st, scene, c, tx);
-  drawSky(el.sky, st, scene, c, tx);
+  drawSky(el.sky, st, scene, c, tx, skyLabels);
 }

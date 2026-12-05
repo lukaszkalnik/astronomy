@@ -85,7 +85,7 @@ const LINE_PENALTY = 10;
 const SOFT_PENALTY = 1;
 /** Gap kept to other labels: a word space sideways, so two labels never read as one. */
 const LABEL_GAP_X_PX = 6;
-const LABEL_GAP_Y_PX = 2;
+const LABEL_GAP_Y_PX = 4;
 const OUT_OF_BOUNDS_PENALTY = 100_000;
 
 /** Cost of a label box: 0 when it is clear of everything. */
@@ -94,8 +94,11 @@ export function labelCost(r: Rect, ob: Obstacles, pad = 1.5): number {
   let cost = rectInside(r, ob.bounds) ? 0 : OUT_OF_BOUNDS_PENALTY;
   const spaced = inflate(r, LABEL_GAP_X_PX, LABEL_GAP_Y_PX);
   for (const o of ob.rects) if (rectsOverlap(spaced, o)) cost += RECT_PENALTY;
-  cost += LINE_PENALTY * countPointsIn(box, ob.lines);
-  return cost + (ob.soft ? SOFT_PENALTY * countPointsIn(box, ob.soft) : 0);
+  const lineCost =
+    LINE_PENALTY * countPointsIn(box, ob.lines) +
+    (ob.soft ? SOFT_PENALTY * countPointsIn(box, ob.soft) : 0);
+  // Lying along a line is never as bad as covering another label (task 0052).
+  return cost + Math.min(lineCost, RECT_PENALTY - 1);
 }
 
 /**
@@ -111,4 +114,66 @@ export function bestCandidate(candidates: readonly Rect[], ob: Obstacles): Rect 
     if (cost === 0) break;
   }
   return best;
+}
+
+/**
+ * A label keeps the spot it had in the last frame while that spot costs at
+ * most this much more than the best one (a few line points, 10 per point) –
+ * moving figures then do not make labels jump (task 0052, as the orrery's
+ * `KEEP_SPOT_COST`, task 0039).
+ */
+export const KEEP_COST = 40;
+
+/** A chosen candidate and its id (stable from frame to frame). */
+export interface Chosen {
+  rect: Rect;
+  id: string;
+}
+
+function centreDist(a: Rect, b: Rect): number {
+  return Math.hypot(a.x + a.w / 2 - (b.x + b.w / 2), a.y + a.h / 2 - (b.y + b.h / 2));
+}
+
+/** Extra distance (px) for a candidate on another side than the kept one: a label rather slides than flips. */
+export const OTHER_GROUP_PX = 40;
+
+/** Names of the candidates, stable from frame to frame (same order as the candidates). */
+export interface CandidateNames {
+  /** E.g. "12/above" – default: the index. */
+  ids?: readonly string[];
+  /** Side or kind of each candidate, e.g. "above" (default: all alike). */
+  groups?: readonly string[];
+}
+
+/**
+ * {@link bestCandidate}, with memory: the candidate named `lastId` (the
+ * label's spot in the last frame) wins while it is good enough: clear of
+ * other labels, inside the bounds and at most {@link KEEP_COST} worse than
+ * the best. If it is not, the good-enough candidate nearest to it wins (one
+ * on another side counts {@link OTHER_GROUP_PX} further), so the label slides
+ * along instead of jumping across the figure or flipping sides.
+ */
+export function keptCandidate(
+  candidates: readonly Rect[],
+  ob: Obstacles,
+  lastId?: string,
+  names: CandidateNames = {},
+): Chosen | undefined {
+  const idOf = (i: number): string => names.ids?.[i] ?? String(i);
+  const groupOf = (i: number): string => names.groups?.[i] ?? "";
+  const best = bestCandidate(candidates, ob);
+  if (!best) return undefined;
+  const bestIndex = candidates.indexOf(best);
+  const lastIndex = candidates.findIndex((_, k) => idOf(k) === lastId);
+  const last = candidates[lastIndex];
+  if (!last || lastIndex === bestIndex) return { rect: best, id: idOf(bestIndex) };
+  const limit = Math.min(labelCost(best, ob) + KEEP_COST, RECT_PENALTY - 1);
+  let near = bestIndex;
+  let nearDist = Infinity;
+  candidates.forEach((c, i) => {
+    const dist = centreDist(c, last) + (groupOf(i) === groupOf(lastIndex) ? 0 : OTHER_GROUP_PX);
+    if (dist < nearDist && labelCost(c, ob) <= limit) [near, nearDist] = [i, dist];
+  });
+  const rect = candidates[near] ?? best;
+  return { rect, id: idOf(near) };
 }

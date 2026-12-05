@@ -1,6 +1,6 @@
 # 0052 – Sunset figure: labels keep their spot during the fly-in
 
-- **Status:** todo
+- **Status:** done
 - **Phase:** 1
 - **Depends on:** 0049
 - **Estimate:** S
@@ -44,9 +44,9 @@ spots (`placeLabels(…, kept)`, task 0039).
 New labels or a different figure.
 
 ## Acceptance criteria
-- [ ] Labels keep their spots during the fly-in (video analysis)
-- [ ] The crowded spots of requirement 3 are clear (screenshots at 360 px and desktop)
-- [ ] Unit test for the kept-spot choice; `npm run check` green
+- [x] Labels keep their spots during the fly-in (video analysis)
+- [x] The crowded spots of requirement 3 are clear (screenshots at 360 px and desktop)
+- [x] Unit test for the kept-spot choice; `npm run check` green
 - [ ] Visual baselines unchanged or regenerated and reviewed
 
 ## Notes / log
@@ -56,3 +56,44 @@ New labels or a different figure.
   is full width on desktop. The jumps remain: in the sweep video
   "équateur céleste" / "jour choisi" swap sides during the flight, and both
   curve labels move to the top corners once the γ arcs appear (~0.7).
+- 2026-12-05: done.
+  - **Kept spots.** `keptCandidate()` in `src/lib/labelLayout.ts` (unit
+    tests next to it): candidates have ids that stay the same while the
+    camera moves – a path label's by the 3D sample point of its path plus
+    side and offset, the horizon label's by azimuth spot, the others by
+    index. The spot of the last frame wins while it is clear of labels and
+    at most `KEEP_COST` (40) worse than the best; when it is blocked, the
+    good-enough candidate nearest to it wins, one on the other side of the
+    path counting `OTHER_GROUP_PX` (40) further – the label slides along
+    its path instead of flipping above ↔ below. Memory: a `Map` owned by
+    `main.ts`, passed through `update()` into `drawSky()`, cleared on
+    resize. `#sky[data-label-spots]` lists key=id for tests.
+  - **Proximity alone was not enough:** mid-flight the camera swings the
+    figure by more than 40 px per slider step, so spots are kept by id.
+  - **Labels in corners** (0053's note): `placePathLabel` clamped
+    candidates of off-screen path points into the figure; now only points
+    on screen are used.
+  - **Horizon label** spots 10° apart on three rings (was 5 spots), so it
+    slides; it is placed after the path labels (they have few spots – the
+    selected day's label sat on top of the horizon label at 65° in winter).
+  - **Obstacles:** the celestial axis is a line; the windows' horizon
+    lines and the sight lines are soft (avoided, may be crossed); a label
+    lying along a line never costs as much as covering another label
+    (line cost capped below the overlap penalty); vertical gap between
+    labels 2 → 4 px (the two stacked path labels on phones). The slope
+    label has two more spots high in the southern sky (polar night: the
+    steep axis no longer runs through it).
+  - **Review (Workflow 7):** slider sweeps 0 → 100 recorded and logged
+    (fr / de 1200 px, fr / pl 360 px, label positions every step, element
+    shots every step tiled into sheets): path labels keep their side and
+    slide along their path; left: one early horizon shift (step 3, while
+    the horizon opens from a line to an ellipse), the axis label following
+    its fast-swinging tip mid-flight (it fades out there), the selected
+    day's label moving once down to its crossing as the windows come in.
+    E2E `labels keep their spots while the camera flies in` counts side
+    changes (≤ 2 per label; without memory 4–5).
+    Requirement 3 states at 360 px and desktop (de, fr, pl): all clear; at
+    360 px the "γ = 32,1°" label (51°, summer, observer view) crosses the
+    right window's edge and the faint upper path – readable; and path
+    labels still nudge 10 px up and down between the two "above" offsets
+    in the late flight → task 0054.

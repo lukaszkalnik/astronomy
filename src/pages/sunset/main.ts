@@ -20,7 +20,9 @@ const st = createState(
   parseSunsetUrl(location.search),
 );
 el.lat.value = String(st.latDeg);
-const render = (): void => update(el, st, theme, tx);
+// Where the sky figure's labels were in the last frame (task 0052).
+const skyLabels = new Map<string, string>();
+const render = (): void => update(el, st, theme, tx, skyLabels);
 // The address bar follows the user's changes (task 0010).
 const search = (): string => sunsetSearch(st);
 const urlSync = createUrlSync(search);
@@ -34,7 +36,11 @@ wireShareLink(el.share, el.shareStatus, search, {
   copied: tx.t("linkCopied"),
   failed: tx.t("linkCopyFailed"),
 });
-window.addEventListener("resize", render);
+window.addEventListener("resize", () => {
+  // Old spots mean nothing in a new size: place the labels afresh.
+  skyLabels.clear();
+  render();
+});
 // Canvas text uses the web font Inter: redraw once the web fonts are ready.
 void document.fonts.ready.then(render);
 

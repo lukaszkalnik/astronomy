@@ -186,6 +186,8 @@ export interface WindowMarks {
   outline: Pt[];
   /** Screen points of the trace. */
   trace: Pt[];
+  /** Screen runs of the window's horizon line and the sight line (labels avoid them, task 0052). */
+  marks: Pt[][];
   /** Where the γ label should go (end of the arc's middle), if the arc shows. */
   gammaAt: Pt | null;
   /** γ read off the window (degrees). */
@@ -223,7 +225,7 @@ export function drawWindow(
   ctx.lineWidth = 1;
   const outline = strokeLine(v, corners).flat();
   ctx.strokeStyle = c.markDim;
-  strokeLine(v, [W(-WINDOW_HALF_W, 0), W(WINDOW_HALF_W, 0)]);
+  const marks = strokeLine(v, [W(-WINDOW_HALF_W, 0), W(WINDOW_HALF_W, 0)]);
 
   // Trace on the window
   const pts = traceOnWindow(lat, decl, cr, win, trace).map(([x, y]) => W(x, y));
@@ -236,7 +238,7 @@ export function drawWindow(
   ctx.strokeStyle = c.alpha(c.light, 0.7);
   ctx.lineWidth = 1;
   ctx.setLineDash([2, 3]);
-  strokeLine(v, [[0, 0, 0], sun]);
+  marks.push(...strokeLine(v, [[0, 0, 0], sun]));
   ctx.setLineDash([]);
   const hit = onWindow(win, sun);
   if (hit && insideWindow(hit)) {
@@ -270,5 +272,5 @@ export function drawWindow(
     gammaAt = P(v, W(GAMMA_ARC * 1.3 * Math.cos(am), GAMMA_ARC * 1.3 * Math.sin(am)));
   }
   ctx.globalAlpha = 1;
-  return { outline, trace: traceRuns.flat(), gammaAt, gammaDeg: ang.deg };
+  return { outline, trace: traceRuns.flat(), marks, gammaAt, gammaDeg: ang.deg };
 }

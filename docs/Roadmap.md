@@ -2,9 +2,7 @@
 
 Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 
-> **Next:** 0052 (sunset figure
-> labels: kept spots in the fly-in and the crowded phone spots found in
-> 0045), 0047 (44 px text links), 0038 (needs the owner's phone; now also
+> **Next:** 0047 (44 px text links), 0038 (needs the owner's phone; now also
 > the upright landing view of 0046), 0021 (Node 26 LTS with Dependabot PR #1
 > – Node 22 support ends 2027-04-30), Phase 2. 0020 (TypeScript 7,
 > Dependabot PR #2, red CI) stays parked until typescript-eslint supports
@@ -15,7 +13,8 @@ Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 > too loose visual tolerance, is done; 0049, the sunset "one slope, two
 > paths" figure, is done; 0045, the sunset page in the site's one design,
 > is done; 0053, the sunset figure at full width with a slider that
-> acts from its first step, is done.)
+> acts from its first step, is done; 0052, sunset labels that keep their
+> spots in the fly-in, is done – its small leftovers are 0054, after 0047.)
 
 Each item links to a task file in [`tasks/`](tasks/). Items in later phases
 without a task file are ideas; write the task file (from
@@ -93,7 +92,8 @@ Goal: confidence that changes don't break pages; accessible and consistent.
 | 16c | 0045 | [Sunset page in the same design as the other two pages](tasks/0045-sunset-design-like-other-pages.md) | 0008, 0044 | ✅ |
 | 16d | 0047 | [44 px touch targets for text links on the explainer pages](tasks/0047-orrery-small-text-links.md) | 0009 | ⬜ |
 | 16e | 0051 | [Back-to-back local E2E runs fail on Vite's preview lock](tasks/0051-e2e-preview-lock-back-to-back.md) | 0007 | ⬜ |
-| 16f | 0052 | [Sunset figure: labels keep their spot during the fly-in](tasks/0052-sunset-label-spots-during-fly-in.md) | 0049 | ⬜ |
+| 16f | 0052 | [Sunset figure: labels keep their spot during the fly-in](tasks/0052-sunset-label-spots-during-fly-in.md) | 0049 | ✅ |
+| 16g | 0054 | [Sunset figure: last label polish (γ on phones, path label nudges)](tasks/0054-sunset-label-polish.md) | 0052 | ⬜ |
 
 Why this order:
 - **0014 first:** every later task adds UI strings; the later localization
@@ -124,8 +124,10 @@ Why this order:
   tasks: stale screenshot baselines passed CI, so the visual check could
   miss real regressions.
 - **0052** (found in 0049's video review, 2026-12-04; extended by 0045's
-  review): labels of the sunset figure jump sides mid-flight and crowd on
-  phones; cosmetic, next now that 0045 is done.
+  review, done 2026-12-05): labels of the sunset figure jumped sides
+  mid-flight and crowded on phones.
+- **0054** (found in 0052, 2026-12-05): one γ label across a window edge
+  on phones, path labels nudging 10 px; cosmetic, after 0047.
 - **0051** (found in 0050, 2026-12-03): back-to-back local E2E runs can
   fail on Vite's preview lock; local only, small, any time.
 

@@ -52,6 +52,7 @@ import {
   placeAtFirstFree,
   placeNearPoint,
   placePathLabel,
+  type Anchor,
   type PlacedLabel,
 } from "./skyLabels";
 
@@ -63,14 +64,14 @@ const PATH_STEP_DEG = 1.5;
 const POLAR_SUN_HOUR_DEG = 60;
 /** Radius of the side view's tilt arc, sphere radii. */
 const TILT_ARC = 0.32;
-/** Horizon label spots: azimuth away from the view's back direction and distance from the centre. */
-const HORIZON_LABEL_SPOTS: readonly (readonly [number, number])[] = [
-  [70, 0.75],
-  [100, 0.75],
-  [130, 0.75],
-  [70, 0.5],
-  [100, 0.5],
-];
+/**
+ * Horizon label spots: azimuth away from the view's back direction and
+ * distance from the centre; 10° apart, so a kept label can slide to the next
+ * one instead of jumping (task 0052).
+ */
+const HORIZON_LABEL_SPOTS: readonly (readonly [number, number])[] = [0.75, 0.5, 0.3].flatMap((rr) =>
+  [70, 80, 90, 100, 110, 120, 130, 60, 140].map((dAz) => [dAz, rr] as const),
+);
 
 interface Path {
   declDeg: number;
@@ -87,6 +88,7 @@ export function drawSky(
   scene: Scene,
   c: Theme,
   tx: Text,
+  kept: Map<string, string> = new Map(),
 ): void {
   const { ctx, w, h } = fitCanvas(canvas);
   ctx.fillStyle = c.ink2;
@@ -108,6 +110,8 @@ export function drawSky(
   const v: View = { ctx, pose, cx: w / 2, cy: h * (0.52 + 0.06 * sw.fly), c };
   const lines: Pt[][] = [];
   const keep = (runs: Pt[][]): void => void lines.push(...runs);
+  // Faint lines (sight lines, the windows' horizon): crossing them is allowed but avoided.
+  const faint: Pt[][] = [];
 
   // Outline of the sphere while the eye is outside it
   const ring = silhouette(pose);
@@ -150,9 +154,11 @@ export function drawSky(
   ctx.lineWidth = 1;
   const axisRuns = strokeLine(v, [scale(pole, -1.25), scale(pole, 1.25)]);
   ctx.setLineDash([]);
+  keep(axisRuns);
 
   // Daily paths: dashed and faint below the horizon
-  const upperRuns: Pt[][][] = [];
+  // Points of the upper paths for their labels, named by their 3D sample.
+  const pathAnchors: Anchor[][] = [];
   for (const p of paths) {
     const { above, below } = splitByHorizon(dailyCircle(phi, p.declDeg, PATH_STEP_DEG));
     ctx.strokeStyle = p.col;
@@ -167,7 +173,12 @@ export function drawSky(
     const ups = above.flatMap((r) => strokeLine(v, r));
     ctx.globalAlpha = 1;
     keep(ups);
-    upperRuns.push(ups);
+    pathAnchors.push(
+      above.flat().flatMap((q, i): Anchor[] => {
+        const at = P(v, q);
+        return at ? [{ at, id: String(i) }] : [];
+      }),
+    );
   }
 
   // Side view: the common slope 90° − φ, measured from the southern horizon
@@ -185,11 +196,15 @@ export function drawSky(
     ctx.lineWidth = 1.4;
     keep(strokeLine(v, arcPts));
     ctx.globalAlpha = 1;
-    // Next to the arc, else below the horizon on the south side (clear of the paths).
+    // Next to the arc, else below the horizon on the south side (clear of the paths),
+    // else high in the southern sky.
     tiltAt = [
       [0, -TILT_ARC * 1.25 * Math.cos(a1 / 2), TILT_ARC * 1.25 * Math.sin(a1 / 2)] as Vec3,
       [0, -0.45, -0.12] as Vec3,
       [0, -0.6, -0.25] as Vec3,
+      // High in the southern sky, left of a steep axis (polar night, task 0052).
+      [0, -0.7, 0.5] as Vec3,
+      [0, -0.55, 0.65] as Vec3,
     ].flatMap((q): Pt[] => {
       const s = P(v, q);
       return s ? [s] : [];
@@ -211,6 +226,7 @@ export function drawSky(
       if (!p.crossing) continue;
       const m = drawWindow(v, phi, p.declDeg, p.crossing, p.col, sw.windows, sw.trace);
       lines.push(m.outline, m.trace);
+      faint.push(...m.marks);
       gammas.push({ at: m.gammaAt, deg: m.gammaDeg, col: p.col });
       windowAngles.push(m.gammaDeg.toFixed(2));
     }
@@ -243,13 +259,19 @@ export function drawSky(
   ];
   if (you) taken.push({ x: you[0] - 5, y: you[1] - 5, w: 10, h: 10 });
   const sampled = lines.flatMap((run) => samplePolyline(run, LABEL_SAMPLE_PX));
+  const soft = faint.flatMap((run) => samplePolyline(run, LABEL_SAMPLE_PX));
   const obstacles = (): Obstacles => ({
     rects: taken,
     lines: sampled,
+    soft,
     bounds: { x: 2, y: 2, w: w - 4, h: h - 4 },
   });
-  const drawLabel = (l: PlacedLabel | undefined, col: string, alpha = 1): void => {
+  // Labels keep their spot from the last frame while it is still free (task 0052).
+  const drawn = new Set<string>();
+  const drawLabel = (key: string, l: PlacedLabel | undefined, col: string, alpha = 1): void => {
     if (!l) return;
+    drawn.add(key);
+    kept.set(key, l.id);
     taken.push(l.rect);
     ctx.fillStyle = col;
     ctx.globalAlpha = alpha;
@@ -264,24 +286,16 @@ export function drawSky(
   }
   drawCompass(v, tx, taken);
 
-  for (const gm of gammas) {
-    if (gm.at) {
-      drawLabel(
-        placeNearPoint(
-          ctx,
-          tx.t("skyGamma", { deg: tx.fmt.decimal(gm.deg, 1) }),
-          gm.at,
-          w / 2,
-          obstacles(),
-        ),
-        gm.col,
-      );
-    }
-  }
+  gammas.forEach((gm, i) => {
+    if (!gm.at) return;
+    const key = `gamma${String(i)}`;
+    const text = tx.t("skyGamma", { deg: tx.fmt.decimal(gm.deg, 1) });
+    drawLabel(key, placeNearPoint(ctx, text, gm.at, w / 2, obstacles(), kept.get(key)), gm.col);
+  });
   if (sw.side > 0.3) {
     const text = tx.t("skySlope", { deg: tx.fmt.decimal(slopeDeg(phi), 1) });
-    const best = placeAtFirstFree(ctx, text, tiltAt, w / 2, obstacles());
-    drawLabel(best, c.mark, sw.side);
+    const best = placeAtFirstFree(ctx, text, tiltAt, w / 2, obstacles(), kept.get("slope"));
+    drawLabel("slope", best, c.mark, sw.side);
   }
   const labelAlpha = 1 - sw.windows;
   if (labelAlpha > 0) {
@@ -289,22 +303,30 @@ export function drawSky(
     const top = ends[ends.length - 1];
     if (top)
       drawLabel(
-        placeNearPoint(ctx, tx.t("skyAxis"), top, w * 0.45, obstacles()),
+        "axis",
+        placeNearPoint(ctx, tx.t("skyAxis"), top, w * 0.45, obstacles(), kept.get("axis")),
         c.mark,
         labelAlpha,
       );
+  }
+  // The paths' labels first: they have few spots, the horizon label many (task 0052).
+  const [eqAnchors, selAnchors] = pathAnchors;
+  const pathLabel = (key: string, text: string, anchors: Anchor[], col: string): void =>
+    drawLabel(key, placePathLabel(ctx, text, anchors, w, obstacles(), kept.get(key)), col);
+  if (eqAnchors) pathLabel("equator", tx.t("skyEquator"), eqAnchors, c.cyan);
+  if (selAnchors && Math.abs(d) >= 4) {
+    pathLabel("selDay", tx.t("skySelectedDay"), selAnchors, c.rose);
   }
   // Horizon label on the ground, off to the side of the view direction
   const spots = HORIZON_LABEL_SPOTS.flatMap(([dAz, rr]) =>
     [-1, 1].map((sgn) => P(v, scale(azimuthDir(lookAz + 180 + sgn * dAz), rr))),
   ).filter((q): q is Pt => q !== null);
-  drawLabel(placeHorizonLabel(ctx, tx.t("skyHorizon"), spots, w, obstacles()), c.dim);
-  const [eqRuns, selRuns] = upperRuns;
-  if (eqRuns)
-    drawLabel(placePathLabel(ctx, tx.t("skyEquator"), eqRuns.flat(), w, obstacles()), c.cyan);
-  if (selRuns && Math.abs(d) >= 4) {
-    drawLabel(placePathLabel(ctx, tx.t("skySelectedDay"), selRuns.flat(), w, obstacles()), c.rose);
-  }
+  const horizonAt = kept.get("horizon");
+  const horizonLabel = placeHorizonLabel(ctx, tx.t("skyHorizon"), spots, w, obstacles(), horizonAt);
+  drawLabel("horizon", horizonLabel, c.dim);
+  for (const key of [...kept.keys()]) if (!drawn.has(key)) kept.delete(key);
+  // Machine-readable spots of the labels (E2E checks that they are kept).
+  canvas.dataset.labelSpots = [...kept].map(([k, id]) => `${k}=${id}`).join(" ");
 
   setLabelFont(ctx, CAPTION_PX, 400);
   ctx.fillStyle = c.dim;

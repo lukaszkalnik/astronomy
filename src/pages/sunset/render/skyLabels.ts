@@ -1,13 +1,14 @@
 /**
  * Placement of the text labels in the sky figure (task 0024): each label takes
  * the first of its candidate spots that is clear of the other labels, the
- * close-up box and the drawn paths.
+ * close-up box and the drawn paths. Every candidate has an id that stays the
+ * same while the camera moves; with `lastId` (the spot it had in the last
+ * frame) a label stays there while that is still good enough (task 0052).
  */
 
 import { fitLabelLines, fitLabelText, setLabelFont } from "../../../lib/canvas";
 import {
-  bestCandidate,
-  labelCost,
+  keptCandidate,
   textRect,
   type Obstacles,
   type Pt,
@@ -22,6 +23,14 @@ const GAP_PX = 7;
 export interface PlacedLabel {
   text: string;
   rect: Rect;
+  /** Which candidate it took (stable from frame to frame). */
+  id: string;
+}
+
+/** A point of a path on screen, named by its sample on the 3D path (stable while the camera moves). */
+export interface Anchor {
+  at: Pt;
+  id: string;
 }
 
 /** Baseline of a label placed by this module (text drawn left-aligned). */
@@ -35,58 +44,47 @@ export function middleTextRect(cx: number, cy: number, width: number, px: number
 }
 
 /**
- * Label of the celestial axis: right of its upper end (the default), else
- * left, above or below it, else the same round the lower end.
- */
-export function placeAxisLabel(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  ends: readonly Pt[],
-  maxWidth: number,
-  ob: Obstacles,
-): PlacedLabel | undefined {
-  const label = fitLabelText(ctx, text, maxWidth, LABEL_PX, LABEL_WEIGHT);
-  const tw = ctx.measureText(label).width;
-  const cands: Rect[] = [];
-  for (const [x, y] of ends) {
-    cands.push(
-      textRect(x + GAP_PX, y + 3, tw, LABEL_PX),
-      textRect(x - GAP_PX - tw, y + 3, tw, LABEL_PX),
-      textRect(x - tw / 2, y - GAP_PX - 1, tw, LABEL_PX),
-      textRect(x - tw / 2, y + GAP_PX + LABEL_PX * 0.8, tw, LABEL_PX),
-    );
-  }
-  const rect = bestCandidate(cands, ob);
-  return rect && { text: label, rect };
-}
-
-/**
  * Name a daily path (task 0023): centred above its top-most point on screen
  * (the default), else above or below any other point of the path.
  */
 export function placePathLabel(
   ctx: CanvasRenderingContext2D,
   text: string,
-  path: readonly Pt[],
+  path: readonly Anchor[],
   w: number,
   ob: Obstacles,
+  lastId?: string,
 ): PlacedLabel | undefined {
   if (!path.length) return undefined;
   setLabelFont(ctx, LABEL_PX, LABEL_WEIGHT);
   const label = fitLabelText(ctx, text, w - 8, LABEL_PX, LABEL_WEIGHT);
   const tw = ctx.measureText(label).width;
   const left = (x: number): number => Math.min(Math.max(x - tw / 2, 4), w - tw - 4);
-  const byHeight = [...path].sort((a, b) => a[1] - b[1]);
+  // Only points on screen: a label clamped in from an off-screen point would
+  // sit in a corner, far from its path (task 0052).
+  const { x: bx, y: by, w: bw, h: bh } = ob.bounds;
+  const onScreen = path.filter(
+    ({ at: [x, y] }) => x >= bx && x <= bx + bw && y >= by && y <= by + bh,
+  );
+  const byHeight = onScreen.sort((a, b) => a.at[1] - b.at[1]);
   // Above the path first (8 px, then 18 px clear), then below it; centred on
   // a point first, then beside it (a steep path runs through a centred
   // label, task 0045).
-  const cands: Rect[] = [0, -1, 1].flatMap((side) =>
-    [-8, -18, 8 + LABEL_PX * 0.8].flatMap((dy) =>
-      byHeight.map(([x, y]) => textRect(left(x + side * (tw / 2 + GAP_PX)), y + dy, tw, LABEL_PX)),
-    ),
-  );
-  const rect = bestCandidate(cands, ob);
-  return rect && { text: label, rect };
+  const cands: Rect[] = [];
+  const ids: string[] = [];
+  const groups: string[] = [];
+  for (const side of [0, -1, 1]) {
+    for (const dy of [-8, -18, 8 + LABEL_PX * 0.8]) {
+      for (const { at, id } of byHeight) {
+        cands.push(textRect(left(at[0] + side * (tw / 2 + GAP_PX)), at[1] + dy, tw, LABEL_PX));
+        ids.push(`${id}/${String(side)}/${String(dy)}`);
+        // Above or below the path: the label slides along its side (task 0052).
+        groups.push(dy < 0 ? "above" : "below");
+      }
+    }
+  }
+  const chosen = keptCandidate(cands, ob, lastId, { ids, groups });
+  return chosen && { text: label, ...chosen };
 }
 
 /**
@@ -99,29 +97,20 @@ export function placeHorizonLabel(
   spots: readonly Pt[],
   w: number,
   ob: Obstacles,
+  lastId?: string,
 ): PlacedLabel | undefined {
   const label = fitLabelText(ctx, text, w / 2, LABEL_PX, LABEL_WEIGHT);
   const tw = ctx.measureText(label).width;
-  const rect = bestCandidate(
+  const chosen = keptCandidate(
     spots.map(([x, y]) => textRect(x - tw / 2, y, tw, LABEL_PX)),
     ob,
+    lastId,
   );
-  return rect && { text: label, rect };
+  return chosen && { text: label, ...chosen };
 }
 
-/**
- * A label next to a point: right of it (the default), else left, above,
- * below, then the same further away.
- */
-export function placeNearPoint(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  [x, y]: Pt,
-  maxWidth: number,
-  ob: Obstacles,
-): PlacedLabel | undefined {
-  const label = fitLabelText(ctx, text, maxWidth, LABEL_PX, LABEL_WEIGHT);
-  const tw = ctx.measureText(label).width;
+/** Candidate boxes of width `tw` next to a point: right, left, above, below, the diagonals, then further away. */
+function nearPointCandidates([x, y]: Pt, tw: number): Rect[] {
   const cands: Rect[] = [];
   for (const k of [1, 2.2, 3.6]) {
     const g = GAP_PX * k;
@@ -136,8 +125,22 @@ export function placeNearPoint(
       textRect(x - g - tw, y + g + LABEL_PX * 0.8, tw, LABEL_PX),
     );
   }
-  const rect = bestCandidate(cands, ob);
-  return rect && { text: label, rect };
+  return cands;
+}
+
+/**
+ * A label next to a point: right of it (the default), else left, above,
+ * below, then the same further away.
+ */
+export function placeNearPoint(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  at: Pt,
+  maxWidth: number,
+  ob: Obstacles,
+  lastId?: string,
+): PlacedLabel | undefined {
+  return placeAtFirstFree(ctx, text, [at], maxWidth, ob, lastId);
 }
 
 /** {@link placeNearPoint} round each spot in turn: the first clear placement, else the cheapest. */
@@ -147,17 +150,16 @@ export function placeAtFirstFree(
   spots: readonly Pt[],
   maxWidth: number,
   ob: Obstacles,
+  lastId?: string,
 ): PlacedLabel | undefined {
-  let best: PlacedLabel | undefined;
-  let bestCost = Infinity;
-  for (const q of spots) {
-    const l = placeNearPoint(ctx, text, q, maxWidth, ob);
-    if (!l) continue;
-    const cost = labelCost(l.rect, ob);
-    if (cost === 0) return l;
-    if (cost < bestCost) [best, bestCost] = [l, cost];
-  }
-  return best;
+  const label = fitLabelText(ctx, text, maxWidth, LABEL_PX, LABEL_WEIGHT);
+  const tw = ctx.measureText(label).width;
+  const chosen = keptCandidate(
+    spots.flatMap((q) => nearPointCandidates(q, tw)),
+    ob,
+    lastId,
+  );
+  return chosen && { text: label, ...chosen };
 }
 
 /** A note at the top left of the figure (one or two lines); returns the boxes it takes. */

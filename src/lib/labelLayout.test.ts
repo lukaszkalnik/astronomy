@@ -3,6 +3,8 @@ import {
   bestCandidate,
   countPointsIn,
   inflate,
+  KEEP_COST,
+  keptCandidate,
   labelCost,
   rectInside,
   rectsOverlap,
@@ -88,6 +90,17 @@ describe("label placement", () => {
     expect(onLine).toBeGreaterThan(onSoft);
     expect(onSoft).toBe(1);
   });
+  it("ranks any amount of line below covering a label", () => {
+    const dense = samplePolyline(
+      [
+        [0, 15],
+        [200, 15],
+      ],
+      0.5,
+    );
+    const alongLine = labelCost({ x: 10, y: 10, w: 80, h: 10 }, { ...ob, lines: dense });
+    expect(alongLine).toBeLessThan(labelCost({ x: 90, y: 5, w: 20, h: 10 }, ob));
+  });
   it("keeps a word space beside other labels", () => {
     // 4 px left of the other label: clear geometrically, but too close.
     expect(labelCost({ x: 76, y: 5, w: 20, h: 10 }, ob)).toBeGreaterThan(0);
@@ -101,5 +114,63 @@ describe("label placement", () => {
     const worse = { x: 0, y: 40, w: 60, h: 20 };
     expect(bestCandidate([worse, blocked], ob)).toBe(blocked);
     expect(bestCandidate([], ob)).toBeUndefined();
+  });
+});
+
+describe("kept spots (task 0052)", () => {
+  const ob: Obstacles = { rects: [], lines: [], bounds: BOUNDS };
+  const left = { x: 10, y: 10, w: 20, h: 10 };
+  const right = { x: 120, y: 10, w: 20, h: 10 };
+  const ids = ["left", "right"];
+
+  it("takes the best candidate without a last spot, and names it", () => {
+    expect(keptCandidate([left, right], ob)).toEqual({ rect: left, id: "0" });
+    expect(keptCandidate([left, right], ob, undefined, { ids })).toEqual({
+      rect: left,
+      id: "left",
+    });
+    expect(keptCandidate([], ob, "left", { ids })).toBeUndefined();
+  });
+  it("keeps the last spot by its id, wherever it moved", () => {
+    const moved = { ...right, x: 60, y: 70 };
+    expect(keptCandidate([left, moved], ob, "right", { ids })).toEqual({
+      rect: moved,
+      id: "right",
+    });
+    // Default ids are the indices.
+    expect(keptCandidate([left, right], ob, "1")?.rect).toBe(right);
+  });
+  it("moves on when the old spot is taken by another label", () => {
+    const taken: Obstacles = { ...ob, rects: [{ x: 118, y: 8, w: 30, h: 15 }] };
+    expect(keptCandidate([left, right], taken, "right", { ids })?.id).toBe("left");
+  });
+  it("tolerates a few line points, but not more than KEEP_COST", () => {
+    const fewPts = Array.from({ length: KEEP_COST / 10 }, (_, i): [number, number] => [
+      125 + i,
+      15,
+    ]);
+    expect(keptCandidate([left, right], { ...ob, lines: fewPts }, "right", { ids })?.id).toBe(
+      "right",
+    );
+    const manyPts: [number, number][] = [...fewPts, [135, 15]];
+    expect(keptCandidate([left, right], { ...ob, lines: manyPts }, "right", { ids })?.id).toBe(
+      "left",
+    );
+  });
+  it("slides to the nearest good spot, on its own side first", () => {
+    const blocked: Obstacles = { ...ob, rects: [{ x: 60, y: 30, w: 20, h: 10 }] };
+    const old = { x: 60, y: 30, w: 20, h: 10 };
+    const nearOther = { x: 60, y: 50, w: 20, h: 10 }; // 20 px, other side
+    const nearSame = { x: 95, y: 30, w: 20, h: 10 }; // 35 px, same side
+    const names = { ids: ["old", "far", "other", "same"], groups: ["a", "a", "b", "a"] };
+    const cands = [old, left, nearOther, nearSame];
+    expect(keptCandidate(cands, blocked, "old", names)?.id).toBe("same");
+    // Without sides the nearest wins.
+    expect(keptCandidate(cands, blocked, "old", { ids: names.ids })?.id).toBe("other");
+  });
+  it("never keeps a spot outside the bounds or one that is gone", () => {
+    const outside = { x: 190, y: 10, w: 20, h: 10 };
+    expect(keptCandidate([left, outside], ob, "right", { ids })?.id).toBe("left");
+    expect(keptCandidate([left], ob, "right", { ids })?.id).toBe("left");
   });
 });

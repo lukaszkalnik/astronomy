@@ -151,6 +151,47 @@ test("camera control: side view → fly-in → observer view with γ on the wind
   expectNoProblems(problems);
 });
 
+/** Spot of each label of the slope figure: key → candidate id (`data-label-spots`, task 0052). */
+async function labelSpots(page: Page): Promise<Map<string, string>> {
+  const raw = (await page.locator("#sky").getAttribute("data-label-spots")) ?? "";
+  return new Map(
+    raw
+      .split(" ")
+      .filter(Boolean)
+      .map((kv): [string, string] => {
+        const [k = "", id = ""] = kv.split("=");
+        return [k, id];
+      }),
+  );
+}
+
+test("labels keep their spots while the camera flies in (task 0052)", async ({ page }) => {
+  await page.goto("fr/sunset.html");
+  const moves = new Map<string, number>();
+  let last = await labelSpots(page);
+  expect(last.size).toBeGreaterThanOrEqual(4);
+  for (let v = 1; v <= 100; v++) {
+    await page.locator("#view").fill(String(v));
+    const now = await labelSpots(page);
+    for (const [key, id] of now) {
+      const was = last.get(key);
+      // A path label may slide along its path and the horizon label from one
+      // azimuth to the next; a jump is a change of side (path: above / below,
+      // ids "point/side/dy"; horizon: left / right of the view, odd / even ids).
+      const where = (s: string): string =>
+        key === "horizon" ? String(Number(s) % 2) : String(Number(s.split("/")[2]) < 0);
+      if (was !== undefined && where(was) !== where(id)) moves.set(key, (moves.get(key) ?? 0) + 1);
+    }
+    last = now;
+  }
+  // Before task 0052 each of them jumped several times; now at most once
+  // each when its side fills up (e.g. the selected day's label moving down to
+  // the crossing as the windows appear).
+  for (const key of ["horizon", "equator", "selDay"]) {
+    expect(moves.get(key) ?? 0, key).toBeLessThanOrEqual(2);
+  }
+});
+
 test("camera control: dragging the figure sideways moves the slider; keys work (task 0049)", async ({
   page,
 }) => {
