@@ -2,7 +2,7 @@
 
 Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 
-> **Next:** 0054 (sunset label polish), 0038 (needs the owner's phone; now also
+> **Next:** 0038 (needs the owner's phone; now also
 > the upright landing view of 0046), 0021 (Node 26 LTS with Dependabot PR #1
 > – Node 22 support ends 2027-04-30), Phase 2. 0020 (TypeScript 7,
 > Dependabot PR #2, red CI) stays parked until typescript-eslint supports
@@ -13,7 +13,8 @@ Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 > the imprint, 0048, is skipped for now – owner, 2026-12-03; 0050, the
 > too loose visual tolerance, is done; 0049, the sunset "one slope, two
 > paths" figure, is done; 0045, the sunset page in the site's one design,
-> is done; 0053, the sunset figure at full width with a slider that
+> is done; 0054, the sunset label polish, is done – its leftovers are 0056
+> (cosmetic, low); 0053, the sunset figure at full width with a slider that
 > acts from its first step, is done; 0052, sunset labels that keep their
 > spots in the fly-in, is done – its small leftovers are 0054; 0047, 44 px
 > text links, is done.)
@@ -96,7 +97,8 @@ Goal: confidence that changes don't break pages; accessible and consistent.
 | 16d | 0047 | [44 px touch targets for text links on the explainer pages](tasks/0047-orrery-small-text-links.md) | 0009 | ✅ |
 | 16e | 0051 | [Back-to-back local E2E runs fail on Vite's preview lock](tasks/0051-e2e-preview-lock-back-to-back.md) | 0007 | ⬜ |
 | 16f | 0052 | [Sunset figure: labels keep their spot during the fly-in](tasks/0052-sunset-label-spots-during-fly-in.md) | 0049 | ✅ |
-| 16g | 0054 | [Sunset figure: last label polish (γ on phones, path label nudges)](tasks/0054-sunset-label-polish.md) | 0052 | ⬜ |
+| 16g | 0054 | [Sunset figure: last label polish (γ on phones, path label nudges)](tasks/0054-sunset-label-polish.md) | 0052 | ✅ |
+| 16h | 0056 | [Sunset figure: label leftovers (fade on side change, far horizon label)](tasks/0056-sunset-label-leftovers.md) | 0054 | ⬜ |
 
 Why this order:
 - **0014 first:** every later task adds UI strings; the later localization
@@ -129,8 +131,10 @@ Why this order:
 - **0052** (found in 0049's video review, 2026-12-04; extended by 0045's
   review, done 2026-12-05): labels of the sunset figure jumped sides
   mid-flight and crowded on phones.
-- **0054** (found in 0052, 2026-12-05): one γ label across a window edge
+- **0054** (found in 0052, 2026-12-05, done): one γ label across a window edge
   on phones, path labels nudging 10 px; cosmetic, after 0047.
+- **0056** (found in 0054, 2026-12-05): a fade for the one remaining label
+  move, a far horizon label, two tight spots; cosmetic, lowest of Phase 1.
 - **0051** (found in 0050, 2026-12-03): back-to-back local E2E runs can
   fail on Vite's preview lock; local only, small, any time.
 

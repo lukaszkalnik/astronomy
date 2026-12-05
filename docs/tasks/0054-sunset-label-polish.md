@@ -1,6 +1,6 @@
 # 0054 – Sunset figure: last label polish (γ on phones, path label nudges)
 
-- **Status:** todo
+- **Status:** done
 - **Phase:** 1
 - **Depends on:** 0052
 - **Estimate:** S
@@ -47,9 +47,56 @@ the label spots logged per step, `#sky[data-label-spots]`):
 New labels; the kept-spot mechanism itself (0052).
 
 ## Acceptance criteria
-- [ ] Screenshots at 360 px and desktop show the γ labels clear
-- [ ] Sweep log / video without back-and-forth nudges
-- [ ] `npm run check` green; visual baselines regenerated and reviewed
+- [x] Screenshots at 360 px and desktop show the γ labels clear
+- [x] Sweep log / video without back-and-forth nudges
+- [x] `npm run check` green; visual baselines regenerated and reviewed
 
 ## Notes / log
 - 2026-12-05: created from task 0052's review.
+- 2026-12-05 – Implemented.
+  - **γ labels (req. 1):** `placeGammaLabel` (`render/skyLabels.ts`): right
+    next to the arc (first ring), else centred below the window
+    (`WindowMarks.bottomAt`, `render/skyParts.ts`), else further round the
+    arc. In the observer view the celestial axis (drawn at 30 % alpha) is a
+    faint line for placement, so it no longer blocks the spot below a
+    window. Path labels are placed before the γ labels (they have the fewest
+    spots; otherwise "GEWÄHLTER TAG" touched "γ = 9,0°" at 65° winter, 360 px).
+    At 360 px (`?lat=51&day=172&view=1`) "γ = 32,1°" now sits inside the
+    right window, right of the trace, clear of the edges, in de/en/fr/pl.
+  - **Stacking (req. 2, 5):** `gapYPx` 4 → 8 in the slope figure. The
+    horizon label also gets spots just below / above each ground point: a
+    horizon seen edge-on (side view) is a line through all spots, and the
+    label used to lie on it (mobile `sky-midnight-sun`, also `sky-default`).
+  - **Nudges (req. 3):** `keptCandidate` takes `lanes` (offset within a
+    side); a spot in another lane counts `OTHER_LANE_PX` = 20 px further, so
+    a path label slides along its lane instead of switching between 8 and
+    18 px above the path. Horizon spots carry sides (left / right of the
+    view) and rows as groups / lanes. Fine drag sweep of the view (600
+    steps, both directions, `#sky[data-label-spots]`), 1280 px, de:
+    selected day's lane changes 13 → 1, equator on the way back 7 → 0
+    (en: 21 → 3). 30 px was tried and changed nothing for the latitude drag.
+  - **Latitude drag (req. 6):** the video (360 px, observer view, 40° → 66°)
+    showed the γ labels jumping between inside and below their windows and
+    "HORIZONT" changing sides. Now spots are kept while the latitude
+    slider or the Earth is dragged (pointer down) and placed afresh on
+    release (`src/pages/sunset/main.ts`), so still states stay reproducible
+    (0055). Video after the fix: labels only slide; one move where the
+    second window goes (midnight sun).
+  - **Fade (req. 4, optional):** not done → task 0056.
+  - **Tests:** unit test for lanes (`labelLayout.test.ts`); E2E: the 0052
+    fly-in test also counts lane nudges (≤ 2 per label), new test "labels
+    keep their spots while the latitude slider is dragged, fresh after it"
+    (fails without the drag fix: 6 / 5 jumps).
+  - **Baselines:** all sunset sky shots + full pages regenerated (desktop,
+    mobile), reviewed old vs new: horizon label off the line in side views,
+    "GEWÄHLTER TAG" / "HORIZONT" no longer stacked at 65° winter (phone),
+    γ labels below / beside their windows.
+  - **Checks:** `npm run check` green (988 unit tests); local E2E 345 passed,
+    5 skipped (the per-project orrery skips), incl. `@visual` with the
+    pinned Chromium.
+  - **Leftovers → task 0056** (low priority, cosmetic): the selected day's
+    label still moves once at view ≈ 0.42 (fade, req. 4); desktop 65° winter:
+    "HORIZONT" now in the lower right corner of the ground, far from the
+    horizon line; phone 65° winter: "GEWÄHLTER TAG" crosses the left window's
+    edge; 360 px 51° winter: the two γ labels sit side by side below the
+    windows only ~8 px apart.

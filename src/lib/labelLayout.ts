@@ -139,12 +139,21 @@ function centreDist(a: Rect, b: Rect): number {
 /** Extra distance (px) for a candidate on another side than the kept one: a label rather slides than flips. */
 export const OTHER_GROUP_PX = 40;
 
+/**
+ * Extra distance (px) for a candidate in another lane of the same side (e.g.
+ * 18 instead of 8 px above a path): a label rather slides along its lane than
+ * nudges up and down between two lanes as a figure moves (task 0054).
+ */
+export const OTHER_LANE_PX = 20;
+
 /** Names of the candidates, stable from frame to frame (same order as the candidates). */
 export interface CandidateNames {
   /** E.g. "12/above" – default: the index. */
   ids?: readonly string[];
   /** Side or kind of each candidate, e.g. "above" (default: all alike). */
   groups?: readonly string[];
+  /** Lane within the side, e.g. the offset from a path "-8" (default: all alike). */
+  lanes?: readonly string[];
 }
 
 /**
@@ -152,8 +161,9 @@ export interface CandidateNames {
  * label's spot in the last frame) wins while it is good enough: clear of
  * other labels, inside the bounds and at most {@link KEEP_COST} worse than
  * the best. If it is not, the good-enough candidate nearest to it wins (one
- * on another side counts {@link OTHER_GROUP_PX} further), so the label slides
- * along instead of jumping across the figure or flipping sides.
+ * on another side counts {@link OTHER_GROUP_PX} further, one in another lane
+ * {@link OTHER_LANE_PX}), so the label slides along instead of jumping across
+ * the figure, flipping sides or nudging between lanes.
  */
 export function keptCandidate(
   candidates: readonly Rect[],
@@ -163,6 +173,13 @@ export function keptCandidate(
 ): Chosen | undefined {
   const idOf = (i: number): string => names.ids?.[i] ?? String(i);
   const groupOf = (i: number): string => names.groups?.[i] ?? "";
+  const laneOf = (i: number): string => names.lanes?.[i] ?? "";
+  const extra = (i: number): number =>
+    groupOf(i) !== groupOf(lastIndex)
+      ? OTHER_GROUP_PX
+      : laneOf(i) !== laneOf(lastIndex)
+        ? OTHER_LANE_PX
+        : 0;
   const best = bestCandidate(candidates, ob);
   if (!best) return undefined;
   const bestIndex = candidates.indexOf(best);
@@ -173,7 +190,7 @@ export function keptCandidate(
   let near = bestIndex;
   let nearDist = Infinity;
   candidates.forEach((c, i) => {
-    const dist = centreDist(c, last) + (groupOf(i) === groupOf(lastIndex) ? 0 : OTHER_GROUP_PX);
+    const dist = centreDist(c, last) + extra(i);
     if (dist < nearDist && labelCost(c, ob) <= limit) [near, nearDist] = [i, dist];
   });
   const rect = candidates[near] ?? best;

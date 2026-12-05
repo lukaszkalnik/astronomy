@@ -50,6 +50,7 @@ import {
   placeHorizonLabel,
   drawNote,
   placeAtFirstFree,
+  placeGammaLabel,
   placeNearPoint,
   placePathLabel,
   type Anchor,
@@ -154,7 +155,9 @@ export function drawSky(
   ctx.lineWidth = 1;
   const axisRuns = strokeLine(v, [scale(pole, -1.25), scale(pole, 1.25)]);
   ctx.setLineDash([]);
-  keep(axisRuns);
+  // Faint in the observer view: labels may cross it there (e.g. γ below a window, task 0054).
+  if (sw.windows > 0.5) faint.push(...axisRuns);
+  else keep(axisRuns);
 
   // Daily paths: dashed and faint below the horizon
   // Points of the upper paths for their labels, named by their 3D sample.
@@ -219,7 +222,7 @@ export function drawSky(
   }
 
   // Windows, sight lines and traces (observer view)
-  const gammas: { at: Pt | null; deg: number; col: string }[] = [];
+  const gammas: { at: Pt | null; bottom: Pt | null; deg: number; col: string }[] = [];
   const windowAngles: string[] = [];
   if (sw.windows > 0) {
     for (const p of paths) {
@@ -227,7 +230,7 @@ export function drawSky(
       const m = drawWindow(v, phi, p.declDeg, p.crossing, p.col, sw.windows, sw.trace);
       lines.push(m.outline, m.trace);
       faint.push(...m.marks);
-      gammas.push({ at: m.gammaAt, deg: m.gammaDeg, col: p.col });
+      gammas.push({ at: m.gammaAt, bottom: m.bottomAt, deg: m.gammaDeg, col: p.col });
       windowAngles.push(m.gammaDeg.toFixed(2));
     }
   }
@@ -265,8 +268,8 @@ export function drawSky(
     lines: sampled,
     soft,
     bounds: { x: 2, y: 2, w: w - 4, h: h - 4 },
-    // Stacked labels 4 px apart, so two never read as one block (task 0052).
-    gapYPx: 4,
+    // Stacked labels 8 px apart, so two never read as one block (tasks 0052, 0054).
+    gapYPx: 8,
   });
   // Labels keep their spot from the last frame while it is still free (task 0052).
   const drawn = new Set<string>();
@@ -288,12 +291,6 @@ export function drawSky(
   }
   drawCompass(v, tx, taken);
 
-  gammas.forEach((gm, i) => {
-    if (!gm.at) return;
-    const key = `gamma${String(i)}`;
-    const text = tx.t("skyGamma", { deg: tx.fmt.decimal(gm.deg, 1) });
-    drawLabel(key, placeNearPoint(ctx, text, gm.at, w / 2, obstacles(), kept.get(key)), gm.col);
-  });
   if (sw.side > 0.3) {
     const text = tx.t("skySlope", { deg: tx.fmt.decimal(slopeDeg(phi), 1) });
     const best = placeAtFirstFree(ctx, text, tiltAt, w / 2, obstacles(), kept.get("slope"));
@@ -311,7 +308,7 @@ export function drawSky(
         labelAlpha,
       );
   }
-  // The paths' labels first: they have few spots, the horizon label many (task 0052).
+  // The paths' labels before the γ and horizon labels: they have few spots (tasks 0052, 0054).
   const [eqAnchors, selAnchors] = pathAnchors;
   const pathLabel = (key: string, text: string, anchors: Anchor[], col: string): void =>
     drawLabel(key, placePathLabel(ctx, text, anchors, w, obstacles(), kept.get(key)), col);
@@ -319,6 +316,14 @@ export function drawSky(
   if (selAnchors && Math.abs(d) >= 4) {
     pathLabel("selDay", tx.t("skySelectedDay"), selAnchors, c.rose);
   }
+  // The γ labels after them: round their arcs and below their windows (task 0054).
+  gammas.forEach((gm, i) => {
+    if (!gm.at) return;
+    const key = `gamma${String(i)}`;
+    const text = tx.t("skyGamma", { deg: tx.fmt.decimal(gm.deg, 1) });
+    const l = placeGammaLabel(ctx, text, gm.at, gm.bottom, w / 2, obstacles(), kept.get(key));
+    drawLabel(key, l, gm.col);
+  });
   // Horizon label on the ground, off to the side of the view direction
   const spots = HORIZON_LABEL_SPOTS.flatMap(([dAz, rr]) =>
     [-1, 1].map((sgn) => P(v, scale(azimuthDir(lookAz + 180 + sgn * dAz), rr))),

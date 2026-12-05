@@ -581,7 +581,11 @@ visitor privacy. Background and review findings: task 0016.
     German length. Labels that move with the figure (sunset sky) pick a spot
     with `src/lib/labelLayout.ts` so they never overlap each other or lines,
     and keep it from frame to frame (`keptCandidate`: candidates with stable
-    ids, memory owned by the page, `#sky[data-label-spots]`, task 0052).
+    ids, sides (`groups`) and offsets (`lanes`) so labels slide instead of
+    flipping or nudging, memory owned by the page, `#sky[data-label-spots]`,
+    tasks 0052, 0054). The sunset page keeps spots only while the camera moves
+    or a latitude / Earth drag is held; any other change and the drag's end
+    place them afresh, so still states are reproducible (tasks 0054, 0055).
 - **Add a language:** add it to `LANGS`, `DEFAULT_LOCALE` and `OG_LOCALE` in
   `src/i18n/locales.ts`; add `xx.ts` to every namespace folder, its loader in
   each `index.ts` and its catalogs in `catalogs.ts`; add it to the glossary and

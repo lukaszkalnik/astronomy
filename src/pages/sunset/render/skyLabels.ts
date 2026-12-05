@@ -73,6 +73,7 @@ export function placePathLabel(
   const cands: Rect[] = [];
   const ids: string[] = [];
   const groups: string[] = [];
+  const lanes: string[] = [];
   for (const side of [0, -1, 1]) {
     for (const dy of [-8, -18, 8 + LABEL_PX * 0.8]) {
       for (const { at, id } of byHeight) {
@@ -80,16 +81,20 @@ export function placePathLabel(
         ids.push(`${id}/${String(side)}/${String(dy)}`);
         // Above or below the path: the label slides along its side (task 0052).
         groups.push(dy < 0 ? "above" : "below");
+        // …and keeps its distance from it rather than nudging up and down (task 0054).
+        lanes.push(String(dy));
       }
     }
   }
-  const chosen = keptCandidate(cands, ob, lastId, { ids, groups });
+  const chosen = keptCandidate(cands, ob, lastId, { ids, groups, lanes });
   return chosen && { text: label, ...chosen };
 }
 
 /**
  * Horizon label, centred on the first of `spots` (in order of preference)
- * that is clear of the paths and the other labels.
+ * that is clear of the paths and the other labels; else just below or above
+ * one of them (a horizon seen edge-on is a line through all spots, task 0054).
+ * `spots` alternate left and right of the view direction.
  */
 export function placeHorizonLabel(
   ctx: CanvasRenderingContext2D,
@@ -101,10 +106,17 @@ export function placeHorizonLabel(
 ): PlacedLabel | undefined {
   const label = fitLabelText(ctx, text, w / 2, LABEL_PX, LABEL_WEIGHT);
   const tw = ctx.measureText(label).width;
+  // Baselines: on the spot, text top GAP_PX below it, text bottom GAP_PX above it.
+  const offsets = [0, GAP_PX + LABEL_PX * 0.8, -GAP_PX - LABEL_PX * 0.25];
   const chosen = keptCandidate(
-    spots.map(([x, y]) => textRect(x - tw / 2, y, tw, LABEL_PX)),
+    offsets.flatMap((dy) => spots.map(([x, y]) => textRect(x - tw / 2, y + dy, tw, LABEL_PX))),
     ob,
     lastId,
+    {
+      // Spots come in pairs left / right of the view: the label keeps its side and row.
+      groups: offsets.flatMap(() => spots.map((_, i) => String(i % 2))),
+      lanes: offsets.flatMap((dy) => spots.map(() => String(dy))),
+    },
   );
   return chosen && { text: label, ...chosen };
 }
@@ -141,6 +153,32 @@ export function placeNearPoint(
   lastId?: string,
 ): PlacedLabel | undefined {
   return placeAtFirstFree(ctx, text, [at], maxWidth, ob, lastId);
+}
+
+/**
+ * The γ label of a window (task 0054): right next to its arc if there is
+ * room, else centred below the window (inside the window it would cross the
+ * window's edges or the paths), else further out round the arc.
+ */
+export function placeGammaLabel(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  at: Pt,
+  bottom: Pt | null,
+  maxWidth: number,
+  ob: Obstacles,
+  lastId?: string,
+): PlacedLabel | undefined {
+  const label = fitLabelText(ctx, text, maxWidth, LABEL_PX, LABEL_WEIGHT);
+  const tw = ctx.measureText(label).width;
+  const round = nearPointCandidates(at, tw);
+  const below = bottom
+    ? [1, 2].map((k) =>
+        textRect(bottom[0] - tw / 2, bottom[1] + GAP_PX * k + LABEL_PX * 0.8, tw, LABEL_PX),
+      )
+    : [];
+  const chosen = keptCandidate([...round.slice(0, 8), ...below, ...round.slice(8)], ob, lastId);
+  return chosen && { text: label, ...chosen };
 }
 
 /** {@link placeNearPoint} round each spot in turn: the first clear placement, else the cheapest. */

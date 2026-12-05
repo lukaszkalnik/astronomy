@@ -168,6 +168,7 @@ async function labelSpots(page: Page): Promise<Map<string, string>> {
 test("labels keep their spots while the camera flies in (task 0052)", async ({ page }) => {
   await page.goto("fr/sunset.html");
   const moves = new Map<string, number>();
+  const nudges = new Map<string, number>();
   let last = await labelSpots(page);
   expect(last.size).toBeGreaterThanOrEqual(4);
   for (let v = 1; v <= 100; v++) {
@@ -175,6 +176,16 @@ test("labels keep their spots while the camera flies in (task 0052)", async ({ p
     const now = await labelSpots(page);
     for (const [key, id] of now) {
       const was = last.get(key);
+      // A path label 8 or 18 px above its path: a change is a nudge (task 0054).
+      const lane = (s: string): string | undefined => s.split("/")[2];
+      if (
+        was !== undefined &&
+        key !== "horizon" &&
+        lane(was) !== lane(id) &&
+        Number(lane(was)) < 0 &&
+        Number(lane(id)) < 0
+      )
+        nudges.set(key, (nudges.get(key) ?? 0) + 1);
       // A path label may slide along its path and the horizon label from one
       // azimuth to the next; a jump is a change of side (path: above / below,
       // ids "point/side/dy"; horizon: left / right of the view, odd / even ids).
@@ -189,7 +200,47 @@ test("labels keep their spots while the camera flies in (task 0052)", async ({ p
   // the crossing as the windows appear).
   for (const key of ["horizon", "equator", "selDay"]) {
     expect(moves.get(key) ?? 0, key).toBeLessThanOrEqual(2);
+    // Before task 0054 the path labels nudged up and down up to 13 times.
+    expect(nudges.get(key) ?? 0, `${key} nudges`).toBeLessThanOrEqual(2);
   }
+});
+
+test("labels keep their spots while the latitude slider is dragged, fresh after it (task 0054)", async ({
+  page,
+}) => {
+  await page.goto("de/sunset.html?view=1");
+  await page.evaluate(() => document.fonts.ready);
+  const lat = page.locator("#lat");
+  await lat.scrollIntoViewIfNeeded();
+  const box = await lat.boundingBox();
+  if (!box) throw new Error("no latitude slider");
+  const y = box.y + box.height / 2;
+  const at = (deg: number): number => box.x + (box.width * deg) / 72;
+  await page.mouse.move(at(40), y);
+  await page.mouse.down();
+  let last = await labelSpots(page);
+  let jumps = 0;
+  for (let i = 1; i <= 30; i++) {
+    await page.mouse.move(at(40 + (20 * i) / 30), y);
+    const now = await labelSpots(page);
+    // γ labels: round the arc (ids 0–7) or below the window (8–9) – a change between them is a jump.
+    for (const key of ["gamma0", "gamma1"]) {
+      const kind = (id: string | undefined): boolean | undefined =>
+        id === undefined ? undefined : Number(id) >= 8 && Number(id) <= 9;
+      const [was, is] = [kind(last.get(key)), kind(now.get(key))];
+      if (was !== undefined && is !== undefined && was !== is) jumps++;
+    }
+    last = now;
+  }
+  // Placed afresh every step (before task 0054) they jumped back and forth many times;
+  // kept, a γ label moves at most once when its spot fills up.
+  expect(jumps).toBeLessThanOrEqual(2);
+  await page.mouse.up();
+  // Once the drag ends the labels are placed afresh: the same spots as on opening this state.
+  const dragged = [...(await labelSpots(page))].join(" ");
+  await page.goto(`de/sunset.html?view=1&lat=${await lat.inputValue()}`);
+  await page.evaluate(() => document.fonts.ready);
+  expect(dragged).toBe([...(await labelSpots(page))].join(" "));
 });
 
 test("label spots in a still state do not depend on the states drawn before (task 0055)", async ({

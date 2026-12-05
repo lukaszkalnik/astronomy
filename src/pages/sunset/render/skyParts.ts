@@ -190,6 +190,8 @@ export interface WindowMarks {
   marks: Pt[][];
   /** Where the γ label should go (end of the arc's middle), if the arc shows. */
   gammaAt: Pt | null;
+  /** Middle of the window's lower edge: the γ label's spot below the window (task 0054). */
+  bottomAt: Pt | null;
   /** γ read off the window (degrees). */
   gammaDeg: number;
 }
@@ -272,5 +274,6 @@ export function drawWindow(
     gammaAt = P(v, W(GAMMA_ARC * 1.3 * Math.cos(am), GAMMA_ARC * 1.3 * Math.sin(am)));
   }
   ctx.globalAlpha = 1;
-  return { outline, trace: traceRuns.flat(), marks, gammaAt, gammaDeg: ang.deg };
+  const bottomAt = P(v, W(0, -WINDOW_BELOW));
+  return { outline, trace: traceRuns.flat(), marks, gammaAt, bottomAt, gammaDeg: ang.deg };
 }

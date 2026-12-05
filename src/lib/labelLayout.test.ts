@@ -172,6 +172,17 @@ describe("kept spots (task 0052)", () => {
     // Without sides the nearest wins.
     expect(keptCandidate(cands, blocked, "old", { ids: names.ids })?.id).toBe("other");
   });
+  it("slides along its lane rather than nudging to another lane (task 0054)", () => {
+    const blocked: Obstacles = { ...ob, rects: [{ x: 60, y: 30, w: 20, h: 10 }] };
+    const old = { x: 60, y: 30, w: 20, h: 10 };
+    const otherLane = { x: 60, y: 14, w: 20, h: 10 }; // 16 px up, other lane
+    const sameLane = { x: 90, y: 30, w: 20, h: 10 }; // 30 px along, same lane
+    const names = { ids: ["old", "up", "along"], groups: ["a", "a", "a"], lanes: ["8", "18", "8"] };
+    const cands = [old, otherLane, sameLane];
+    expect(keptCandidate(cands, blocked, "old", names)?.id).toBe("along");
+    // Without lanes the nearest wins.
+    expect(keptCandidate(cands, blocked, "old", { ids: names.ids })?.id).toBe("up");
+  });
   it("never keeps a spot outside the bounds or one that is gone", () => {
     const outside = { x: 190, y: 10, w: 20, h: 10 };
     expect(keptCandidate([left, outside], ob, "right", { ids })?.id).toBe("left");

@@ -20,22 +20,37 @@ const st = createState(
   parseSunsetUrl(location.search),
 );
 el.lat.value = String(st.latDeg);
-// Where the sky figure's labels were in the last frame (task 0052). Kept only
-// while the camera moves: any other change places them afresh, so a still
-// state always shows the same spots, whatever was drawn before (task 0055).
+// Where the sky figure's labels were in the last frame (task 0052). Kept
+// while the camera moves and while the latitude slider or the Earth is
+// dragged (task 0054); any other change, and the end of such a drag, places
+// them afresh, so a still state always shows the same spots, whatever was
+// drawn before (task 0055).
 const skyLabels = new Map<string, string>();
 let labelScene = "";
+let dragging = false;
 const render = (): void => {
   const scene = `${String(st.latDeg)}|${String(st.eclLonDeg)}`;
-  if (scene !== labelScene) skyLabels.clear();
+  if (scene !== labelScene && !dragging) skyLabels.clear();
   labelScene = scene;
   update(el, st, theme, tx, skyLabels);
 };
-/** Redraw with the labels placed afresh (new size, new font metrics). */
+/** Redraw with the labels placed afresh (new size, new font metrics, end of a drag). */
 const renderFresh = (): void => {
   skyLabels.clear();
   render();
 };
+for (const target of [el.lat, el.orbit]) {
+  target.addEventListener("pointerdown", () => {
+    dragging = true;
+  });
+}
+const endDrag = (): void => {
+  if (!dragging) return;
+  dragging = false;
+  renderFresh();
+};
+window.addEventListener("pointerup", endDrag);
+window.addEventListener("pointercancel", endDrag);
 // The address bar follows the user's changes (task 0010).
 const search = (): string => sunsetSearch(st);
 const urlSync = createUrlSync(search);
