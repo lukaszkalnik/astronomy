@@ -192,6 +192,39 @@ test("labels keep their spots while the camera flies in (task 0052)", async ({ p
   }
 });
 
+test("label spots in a still state do not depend on the states drawn before (task 0055)", async ({
+  page,
+}) => {
+  // Each path ends in the same state (70°, summer solstice, camera at the
+  // start); only camera moves may carry spots over from earlier frames.
+  const paths: ((p: Page) => Promise<void>)[] = [
+    async (p) => {
+      await p.locator("#lat").fill("70");
+      await p.getByRole("button", { name: "Sommersonnenwende" }).click();
+    },
+    async (p) => {
+      await p.getByRole("button", { name: "Sommersonnenwende" }).click();
+      await p.locator("#lat").fill("70");
+    },
+    async (p) => {
+      for (const lat of ["10", "30", "50", "60", "66"]) await p.locator("#lat").fill(lat);
+      await p.getByRole("button", { name: "Wintersonnenwende" }).click();
+      await p.locator("#lat").fill("70");
+      await p.getByRole("button", { name: "Herbstpunkt" }).click();
+      await p.getByRole("button", { name: "Sommersonnenwende" }).click();
+    },
+  ];
+  const results: string[] = [];
+  for (const path of paths) {
+    await page.goto("de/sunset.html");
+    await page.evaluate(() => document.fonts.ready);
+    await path(page);
+    results.push([...(await labelSpots(page))].map(([k, id]) => `${k}=${id}`).join(" "));
+  }
+  expect(results[1]).toBe(results[0]);
+  expect(results[2]).toBe(results[0]);
+});
+
 test("camera control: dragging the figure sideways moves the slider; keys work (task 0049)", async ({
   page,
 }) => {

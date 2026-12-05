@@ -92,7 +92,7 @@ Goal: confidence that changes don't break pages; accessible and consistent.
 | 16b | 0049 | [Sunset: "one slope, two paths" – show why the crossing angle differs](tasks/0049-sunset-one-slope-two-paths.md) | 0032–0035 | ✅ |
 | 16b1 | 0053 | [Sunset figure: full page width, and the camera slider acts from its first step](tasks/0053-sunset-figure-full-width-and-slider-start.md) | 0049 | ✅ |
 | 16c | 0045 | [Sunset page in the same design as the other two pages](tasks/0045-sunset-design-like-other-pages.md) | 0008, 0044 | ✅ |
-| 16c2 | 0055 | [Flaky sunset `@visual` shots: label spots depend on frame history](tasks/0055-flaky-sunset-visual-label-spots.md) | 0052 | ⬜ |
+| 16c2 | 0055 | [Flaky sunset `@visual` shots: label spots depend on frame history](tasks/0055-flaky-sunset-visual-label-spots.md) | 0052 | 🟦 |
 | 16d | 0047 | [44 px touch targets for text links on the explainer pages](tasks/0047-orrery-small-text-links.md) | 0009 | ✅ |
 | 16e | 0051 | [Back-to-back local E2E runs fail on Vite's preview lock](tasks/0051-e2e-preview-lock-back-to-back.md) | 0007 | ⬜ |
 | 16f | 0052 | [Sunset figure: labels keep their spot during the fly-in](tasks/0052-sunset-label-spots-during-fly-in.md) | 0049 | ✅ |

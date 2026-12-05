@@ -32,6 +32,16 @@ the label spots logged per step, `#sky[data-label-spots]`):
 3. Path labels do not nudge back and forth during the sweep (log the spots
    per step as in 0052).
 4. Optional: a label that has to change sides fades out and in.
+5. From task 0055 (fresh placement after every non-camera change, new
+   baselines): observer view in winter at 65° on desktop
+   (`desktop/…/sky-observer-winter-65.png`) – "GEWÄHLTER TAG" sits a few px
+   above the compass letter "S"; midnight sun at 70° on phones
+   (`mobile/…/sky-midnight-sun.png`) – "HORIZONT" lies on the horizon line.
+   Both readable; keep compass letters and the horizon line clear.
+6. From task 0055: moving the latitude slider or the Earth now places the
+   labels afresh every step (only camera moves keep spots, so still states
+   are reproducible). Check in a latitude sweep video whether labels jump;
+   if so, keep spots during a drag and place them afresh once it ends.
 
 ## Out of scope
 New labels; the kept-spot mechanism itself (0052).

@@ -1,6 +1,6 @@
 # 0055 – Flaky sunset `@visual` shots: label spots depend on frame history
 
-- **Status:** todo
+- **Status:** in progress
 - **Phase:** 1
 - **Depends on:** 0052
 - **Estimate:** S
@@ -39,7 +39,7 @@ green again and the visual check can be trusted.
 The label polish of task 0054.
 
 ## Acceptance criteria
-- [ ] Failing test first, then fix
+- [x] Failing test first, then fix
 - [ ] Sunset `@visual` stable in CI (≥ 3 green runs on one head)
 - [ ] `npm run check` green; E2E green
 - [ ] Docs updated (Roadmap)
@@ -51,3 +51,27 @@ The label polish of task 0054.
   attempt **and** in the re-run – same shot twice, so it may be more
   deterministic on the CI runner than "flaky" suggests. Merge once this
   task makes CI green.
+- 2026-12-05 – Fix.
+  - **Cause:** the kept-spot memory of task 0052 lived across every render
+    except a resize: spots from the first frame (drawn before the web font
+    loaded, with fallback metrics – timing-dependent) and from every
+    intermediate state (lat slider steps, season chips) survived into the
+    shot's state.
+  - **Failing test first:** E2E `label spots in a still state do not depend
+    on the states drawn before` (`tests/e2e/sunset.spec.ts`) reaches 70°,
+    summer solstice through three different control paths and compares
+    `data-label-spots` – failed on both projects (e.g. desktop `slope=25 …
+    horizon=18` vs `slope=23 … horizon=17`).
+  - **Fix** (`src/pages/sunset/main.ts`): the memory is cleared whenever
+    latitude or orbit position differ from the last render, on resize, when
+    `document.fonts.ready` resolves and on every `loadingdone` of a font
+    face. Only camera moves (view slider, figure drag) carry spots over, so
+    the 0052 fly-in behaviour stays (its E2E passes).
+  - **Baselines regenerated** (reached through several states, now placed
+    for the final state): desktop `sky-midnight-sun`, desktop
+    `sky-observer-winter-65`, mobile `sky-midnight-sun`. Reviewed old vs
+    new: all labels clear; horizon / axis labels moved, "GEWÄHLTER TAG" at
+    65° winter moved left above the "S" letter, "HORIZONT" on phones at 70°
+    lies on the horizon line on the right (before: left) → requirement 5 in
+    task 0054. Latitude drags now place labels afresh every step (as before
+    0052) → requirement 6 in task 0054.
