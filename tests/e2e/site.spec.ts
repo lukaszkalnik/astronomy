@@ -103,17 +103,41 @@ for (const path of ["pl/moon-path.html", "pl/sunset.html", "pl/", "pl/privacy.ht
     await page.evaluate(() => document.fonts.ready);
     const small = await page
       .locator(
-        // Links count too on the privacy page (task 0017); on the explainers from task 0047 on.
-        `main button, main input, main select, main [tabindex='0']${path.includes("privacy") ? ", main a" : ""}`,
+        // Links count too (tasks 0017, 0047).
+        "main button, main input, main select, main [tabindex='0'], main a",
       )
       .evaluateAll((els) =>
         els
           // Hidden controls (e.g. the orrery's "enlarge" switch off the surface view) are not targets.
           .filter((e) => e.checkVisibility())
+          // A link inside a sentence (its parent holds more text) is exempt, as in WCAG 2.5.8;
+          // a link on its own line is a target (task 0047).
+          .filter(
+            (e) =>
+              e.tagName !== "A" ||
+              (e.parentElement?.textContent?.trim() ?? "") === (e.textContent?.trim() ?? ""),
+          )
           .map((e) => ({ id: e.id || e.textContent, r: e.getBoundingClientRect() }))
           .filter(({ r }) => r.width < 44 || r.height < 44)
           .map(({ id, r }) => `${id ?? "?"}: ${Math.round(r.width)}×${Math.round(r.height)}`),
       );
     expect(small).toEqual([]);
+  });
+}
+
+/**
+ * Task 0047: no link in the content leads back to the page it is on (e.g. a stale "./" after
+ * 0044). Navs (the privacy page's language list) may name the current page.
+ */
+for (const path of ["pl/moon-path.html", "pl/sunset.html", "pl/", "pl/privacy.html"]) {
+  test(`${path}: no content link points to the page itself`, async ({ page }) => {
+    await page.goto(path);
+    const self = await page.locator("main a[href]:not(nav a)").evaluateAll((els) =>
+      els
+        .map((e) => new URL((e as HTMLAnchorElement).href))
+        .filter((u) => u.pathname === location.pathname && !u.hash)
+        .map((u) => u.href),
+    );
+    expect(self).toEqual([]);
   });
 }

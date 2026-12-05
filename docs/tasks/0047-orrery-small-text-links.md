@@ -1,6 +1,6 @@
 # 0047 – 44 px touch targets for text links on the explainer pages
 
-- **Status:** todo
+- **Status:** done
 - **Phase:** 1
 - **Depends on:** 0009
 - **Estimate:** S
@@ -36,11 +36,27 @@ Links inside sentences (inline in running text) – exempt by WCAG 2.5.8;
 if one fails the check, exclude inline links by selector with a reason.
 
 ## Acceptance criteria
-- [ ] The orrery's "more" links are ≥ 44 px tall
-- [ ] `site.spec.ts` checks links on every page, green on desktop and mobile
-- [ ] Screenshots reviewed at 360 px (pl, fr)
-- [ ] `npm run check` green; E2E green
-- [ ] Docs updated (Roadmap)
+- [x] The orrery's "more" links are ≥ 44 px tall
+- [x] `site.spec.ts` checks links on every page, green on desktop and mobile
+- [x] Screenshots reviewed at 360 px (pl, fr)
+- [x] `npm run check` green; E2E green
+- [x] Docs updated (Roadmap)
 
 ## Notes / log
 - 2026-12-02 – Created from task 0017 (Workflow 9).
+- 2026-12-05 – Done. `.tour .more a` is `inline-flex`, `min-height:
+  var(--tap)` (now 290×44 at 360 px, 339×44 on desktop; the link text still
+  wraps to two lines). `site.spec.ts` checks `main a` on every page; a link
+  inside a sentence (its parent holds more text than the link) is exempt as
+  in WCAG 2.5.8 – this exempts the sunset page's "3D model" link in
+  `sunset.seasonText`. Verified the check fails without the CSS (266×39,
+  241×39).
+- Found and fixed on the way: the orrery's "Moon path" link
+  (`orrery.tryNodesLink`) still pointed to `./` – since task 0044 that is the
+  3D page itself – now `moon-path.html`. New test in `site.spec.ts`: no
+  content link outside a `<nav>` points to its own page (fails on the old
+  link; the privacy page's language list is a nav and may name itself).
+- Review: screenshots of the "things to try" cards in pl and fr at 360 px
+  and 1280 px – links 44 px tall, no overlap. No visual baseline changed;
+  full E2E (incl. `@visual`) green, 5 skips are the intended desktop/touch
+  splits in `orrery.spec.ts`. No new problems to track.

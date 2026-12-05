@@ -2,7 +2,7 @@
 
 Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 
-> **Next:** 0047 (44 px text links), 0038 (needs the owner's phone; now also
+> **Next:** 0054 (sunset label polish), 0038 (needs the owner's phone; now also
 > the upright landing view of 0046), 0021 (Node 26 LTS with Dependabot PR #1
 > – Node 22 support ends 2027-04-30), Phase 2. 0020 (TypeScript 7,
 > Dependabot PR #2, red CI) stays parked until typescript-eslint supports
@@ -14,7 +14,8 @@ Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 > paths" figure, is done; 0045, the sunset page in the site's one design,
 > is done; 0053, the sunset figure at full width with a slider that
 > acts from its first step, is done; 0052, sunset labels that keep their
-> spots in the fly-in, is done – its small leftovers are 0054, after 0047.)
+> spots in the fly-in, is done – its small leftovers are 0054; 0047, 44 px
+> text links, is done.)
 
 Each item links to a task file in [`tasks/`](tasks/). Items in later phases
 without a task file are ideas; write the task file (from
@@ -90,7 +91,7 @@ Goal: confidence that changes don't break pages; accessible and consistent.
 | 16b | 0049 | [Sunset: "one slope, two paths" – show why the crossing angle differs](tasks/0049-sunset-one-slope-two-paths.md) | 0032–0035 | ✅ |
 | 16b1 | 0053 | [Sunset figure: full page width, and the camera slider acts from its first step](tasks/0053-sunset-figure-full-width-and-slider-start.md) | 0049 | ✅ |
 | 16c | 0045 | [Sunset page in the same design as the other two pages](tasks/0045-sunset-design-like-other-pages.md) | 0008, 0044 | ✅ |
-| 16d | 0047 | [44 px touch targets for text links on the explainer pages](tasks/0047-orrery-small-text-links.md) | 0009 | ⬜ |
+| 16d | 0047 | [44 px touch targets for text links on the explainer pages](tasks/0047-orrery-small-text-links.md) | 0009 | ✅ |
 | 16e | 0051 | [Back-to-back local E2E runs fail on Vite's preview lock](tasks/0051-e2e-preview-lock-back-to-back.md) | 0007 | ⬜ |
 | 16f | 0052 | [Sunset figure: labels keep their spot during the fly-in](tasks/0052-sunset-label-spots-during-fly-in.md) | 0049 | ✅ |
 | 16g | 0054 | [Sunset figure: last label polish (γ on phones, path label nudges)](tasks/0054-sunset-label-polish.md) | 0052 | ⬜ |
@@ -118,7 +119,7 @@ Why this order:
   restyles the final figures instead of ones that are about to go.
 - **0053** (owner feedback, 2026-12-04, done): the new sunset figure
   looked broken (slider start did nothing) and was too narrow.
-- **0047** (found in 0017, 2026-12-02): two orrery links are 39 px tall;
+- **0047** (found in 0017, 2026-12-02, done): two orrery links were 39 px tall;
   small, after 0045 (or together with it).
 - **0050** (found in 0046, 2026-12-03) went first of the open Phase 1
   tasks: stale screenshot baselines passed CI, so the visual check could
