@@ -78,6 +78,8 @@ export interface Obstacles {
   soft?: readonly Pt[];
   /** The label must stay inside this area. */
   bounds: Rect;
+  /** Gap kept above and below other labels, px (default 2). */
+  gapYPx?: number;
 }
 
 const RECT_PENALTY = 1000;
@@ -85,14 +87,14 @@ const LINE_PENALTY = 10;
 const SOFT_PENALTY = 1;
 /** Gap kept to other labels: a word space sideways, so two labels never read as one. */
 const LABEL_GAP_X_PX = 6;
-const LABEL_GAP_Y_PX = 4;
+const LABEL_GAP_Y_PX = 2;
 const OUT_OF_BOUNDS_PENALTY = 100_000;
 
 /** Cost of a label box: 0 when it is clear of everything. */
 export function labelCost(r: Rect, ob: Obstacles, pad = 1.5): number {
   const box = inflate(r, pad);
   let cost = rectInside(r, ob.bounds) ? 0 : OUT_OF_BOUNDS_PENALTY;
-  const spaced = inflate(r, LABEL_GAP_X_PX, LABEL_GAP_Y_PX);
+  const spaced = inflate(r, LABEL_GAP_X_PX, ob.gapYPx ?? LABEL_GAP_Y_PX);
   for (const o of ob.rects) if (rectsOverlap(spaced, o)) cost += RECT_PENALTY;
   const lineCost =
     LINE_PENALTY * countPointsIn(box, ob.lines) +

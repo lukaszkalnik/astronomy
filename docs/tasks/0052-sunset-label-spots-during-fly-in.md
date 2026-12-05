@@ -47,7 +47,7 @@ New labels or a different figure.
 - [x] Labels keep their spots during the fly-in (video analysis)
 - [x] The crowded spots of requirement 3 are clear (screenshots at 360 px and desktop)
 - [x] Unit test for the kept-spot choice; `npm run check` green
-- [ ] Visual baselines unchanged or regenerated and reviewed
+- [x] Visual baselines unchanged or regenerated and reviewed
 
 ## Notes / log
 - 2026-12-04: requirement 3 added from task 0045's screenshot review.
@@ -96,4 +96,13 @@ New labels or a different figure.
     360 px the "γ = 32,1°" label (51°, summer, observer view) crosses the
     right window's edge and the faint upper path – readable; and path
     labels still nudge 10 px up and down between the two "above" offsets
-    in the late flight → task 0054.
+    in the late flight; at 65° in winter on the Pixel 7 "GEWÄHLTER TAG"
+    and "HORIZONT" stack 4 px apart → task 0054.
+  - **Visual baselines:** the 4 px vertical gap is the sunset figure's own
+    (`Obstacles.gapYPx`); as the shared default it hid an orrery grid label
+    on mobile. Regenerated: the sunset sky shots (desktop, mobile) and the
+    mobile full page – reviewed old vs new: the slope label left the axis
+    (midnight sun), the selected day's label left the top corner (fly-in,
+    mobile), the stacked path labels moved apart (observer, mobile); the
+    rest are moved but clear labels. Orrery and moon path unchanged.
+    E2E (non-visual) 281 passed.

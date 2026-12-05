@@ -105,6 +105,10 @@ describe("label placement", () => {
     // 4 px left of the other label: clear geometrically, but too close.
     expect(labelCost({ x: 76, y: 5, w: 20, h: 10 }, ob)).toBeGreaterThan(0);
     expect(labelCost({ x: 70, y: 5, w: 20, h: 10 }, ob)).toBe(0);
+    // 3 px below another label: clear by default, too close with a 4 px gap.
+    const below = { x: 100, y: 23, w: 20, h: 10 };
+    expect(labelCost(below, ob)).toBe(0);
+    expect(labelCost(below, { ...ob, gapYPx: 4 })).toBeGreaterThan(0);
   });
   it("takes the first clear candidate, else the cheapest", () => {
     const blocked = { x: 10, y: 45, w: 20, h: 10 };

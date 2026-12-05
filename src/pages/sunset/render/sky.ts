@@ -265,6 +265,8 @@ export function drawSky(
     lines: sampled,
     soft,
     bounds: { x: 2, y: 2, w: w - 4, h: h - 4 },
+    // Stacked labels 4 px apart, so two never read as one block (task 0052).
+    gapYPx: 4,
   });
   // Labels keep their spot from the last frame while it is still free (task 0052).
   const drawn = new Set<string>();
