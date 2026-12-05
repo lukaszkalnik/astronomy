@@ -19,6 +19,10 @@ latitude sweeps with `#sky[data-label-spots]` logged):
   "HORIZONT" sits in the lower right corner of the ground, far from the
   horizon line (the first free ground spot now that the axis is a faint line);
 - Pixel 7, same state: "GEWÄHLTER TAG" crosses the left window's edge;
+- 360 px, en and fr, fine drag sweep of the view (600 steps): the
+  equator's label changes sides (above ↔ below its path) 3–4 times between
+  view ≈ 0.2 and 0.5 (de, pl: none); the 0052 E2E with whole slider steps
+  stays within its limit;
 - 360 px, `?lat=51&day=355&view=1`: the two γ labels sit side by side below
   the windows, about 8 px apart (different colours, readable).
 
@@ -27,7 +31,9 @@ latitude sweeps with `#sky[data-label-spots]` logged):
    state changes: fade with the view value or a short redraw loop; respect
    `prefers-reduced-motion`).
 2. The horizon label prefers ground spots near the horizon line.
-3. Path labels avoid window edges; neighbouring labels on one row keep a
+3. At 360 px the equator's label changes sides at most once in a fine sweep
+   (en, fr).
+4. Path labels avoid window edges; neighbouring labels on one row keep a
    word space or more.
 
 ## Out of scope

@@ -99,4 +99,7 @@ New labels; the kept-spot mechanism itself (0052).
     "HORIZONT" now in the lower right corner of the ground, far from the
     horizon line; phone 65° winter: "GEWÄHLTER TAG" crosses the left window's
     edge; 360 px 51° winter: the two γ labels sit side by side below the
-    windows only ~8 px apart.
+    windows only ~8 px apart; at 360 px (en, fr) the equator's label still
+    changes sides 3–4 times in a fine view sweep.
+  - **CI:** run 47524377860 on head 25ce457 green (audit, lint, typecheck,
+    unit, build, E2E incl. `@visual`).
