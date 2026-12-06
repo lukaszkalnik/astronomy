@@ -1,6 +1,6 @@
 # 0021 – Upgrade Node 22 → 26 LTS (with @types/node 26)
 
-- **Status:** done (merge to `main` and its CI / Deploy run pending the owner)
+- **Status:** done
 - **Phase:** maintenance
 - **Depends on:** –
 - **Estimate:** S
@@ -40,7 +40,7 @@ exactly the runtime we use.
 ## Acceptance criteria
 - [x] `.nvmrc`, `engines`, `@types/node` on 26; `npm ci` clean on Node 26
 - [x] `npm run check`, `npm run build`, `npm run test:e2e` green locally
-- [ ] CI and Deploy green on `main`
+- [x] CI and Deploy green on `main`
 - [x] Dependabot PR #1 merged as part of this, or closed and superseded
       (PR #1 was already replaced by PR #5, `@types/node` 26.6.11 – the
       same version is taken here; Dependabot closes #5 once `main` has it)
@@ -75,3 +75,5 @@ exactly the runtime we use.
 - Found (Workflow 9): `npm audit` reports 1 low (`minimatch` 11.0.9,
   GHSA-3924-r96c-gp9w), present on `main` before this change, dev-only →
   task **0057**, low priority, first row of Maintenance.
+- 2026-12-06: merged to `main` (fast-forward, e3874c7) on the owner's
+  request; CI and Deploy on `main` green.

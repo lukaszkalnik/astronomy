@@ -4,8 +4,8 @@ Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 
 > **Next:** 0038 (needs the owner's phone; now also
 > the upright landing view of 0046), Phase 2; 0057 (low, dev-only
-> `minimatch` audit finding) between tasks. (0021, Node 26 LTS, is done –
-> merge to `main` pending.) 0020 (TypeScript 7,
+> `minimatch` audit finding) between tasks. (0021, Node 26 LTS, is done and
+> merged.) 0020 (TypeScript 7,
 > Dependabot PR #2, red CI) stays parked until typescript-eslint supports
 > TS 7 (re-checked 2026-12-01). (0042, the critical `cross-spawn` audit
 > finding that blocked CI, is fixed; 0017's privacy policy is live; 0044 and
