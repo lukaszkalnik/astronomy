@@ -1,6 +1,6 @@
 # 0057 – Low `npm audit` finding: minimatch cache-key bypass
 
-- **Status:** todo
+- **Status:** done
 - **Phase:** maintenance
 - **Depends on:** –
 - **Estimate:** S
@@ -30,9 +30,9 @@ again and a real new finding stands out.
 - Other dependency updates.
 
 ## Acceptance criteria
-- [ ] `npm audit` clean
-- [ ] `npm run check`, `npm run build` green
-- [ ] Roadmap updated
+- [x] `npm audit` clean
+- [x] `npm run check`, `npm run build` green
+- [x] Roadmap updated
 
 ## Open questions
 - –
@@ -40,3 +40,10 @@ again and a real new finding stands out.
 ## Notes / log
 - 2026-12-05: created from task 0021 (Workflow 9). Priority: low (dev-only,
   below CI's audit level) – first row of Maintenance, before 0020.
+- 2026-12-09: `npm audit fix` raised `minimatch` 11.0.9 → 11.0.12 within the
+  range `eslint` / `typescript-eslint` already ask for – a three-line
+  lockfile change, no `overrides`, no new packages (its dependency
+  `@isaacs/nonrecursive-glob-match` was already in the tree), no install
+  scripts. `npm ci` from the new lockfile, `npm audit` (0 vulnerabilities),
+  `npm run check` (988 tests), `format:check` and `npm run build` green. No
+  visible change, so no E2E / screenshot review needed. Nothing new found.

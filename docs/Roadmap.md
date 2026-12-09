@@ -3,9 +3,9 @@
 Status legend: ⬜ todo · 🟦 in progress · ✅ done · ⏸ parked
 
 > **Next:** 0038 (needs the owner's phone; now also
-> the upright landing view of 0046), Phase 2; 0057 (low, dev-only
-> `minimatch` audit finding) between tasks. (0021, Node 26 LTS, is done and
-> merged.) 0020 (TypeScript 7,
+> the upright landing view of 0046), then Phase 2 (0011 first). (0057, the
+> low `minimatch` audit finding, is done – `npm audit` is clean; 0021, Node
+> 26 LTS, is done and merged.) 0020 (TypeScript 7,
 > Dependabot PR #2, red CI) stays parked until typescript-eslint supports
 > TS 7 (re-checked 2026-12-01). (0042, the critical `cross-spawn` audit
 > finding that blocked CI, is fixed; 0017's privacy policy is live; 0044 and
@@ -246,7 +246,7 @@ Open rows in the order to work on them.
 | # | Task | Depends on | Status |
 |---|------|------------|--------|
 | 0042 | [Fix critical npm audit finding (cross-spawn)](tasks/0042-npm-audit-cross-spawn.md) | – | ✅ |
-| 0057 | [Low `npm audit` finding: minimatch cache-key bypass](tasks/0057-minimatch-low-audit.md) | – | ⬜ |
+| 0057 | [Low `npm audit` finding: minimatch cache-key bypass](tasks/0057-minimatch-low-audit.md) | – | ✅ |
 | 0021 | [Upgrade Node 22 → 26 LTS (with @types/node 26, Dependabot #1)](tasks/0021-node-26-lts.md) | – | ✅ |
 | 0020 | [Upgrade to TypeScript 7 (Dependabot #2)](tasks/0020-typescript-7.md) | typescript-eslint TS 7 support | ⏸ blocked upstream |
 
